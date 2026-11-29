@@ -15,13 +15,13 @@ class Athlete{
     var athleteName: String
     var age: Int
     var height: Double
-    var shirtNumber: String
+    var shirtNumber: Int
     var athletePosition: Positions
     var skills: [Skills:Int]
     var division: Division?
    
     
-    init(athletePhoto: Data? = nil, athleteName: String, age: Int, height: Double, shirtNumber: String, athletePosition: Positions, skills: [Skills : Int], division: Division? = nil) {
+    init(athletePhoto: Data? = nil, athleteName: String, age: Int, height: Double, shirtNumber: Int, athletePosition: Positions, skills: [Skills : Int], division: Division? = nil) {
         self.athleteid = UUID()
         self.athletePhoto = athletePhoto
         self.athleteName = athleteName

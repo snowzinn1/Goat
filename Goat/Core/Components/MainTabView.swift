@@ -27,7 +27,7 @@ struct MainTabView: View {
 
             Tab(value: .workouts) {
                 NavigationStack {
-                    // WorkoutsView()
+//                    WorkoutsView()
                 }
             } label: {
                 Text("Treinos")

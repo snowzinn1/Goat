@@ -16,13 +16,15 @@ class Matches{
     var championship: String
     var date: Date
     var division: Division
+    var status: Status
     
-    init(team: Team, opponentTeam: String, championship: String, date: Date, division: Division) {
+    init(team: Team, opponentTeam: String, championship: String, date: Date, division: Division,status: Status) {
         self.id = UUID()
         self.team = team
         self.opponentTeam = opponentTeam
         self.championship = championship
         self.date = date
         self.division = division
+        self.status = status
     }
 }

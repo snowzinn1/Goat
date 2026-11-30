@@ -10,9 +10,6 @@ import SwiftUI
 import Foundation
 
 struct AthleteServices{
-    
-    
-    
     func updateAthleteShirtNumber(of athlete:Athlete,newNumber: Int,context: ModelContext){
         guard let division = athlete.division else {
               return
@@ -55,7 +52,7 @@ struct AthleteServices{
         athlete.height = newHeight
     }
     
-    func incrementSkill(athlete: Athlete, selectedSkill: Skills, to increment: Double){
+    func incrementSkill(athlete: Athlete, selectedSkill: Skills,to increment: Double){
         athlete.skills[selectedSkill]! += increment
             }
     func decrementSkill(athlete: Athlete, selectedSkill: Skills, to increment: Double){

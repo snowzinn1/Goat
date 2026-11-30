@@ -1,10 +1,23 @@
 import SwiftUI
 import Playgrounds
-
+import SwiftData
 struct ContentView: View {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Athlete.age, order: .reverse)
+    var athetes: [Athlete]
+    var serviceAtleta = AthleteServices()
     var body: some View {
-        Text("Hello, world!")
-            .font(FontesApp.title1)
+        Button{
+            serviceAtleta.createAthlete(athleteName: "Deco", age: 20, height: 1.70, shirtNumber: 13, athletePosition: .armador, skills: [.skill1:10], in: context)}
+        label: {
+            Text("Criar Atleta")
+                    }
+        ForEach(athetes) {atleta in
+            Text(atleta.athleteName)
+                .foregroundStyle(.black)
+        }
+        
+        
     }
 }
 

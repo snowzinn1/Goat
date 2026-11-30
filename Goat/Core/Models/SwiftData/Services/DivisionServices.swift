@@ -14,5 +14,4 @@ struct DivisionServices{
     func updateDivision(division: Division,to newDivision: Division){
         division.name = newDivision.name
     }
-
 }

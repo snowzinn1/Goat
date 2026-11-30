@@ -14,12 +14,14 @@ class Team{
     var teamPhoto: Data?
     var teamName: String
     var teamDivision: [Division]
+    var dataCriacao: Date
     
     init(teamPhoto: Data? = nil, teamName: String, teamDivision: [Division]) {
         self.id = UUID()
         self.teamPhoto = teamPhoto
         self.teamName = teamName
         self.teamDivision = teamDivision
+        self.dataCriacao = Date()
     }
     
 }

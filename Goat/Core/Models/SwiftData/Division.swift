@@ -25,7 +25,5 @@ class Division{
         self.id = UUID()
         self.name = name
         self.category = category
-
     }
-    
 }

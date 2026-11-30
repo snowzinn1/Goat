@@ -11,8 +11,8 @@ struct DivisionServices{
     func addAthlete(athlete: Athlete, in context: ModelContext){
         context.insert(athlete)
     }
-    func updateDivisionName(division: Division,to newName: String){
-        division.name = newName
+    func updateDivision(division: Division,to newDivision: Division){
+        division.name = newDivision.name
     }
 
 }

@@ -6,6 +6,7 @@ struct ContentView: View {
     @Query(sort: \Athlete.age, order: .reverse)
     var athetes: [Athlete]
     var serviceAtleta = AthleteServices()
+    var service = WorkoutsService()
     var body: some View {
         Button{
             serviceAtleta.createAthlete(athleteName: "Deco", age: 20, height: 1.70, shirtNumber: 13, athletePosition: .armador, skills: [.skill1:10], in: context)}

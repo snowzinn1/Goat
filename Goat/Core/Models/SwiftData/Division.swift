@@ -19,11 +19,11 @@ class Division{
     var workouts: [Workouts]?
     @Relationship(deleteRule: .cascade, inverse: \Matches.division)
     var matches: [Matches]?
+    var category: Category
     
-    init(name: String) {
+    init(name: String,category: Category) {
         self.id = UUID()
         self.name = name
-
+        self.category = category
     }
-    
 }

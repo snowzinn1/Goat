@@ -21,4 +21,5 @@ class Team{
         self.teamName = teamName
         self.teamDivision = teamDivision
     }
+    
 }

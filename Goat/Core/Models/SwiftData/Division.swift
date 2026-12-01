@@ -12,7 +12,7 @@ import Foundation
 class Division{
     
     var id: UUID
-    var name: String
+    var name: Divisions
     @Relationship(deleteRule: .cascade, inverse: \Athlete.division)
     var athlete: [Athlete]?
     @Relationship(deleteRule: .cascade, inverse: \Workouts.division)
@@ -21,7 +21,7 @@ class Division{
     var matches: [Matches]?
     var category: Category
     
-    init(name: String,category: Category) {
+    init(name: Divisions,category: Category) {
         self.id = UUID()
         self.name = name
         self.category = category

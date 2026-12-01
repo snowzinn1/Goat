@@ -6,6 +6,6 @@
 //
 
 enum Status:String,Codable,CaseIterable,Hashable{
-    case ativo = "Futuras"
-    case terminada = "Encerradas"
+    case future = "Futuras"
+    case closed = "Encerradas"
 }

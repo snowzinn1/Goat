@@ -8,6 +8,9 @@
 import Foundation
 
 struct WorkoutsService{
+    func changeWorkoutsStatus(to workouts: Workouts, status: Status){
+        workouts.status = status
+    }
     func updateTeam(in workout: Workouts, new newTeam: Team){
         workout.team = newTeam
     }

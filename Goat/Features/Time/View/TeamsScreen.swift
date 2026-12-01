@@ -53,36 +53,36 @@ struct TeamsScreen: View {
 }
 
 
-#Preview {
-    let config = ModelConfiguration(isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: Team.self, configurations: config)
-
-    let context = container.mainContext
-
-    context.insert(
-        Team(
-            teamName: "Kapiva Basquete",
-            teamCategory: .male,
-            teamDivision: []
-        )
-    )
-
-    context.insert(
-        Team(
-            teamName: "BlackBird",
-            teamCategory: .female,
-            teamDivision: []
-        )
-    )
-
-    context.insert(
-        Team(
-            teamName: "Aurora FC",
-            teamCategory: .female,
-            teamDivision: []
-        )
-    )
-
-    return TeamsScreen()
-        .modelContainer(container)
-}
+//#Preview {
+//    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+//    let container = try! ModelContainer(
+//        for: Team.self, Division.self,
+//        configurations: config
+//    )
+//    let context = container.mainContext
+//
+//    let emptyDivisions: [Division] = []
+//
+//    let kapiva = Team(
+//        teamName: "Kapiva Basquete",
+//        teamCategory: Category.male,
+//        teamDivision: emptyDivisions
+//    )
+//    let blackBird = Team(
+//        teamName: "BlackBird",
+//        teamCategory: Category.female,
+//        teamDivision: emptyDivisions
+//    )
+//    let aurora = Team(
+//        teamName: "Aurora FC",
+//        teamCategory: Category.female,
+//        teamDivision: emptyDivisions
+//    )
+//
+//    context.insert(kapiva)
+//    context.insert(blackBird)
+//    context.insert(aurora)
+//
+//    return TeamsScreen()
+//        .modelContainer(container)
+//}

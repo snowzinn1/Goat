@@ -14,11 +14,13 @@ class Workouts{
     var team: Team
     var date: Date
     var division: Division
-    
-    init(team: Team, date: Date, divisao: Division) {
+    var status: Status
+
+    init(team: Team, date: Date, division: Division, status: Status) {
         self.id = UUID()
         self.team = team
         self.date = date
-        self.division = divisao
+        self.division = division
+        self.status = status
     }
 }

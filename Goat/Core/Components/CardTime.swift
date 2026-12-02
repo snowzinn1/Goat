@@ -62,15 +62,15 @@ struct CardTime: View {
     }
 }
 
-//#Preview {
-//    let sampleTeam = Team(
-//        teamName: "Kapiva Basquete",
-////        teamCategory: .male,
-//        teamDivision: []
-//    )
-//
-//    CardTime(team: sampleTeam)
-//        .frame(width: 240)
-//        .padding()
-//        .background(Color("ScreenBackground"))
-//}
+#Preview("iPad") {
+    let sampleTeam = Team(
+        teamName: "Kapiva Basquete",
+        teamDivision: []
+    )
+
+    CardTime(team: sampleTeam)
+        .environment(\.horizontalSizeClass, .regular)
+        .frame(width: 320)
+        .padding()
+        .background(Color(.background))
+}

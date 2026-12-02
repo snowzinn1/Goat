@@ -26,7 +26,18 @@ struct PreviewData {
             age: 20,
             height: 1.98,
             shirtNumber: 23,
-            athletePosition: .armador
+            athletePosition: .armador,
+            division: divisions[0]
+        ),
+        
+        Athlete(
+            athletePhoto: nil,
+            athleteName: "neymar brito",
+            age: 20,
+            height: 1.98,
+            shirtNumber: 23,
+            athletePosition: .armador,
+            division: divisions[0]
         )
     ]
 
@@ -42,6 +53,18 @@ struct PreviewData {
     static let athleteMatches = [
         AthleteMatches(
             athlete: athletes[0],
+            matches: matches,
+            skills: [
+                .points: 20,
+                .rebounds: 10,
+                .assists: 10,
+                .block: 4,
+                .steal: 2,
+                .turnovers: 5
+            ]
+        ),
+        AthleteMatches(
+            athlete: athletes[1],
             matches: matches,
             skills: [
                 .points: 20,

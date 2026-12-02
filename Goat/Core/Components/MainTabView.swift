@@ -35,7 +35,7 @@ struct MainTabView: View {
 
             Tab(value: .matches) {
                 NavigationStack {
-                    // MatchesView()
+                    Partida()
                 }
             } label: {
                 Text("Partidas")

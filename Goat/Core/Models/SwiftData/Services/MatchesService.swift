@@ -5,6 +5,9 @@
 //  Created by Andre on 30/11/26.
 //
 
+import Foundation
+import SwiftData
+
 struct MatchesService{
     func changeMatchStatus(to match: Matches, status: Status){
         match.status = status
@@ -17,5 +20,9 @@ struct MatchesService{
     }
     func updateTeam(in match: Matches, to newTeam: Team){
         match.team = newTeam
+    }
+    func createMatch(team:Team,opponentTeam:String,championship: String,date: Date, division: Division, status: Status, in context:ModelContext){
+       let newMatch = Matches(team: team, opponentTeam: opponentTeam, championship: championship, date: date, division: division, status: status)
+        context.insert(newMatch)
     }
 }

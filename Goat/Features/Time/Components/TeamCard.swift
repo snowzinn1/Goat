@@ -8,10 +8,10 @@
 import SwiftUI
 import SwiftData
 
-struct CardTime: View {
+struct TeamCard: View {
     let team: Team
     
-    //p responsividade - regular é ipad
+    //p responsividade - regular é ipad e compact é iphone
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     
     private var isIPadLayout: Bool {
@@ -23,14 +23,14 @@ struct CardTime: View {
             
             //conversão do tipo Data? da model para image nesse componente
             Group {
-                if let photoData = team.teamPhoto, let uiImage = UIImage(data: photoData) {
+                if let teamPhoto = team.teamPhoto, let uiImage = UIImage(data: teamPhoto) {
                     Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFill()
                 } else {
                     // Fallback se n tiver foto
                     ZStack {
-                        Color.secondary.opacity(0.2)
+                        Color.surfaceSecondary
                         Image(systemName: "shield.fill")
                             .font(isIPadLayout ? .title2 : .body)
                             .foregroundStyle(.secondary)
@@ -44,13 +44,13 @@ struct CardTime: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(team.teamName)
                     .font(isIPadLayout ? FontesApp.title2 : FontesApp.title3)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                 
-                Text("Veja as divisões e atletas desse time")
+                Text("Veja as divisões desse time.")
                     .font(isIPadLayout ? FontesApp.subheadline : FontesApp.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .lineLimit(1)
             }
         }
@@ -68,7 +68,8 @@ struct CardTime: View {
         teamDivision: []
     )
 
-    CardTime(team: sampleTeam)
+    // 3. Atualizado para chamar a nova struct TeamCard no Preview
+    TeamCard(team: sampleTeam)
         .environment(\.horizontalSizeClass, .regular)
         .frame(width: 320)
         .padding()

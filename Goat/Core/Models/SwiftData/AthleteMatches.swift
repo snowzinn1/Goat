@@ -9,22 +9,22 @@ import Foundation
 import SwiftData
 
 @Model
-class AthleteWorkout {
+class AthleteMatches {
     var id: UUID
     var athlete: Athlete
-    var workout: Workouts
+    var matches: Matches
     var skills: [Skills: Double]
     var isActive: Bool
     
     init(
         athlete: Athlete,
-        workout: Workouts,
+        matches: Matches,
         skills: [Skills: Double] = [.assists: 0, .block:0, .points: 0],
         isActive: Bool = true
     ) {
         self.id = UUID()
         self.athlete = athlete
-        self.workout = workout
+        self.matches = matches
         self.skills = skills
         self.isActive = isActive
     }

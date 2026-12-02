@@ -8,12 +8,18 @@
 import SwiftUI
 
 struct TableAthlete : View {
-    @State var divisions = Division(name: .sub12, category: .male)
-    @State var athletes = [
-        Athlete(athletePhoto: nil, athleteName: "zeca brito", age: 20, height: 1.98, shirtNumber: 23, athletePosition: .armador, skills: [.points:20, .rebounds:10, .assists: 10, .block: 4, .steal: 2,.turnovers:5])
-    ]
+    var divisions1 = PreviewData.divisions
+
+       var team = PreviewData.team
+
+       var athletes1 = PreviewData.athletes
+
+       var matches1 = PreviewData.matches
+
+       var athletesmatches = PreviewData.athleteMatches
+    
     var body: some View {
-        Table(athletes){
+        Table(athletes1){
             TableColumn("Nome") { athlete in
                   Text(athlete.athleteName)
               }
@@ -29,3 +35,5 @@ struct TableAthlete : View {
 #Preview {
     TableAthlete()
 }
+
+

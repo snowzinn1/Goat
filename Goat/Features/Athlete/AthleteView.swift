@@ -7,13 +7,14 @@
 
 
 import SwiftUI
-import SwiftData
 
-struct Atleta: View {
+
+struct AthleteView: View {
 
     var body: some View {
-       
+       Text("hello world")
     }
 }
 #Preview {
+    AthleteView()
 }

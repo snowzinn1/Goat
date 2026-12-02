@@ -6,7 +6,11 @@
 //
 
 enum Skills: String,Codable, Hashable, CaseIterable{
-    case skill1 = "Salto"
-    case skill2 = "Velocidade"
-    case skill3 = "Reação"
+    case points = "Pontos"
+    case rebounds = "Rebotes"
+    case assists = "Assistências"
+    case block = "Toco"
+    case steal = "Roubos de Bola"
+    case turnovers = "Erros"
 }
+

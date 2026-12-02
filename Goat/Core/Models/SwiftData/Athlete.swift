@@ -20,7 +20,7 @@ class Athlete{
     var division: Division?
    
     
-    init(athletePhoto: Data? = nil, athleteName: String, age: Int, height: Double, shirtNumber: Int, athletePosition: Positions) {
+    init(athletePhoto: Data? = nil, athleteName: String, age: Int, height: Double, shirtNumber: Int, athletePosition: Positions, division: Division? = nil) {
         self.athleteid = UUID()
         self.athletePhoto = athletePhoto
         self.athleteName = athleteName
@@ -28,6 +28,7 @@ class Athlete{
         self.height = height
         self.shirtNumber = shirtNumber
         self.athletePosition = athletePosition
+        self.division = division
     }
     
 }

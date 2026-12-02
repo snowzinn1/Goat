@@ -51,17 +51,15 @@ struct AthleteServices{
     func updateAthleteHeight(athlete: Athlete, in newHeight: Double){
         athlete.height = newHeight
     }
-    
-    func incrementSkill(athlete: Athlete, selectedSkill: Skills,to increment: Double){
-        athlete.skills[selectedSkill]! += increment
-            }
-    func decrementSkill(athlete: Athlete, selectedSkill: Skills, to increment: Double){
-        athlete.skills[selectedSkill]! -= increment
-            }
+    func setDivisiontoAthlete(in athlete: Athlete, new newDivision:Division){
+        athlete.division = newDivision
+    }
 
     
-    func createAthlete(athletePhoto: Data? = nil,athleteName: String,age: Int,height: Double,shirtNumber: Int,athletePosition: Positions,skills: [Skills: Double],division: Division? = nil,in context: ModelContext)  {
-        let newAthlete = Athlete(athletePhoto: athletePhoto,athleteName: athleteName.trimmingCharacters(in: .whitespacesAndNewlines),age: age,height: height,shirtNumber: shirtNumber,athletePosition: athletePosition,skills: skills,division: division)
+    func createAthlete(athletePhoto: Data? = nil,athleteName: String,age: Int,height: Double,shirtNumber: Int,athletePosition: Positions,division: Division? = nil,in context: ModelContext)  {
+        var divisionDefault = Division(name: .sub18, category: .male)
+        let newAthlete = Athlete(athleteName: athleteName, age: age, height: height, shirtNumber: shirtNumber, athletePosition: athletePosition)
+        setDivisiontoAthlete(in: newAthlete, new: divisionDefault)
         context.insert(newAthlete)
         print("Atleta inserido")
     }

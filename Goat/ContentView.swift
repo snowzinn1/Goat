@@ -9,7 +9,7 @@ struct ContentView: View {
     var service = WorkoutsService()
     var body: some View {
         Button{
-            serviceAtleta.createAthlete(athleteName: "Deco", age: 20, height: 1.70, shirtNumber: 13, athletePosition: .armador, skills: [.skill1:10], in: context)}
+            serviceAtleta.createAthlete(athleteName: "Deco", age: 20, height: 1.70, shirtNumber: 13, athletePosition: .armador, skills: [.assists:10], in: context)}
         label: {
             Text("Criar Atleta")
                     }

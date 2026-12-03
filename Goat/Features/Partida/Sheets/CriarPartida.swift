@@ -14,7 +14,7 @@ struct CriarPartida: View{
     @State var opponent: String
     @State var championsShip: String
     @State var division = Division(name: .sub12, category: .female)
-    @State var athlete = Athlete(athleteName: "Junior", age: 12, height: 1.80, shirtNumber: 12, athletePosition: .armador)
+    @State var athlete = Athlete(athleteName: "Junior", age: 12, height: 1.80, shirtNumber: 12, athletePosition: .shootingGuard)
     var body: some View{
         NavigationStack {
                    VStack(spacing: 16) {

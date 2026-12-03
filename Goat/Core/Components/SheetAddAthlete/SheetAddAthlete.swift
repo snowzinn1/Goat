@@ -9,35 +9,28 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
+
+
 struct SheetAddAthlete: View {
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     
-    @State private var athletePhoto: Data?
+    @State private var viewModel = SheetAddAthleteViewModel()
     @State private var selectedPhoto: PhotosPickerItem?
-    @State private var athleteName = ""
-    @State private var birthDate = Date()
-    @State private var height = ""
-    @State private var shirtNumber = "0"
-    @State private var athletePosition: Positions?
-    
-    private var canSave: Bool {
-        !athleteName.trimmingCharacters(in: .whitespaces).isEmpty &&
-        athletePosition != nil
-    }
     
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    
                     HStack(spacing: 12) {
                         PhotosPicker(
                             selection: $selectedPhoto,
                             matching: .images
                         ) {
                             Group {
-                                if let athletePhoto,
+                                if let athletePhoto = viewModel.athletePhoto,
                                    let image = UIImage(data: athletePhoto) {
                                     Image(uiImage: image)
                                         .resizable()
@@ -60,7 +53,7 @@ struct SheetAddAthlete: View {
                     }
                     
                     field("Nome do atleta") {
-                        TextField("Nome do atleta", text: $athleteName)
+                        TextField("Nome do atleta", text: $viewModel.athleteName)
                             .inputBox()
                     }
                     
@@ -69,7 +62,7 @@ struct SheetAddAthlete: View {
                         field("Data de nascimento") {
                             DatePicker(
                                 "Data de nascimento",
-                                selection: $birthDate,
+                                selection: $viewModel.birthDate,
                                 displayedComponents: .date
                             )
                             .labelsHidden()
@@ -77,20 +70,20 @@ struct SheetAddAthlete: View {
                         }
                         
                         field("Altura") {
-                            TextField("Não informada", text: $height)
+                            TextField("Não informada", text: $viewModel.height)
                                 .keyboardType(.decimalPad)
                                 .inputBox()
                         }
                     }
                     
                     field("Número da camisa") {
-                        TextField("0", text: $shirtNumber)
+                        TextField("0", text: $viewModel.shirtNumber)
                             .keyboardType(.numberPad)
                             .inputBox()
                     }
                     
                     field("Posição") {
-                        Picker("Posição", selection: $athletePosition) {
+                        Picker("Posição", selection: $viewModel.athletePosition) {
                             Text("Selecione uma posição")
                                 .tag(Positions?.none)
                             
@@ -123,23 +116,25 @@ struct SheetAddAthlete: View {
                 
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        save()
+                        if viewModel.save(context: modelContext) {
+                            dismiss()
+                        }
                     } label: {
                         Image(systemName: "checkmark")
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.circle)
                     .tint(.action)
-                    .disabled(!canSave)
+                    .disabled(!viewModel.canSave)
                 }
             }
         }
         .task(id: selectedPhoto) {
             guard let selectedPhoto else { return }
-            
-            athletePhoto = try? await selectedPhoto.loadTransferable(type: Data.self)
+            await viewModel.loadPhoto(from: selectedPhoto)
         }
     }
+    
     
     private func field<Content: View>(
         _ title: String,
@@ -154,33 +149,7 @@ struct SheetAddAthlete: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-    
-    private func save() {
-        guard let athletePosition,
-              let athleteHeight = Double(
-                height.replacingOccurrences(of: ",", with: ".")
-              ),
-              let number = Int(shirtNumber) else {
-            return
-        }
-        let age = Calendar.current.dateComponents(
-            [.year],
-            from: birthDate,
-            to: Date()
-        ).year ?? 0
-        let athlete = Athlete(
-            athletePhoto: athletePhoto,
-            athleteName: athleteName,
-            age: age,
-            height: athleteHeight,
-            shirtNumber: number,
-            athletePosition: athletePosition
-        )
-        modelContext.insert(athlete)
-        dismiss()
-    }
 }
-
 
 private extension View {
     func inputBox() -> some View {

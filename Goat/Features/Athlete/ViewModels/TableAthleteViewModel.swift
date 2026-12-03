@@ -16,13 +16,9 @@ struct TableAthleteViewModel {
         var statistics: [UUID: [Skills: Double]] = [:]
 
         for athleteMatch in athleteMatches {
-
             let athleteID = athleteMatch.athlete.athleteid
-
             for (skill, value) in athleteMatch.skills {
-
                 statistics[athleteID, default: [:]][skill, default: 0] += value
-
             }
         }
 

@@ -19,8 +19,7 @@ struct WorkoutsView: View {
 
         ZStack {
             Color(.background)
-                
-
+                .ignoresSafeArea()
             VStack {
                 header
 

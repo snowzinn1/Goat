@@ -10,9 +10,10 @@ import SwiftData
 import PhotosUI
 import Observation
 
-@MainActor
+
 @Observable
 final class SheetAddAthleteViewModel {
+    
     
     var athletePhoto: Data?
     var athleteName = ""
@@ -20,6 +21,8 @@ final class SheetAddAthleteViewModel {
     var height = ""
     var shirtNumber = "0"
     var athletePosition: Positions?
+    
+    
     
     var canSave: Bool {
         !athleteName.trimmingCharacters(in: .whitespaces).isEmpty &&
@@ -49,7 +52,7 @@ final class SheetAddAthleteViewModel {
     }
     
     
-    
+
     func loadPhoto(from item: PhotosPickerItem) async {
         athletePhoto = try? await item.loadTransferable(type: Data.self)
     }

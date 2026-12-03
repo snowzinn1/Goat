@@ -57,11 +57,4 @@ struct SelectTeamButton : View {
         }
     }
 }
-//#Preview{
-//    VStack(){
-//        SelectTeamButton(
-//            action: {}
-//        )
-//    }
-//    .frame(width: 300)
-//}
+

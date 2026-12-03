@@ -13,23 +13,15 @@ struct TeamsScreen: View {
     //responsividade
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     
+    private var isIPadLayout: Bool {
+        horizontalSizeClass == .regular
+    }
+    
+    //puxando o bd
     @Query private var teams: [Team]
-    @State private var ordemSelecionada: TipoOrdenacao = .dataCriacao
     
-    //opções de ordenação no menu
-    enum TipoOrdenacao {
-        case dataCriacao
-        case alfabetica
-    }
-    
-    var timesOrdenados: [Team] {
-        switch ordemSelecionada {
-        case .dataCriacao:
-            return teams.sorted { $0.dataCriacao < $1.dataCriacao }
-        case .alfabetica:
-            return teams.sorted { $0.teamName < $1.teamName }
-        }
-    }
+    //chamando a ViewModeel
+    @State private var viewModel = TeamsViewModel()
     
     //grid da tela
     private var columns: [GridItem] {
@@ -47,42 +39,109 @@ struct TeamsScreen: View {
                 Color(.background)
                     .ignoresSafeArea()
                 
-                if teams.isEmpty {
-                    ContentUnavailableView(
-                        "Nenhum time cadastrado",
-                        systemImage: "sportscourt",
-                        description: Text("Adicione um time para começar.")
-                    )
-                } else {
-                    ScrollView {
-                        // 4. Usamos a nossa lista "timesOrdenados" em vez direto do "@Query"
-                        LazyVGrid(columns: columns, spacing: 16) {
-                            ForEach(timesOrdenados) { team in
-                                TeamCard(team: team)
+                VStack{
+                    HStack{
+                        Text("Times")
+                            .font(isIPadLayout ? FontesApp.largeTitle : FontesApp.title1)
+                            .foregroundStyle(.textPrimary)
+                        
+                        Spacer()
+                        
+                        // botao de ordenacao chamando a logica da ViewModel
+                        Menu {
+                            // Submenu de data de criacao
+                            Menu("Data de criação") {
+                                Button(action: { viewModel.ordemSelecionada = .maisRecente }) {
+                                    Label("Mais recente", systemImage: viewModel.ordemSelecionada == .maisRecente ? "checkmark" : "")
+                                }
+                                Button(action: { viewModel.ordemSelecionada = .maisAntiga }) {
+                                    Label("Mais antiga", systemImage: viewModel.ordemSelecionada == .maisAntiga ? "checkmark" : "")
+                                }
                             }
+                            
+                            // submenu de ordem alfabetica
+                            Menu("Ordem alfabética") {
+                                Button(action: { viewModel.ordemSelecionada = .alfabeticaAZ }) {
+                                    Label("De A a Z", systemImage: viewModel.ordemSelecionada == .alfabeticaAZ ? "checkmark" : "")
+                                }
+                                Button(action: { viewModel.ordemSelecionada = .alfabeticaZA }) {
+                                    Label("De Z a A", systemImage: viewModel.ordemSelecionada == .alfabeticaZA ? "checkmark" : "")
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down")
+                                .font(isIPadLayout ? .title3 : .body)
+                                .foregroundColor(.primary)
+                                .frame(
+                                    width: isIPadLayout ? 48 : 40,
+                                    height: isIPadLayout ? 48 : 40
+                                )
+                                .background(.ultraThinMaterial)
+                                .clipShape(Circle())
+                                .overlay(
+                                    Circle()
+                                        .stroke(Color.primary.opacity(0.1), lineWidth: 1)
+                                )
                         }
-                        .padding(horizontalSizeClass == .regular ? 24 : 16)
+                        .accessibilityLabel("Ordenar times")
+                        
+                        ComponentButton(textButton: "Adicionar time") {
+                            //vou add a sheet add time aqui
+                        }
+                        .frame(
+                            width: isIPadLayout ? 200 : 150,
+                            height: isIPadLayout ? 42 : 36
+                        )
                     }
-                }
-            }
-            .navigationTitle("Times")
-            // 5. Adicionamos um Menu na barra superior para o usuário alternar
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Mais recentes (Criação)", systemImage: "clock") {
-                            ordemSelecionada = .dataCriacao
+                    .padding(isIPadLayout ? 32 : 16)
+                    
+                    
+                    
+                    if teams.isEmpty {
+                        ContentUnavailableView(
+                            "Nenhum time cadastrado",
+                            systemImage: "sportscourt",
+                            description: Text("Adicione um time para começar.")
+                        )
+                    } else {
+                        ScrollView {
+                            LazyVGrid(columns: columns, spacing: 24) {
+                                ForEach(viewModel.ordenar(teams)) { team in
+                                    TeamCard(team: team)
+                                }
+                            }
+                            .padding(horizontalSizeClass == .regular ? 24 : 16)
                         }
-                        Button("Ordem Alfabética", systemImage: "textformat.abc") {
-                            ordemSelecionada = .alfabetica
-                        }
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down")
                     }
                 }
             }
         }
     }
+}
+
+
+#Preview {
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    
+    let schema = Schema([
+        Team.self,
+        Division.self,
+        Athlete.self,
+        Workouts.self,
+        Matches.self
+    ])
+    
+    let container = try! ModelContainer(
+        for: schema,
+        configurations: config
+    )
+    
+    for _ in 0..<5 {
+        container.mainContext.insert(PreviewData.team)
+    }
+    
+    return TeamsScreen()
+        .modelContainer(container)
 }
 
 

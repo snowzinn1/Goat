@@ -9,40 +9,66 @@ import PencilKit
 import SwiftUI
 
 struct DrawingCanvasView: View {
+    @State private var viewModel = CanvasViewModel()
     @State private var canvasView = PKCanvasView()
     @State private var showToolPicker = true
-    @State private var tokenOffsets: [Positions: CGSize] = [:]
+    @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
         ZStack {
             Color.background.ignoresSafeArea()
             VStack(spacing: 12) {
-                Image(.court)
+                Spacer()
+                Image(colorScheme == .light ? .court : .blackCourt)
                     .resizable()
-                    .scaledToFit()
+                    .scaledToFill()
                     .overlay {
                         CanvasView(canvasView: $canvasView, showToolPicker: showToolPicker)
                     }
                     .clipped()
-                HStack {
-                    ForEach(Positions.allCases, id: \.self) { position in
+                ZStack {
+                    ForEach(viewModel.tokens) { token in
                         PositionToken(
-                            position: position.rawValue,
-                            offset: binding(for: position)
+                            position: token.position.rawValue,
+                            tokenLocation: CGPoint(x: 592, y: -288),
+                            isDeleting: viewModel.isDeleting,
+                            trashLocation: viewModel.trashMouthLocation,
+                            onHoverTrashChanged: viewModel.setTrashOpen,
+                            onDelete: {
+                                viewModel.deleteToken(token)
+                            }
                         )
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onGeometryChange(for: CGPoint.self) { proxy in
+                    proxy.frame(in: .named("canvasSpace")).origin
+                } action: { newOrigin in
+                    viewModel.tokensContainerOrigin = newOrigin
+                }
                 .zIndex(1)
-                Spacer()
+                HStack {
+                    Spacer()
+                    BarAddToken(onAddToken: viewModel.addToken)
+                    Spacer()
+                    Button(action: viewModel.clearTokens) {
+                        AnimatedTrashIcon(
+                            isOpen: viewModel.isTrashOpen,
+                            isBouncing: viewModel.isTrashBouncing
+                        )
+                        .frame(width: 70, height: 70)
+                    }
+                    .glassEffect()
+                    .onGeometryChange(for: CGPoint.self) { proxy in
+                        let frame = proxy.frame(in: .named("canvasSpace"))
+                        return CGPoint(x: frame.midX, y: frame.midY)
+                    } action: { newCenter in
+                        viewModel.trashButtonCenter = newCenter
+                    }
+                }
+                .padding(32)
             }
         }
-    }
-
-    private func binding(for position: Positions) -> Binding<CGSize> {
-        Binding(
-            get: { tokenOffsets[position, default: .zero] },
-            set: { tokenOffsets[position] = $0 }
-        )
+        .coordinateSpace(.named("canvasSpace"))
     }
 }
-

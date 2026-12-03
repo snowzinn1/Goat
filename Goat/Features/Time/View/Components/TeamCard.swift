@@ -62,16 +62,6 @@ struct TeamCard: View {
     }
 }
 
-#Preview("iPad") {
-    let sampleTeam = Team(
-        teamName: "Kapiva Basquete",
-        teamDivision: []
-    )
-
-    // 3. Atualizado para chamar a nova struct TeamCard no Preview
-    TeamCard(team: sampleTeam)
-        .environment(\.horizontalSizeClass, .regular)
-        .frame(width: 320)
-        .padding()
-        .background(Color(.background))
-}
+//#Preview{
+//    TeamCard()
+//}

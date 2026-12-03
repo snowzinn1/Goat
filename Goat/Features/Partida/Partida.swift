@@ -3,10 +3,10 @@ import SwiftData
 
 struct Partida: View {
     @State private var selection : Status = .future
-    @State private var itens: [Matches] = PartidasMock.partidoes
+    @Query(sort: \Matches.date) var matches: [Matches]
     @State private var sheetOpen = false
     private var partidasFilter: [Matches] {
-        itens.filter { $0.status == selection }
+        matches.filter { $0.status == selection }
     }
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     private let columns = [
@@ -22,52 +22,52 @@ struct Partida: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading,spacing: 0){
-            HStack{
-                Text("Partidas")
-                    .font(FontesApp.largeTitle)
-                    .padding(.leading,16)
+        ZStack{
+            Color.background
+                .ignoresSafeArea()
+            VStack(alignment: .center){
+                HStack{
+                    Text("Partidas")
+                        .font(FontesApp.largeTitle)
+                        .padding(.leading,16)
+                    Spacer()
+                    ComponentButton(textButton: "Criar Partida") {
+                        sheetOpen.toggle()
+                    }
+                    .frame(width: 200)
+                }
+               Spacer()
+                    if matches.count == 0{
+                        CardMatchNotExist(cardTitle: "Nenhuma partida Ativa", cardDescription: "As partidas em andamento aparecerão aqui. Crie uma partida para começar", cardButtonName: "Adicionar Partida", action:{
+                            sheetOpen = true
+                        })
+                    }else{
+                        ScrollView{
+                            LazyVGrid(columns: isIpadLayout ? columns : columnsIphone, spacing: 16) {
+                                ForEach(partidasFilter) { partida in
+                                    CardMatch(match: partida)
+                                }
+                            }
+                            .padding(16)
+                        }
+                    }
                 Spacer()
-                ComponentButton(textButton: "Criar Partida") {
-                    sheetOpen.toggle()
+                    Picker("Status das Partidas", selection: $selection) {
+                        ForEach(Status.allCases, id: \.self) { status in
+                            Text(status.rawValue).tag(status)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16)
                 }
-                .frame(width: 200)
+            
             }
-    
-            LazyVGrid(columns: isIpadLayout ? columns : columnsIphone, spacing: 16) {
-                ForEach(partidasFilter) { partida in
-                    CardMatch(match: partida)
-                }
-            }
-            .padding(16)
-            Picker("Status das Partidas", selection: $selection) {
-                ForEach(Status.allCases, id: \.self) { status in
-                    Text(status.rawValue).tag(status)
-                }
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
-        }
-        .padding(.horizontal,16)
-        .sheet(isPresented: $sheetOpen) {
-//            CriarPartida()
-        }
+            .padding(.horizontal,16)
+            .sheet(isPresented: $sheetOpen) {
+                CriarPartida()
+            }}
     }
-}
 
-enum PartidasMock {
-    static var partidoes: [Matches] {
-        let teamMock = Team(teamName: "Kapiva", teamDivision: [])
-        let divisionMock = Division(name: .sub12, category: .female)
-
-        return [
-            Matches(team: teamMock, opponentTeam: "DeAnas", championship: "Apple Baska", date: Date(), division: divisionMock, status: .future),
-            Matches(team: teamMock, opponentTeam: "Unicórnios", championship: "Apple Baska", date: Date(), division: divisionMock, status: .future),
-            Matches(team: teamMock, opponentTeam: "Falcões", championship: "Apple Baska", date: Date(), division: divisionMock, status: .future),
-            Matches(team: teamMock, opponentTeam: "Falcões", championship: "Apple Baska", date: Date(), division: divisionMock, status: .closed)
-        ]
-    }
-}
 
 #Preview {
     Partida()

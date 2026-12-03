@@ -33,6 +33,8 @@ struct TeamsScreen: View {
         )
     }
     
+    @State private var mostrarAddTeamSheet = false
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -86,7 +88,7 @@ struct TeamsScreen: View {
                         .accessibilityLabel("Ordenar times")
                         
                         ComponentButton(textButton: "Adicionar time") {
-                            //vou add a sheet add time aqui
+                            mostrarAddTeamSheet = true
                         }
                         .frame(
                             width: isIPadLayout ? 200 : 150,
@@ -114,6 +116,9 @@ struct TeamsScreen: View {
                         }
                     }
                 }
+            }
+            .sheet(isPresented: $mostrarAddTeamSheet) {
+                AddTeamSheet()
             }
         }
     }

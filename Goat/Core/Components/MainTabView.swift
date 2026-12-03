@@ -33,6 +33,11 @@ struct MainTabView: View {
             } label: {
                 Text("Atletas")
             }
+            Tab {
+                DrawingCanvasView()
+            } label: {
+                Text("Quadro")
+            }
         }
     }
 }

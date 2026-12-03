@@ -48,6 +48,6 @@ struct CanvasView: UIViewRepresentable {
     }
 
     final class Coordinator {
-        let toolPicker = PKToolPicker() // Permanece vivo na memória!
+        let toolPicker = PKToolPicker() 
     }
 }

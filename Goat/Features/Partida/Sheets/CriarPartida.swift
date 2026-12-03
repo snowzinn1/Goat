@@ -6,38 +6,124 @@
 //
 
 import SwiftUI
+import SwiftData
 
-struct CriarPartida: View{
+struct CriarPartida: View {
     private var matchService = MatchesService()
     @Environment(\.dismiss) private var dismiss
-    @State var team: Team
-    @State var opponent: String
-    @State var championsShip: String
-    @State var division = Division(name: .sub12, category: .female)
-    @State var athlete = Athlete(athleteName: "Junior", age: 12, height: 1.80, shirtNumber: 12, athletePosition: .armador)
-    var body: some View{
-        NavigationStack {
-                   VStack(spacing: 16) {
-                       Button("Confirmar ação") {
-                           dismiss()
-                       }
-                       .buttonStyle(.borderedProminent)
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Team.teamName) private var teams: [Team]
 
-                       Button("Excluir", role: .destructive) {
-                           dismiss()
-                       }
-                   }
-                   .navigationTitle("Ações")
-                   .toolbar {
-                       ToolbarItem(placement: .cancellationAction) {
-                           Button("",systemImage:"xmark"){
-                               dismiss()
-                           }
-                           Button("",systemImage: "checkmark"){
-//                               matchService.createMatch(team: team, opponentTeam: opponent, championship: <#T##String#>, date: <#T##Date#>, division: <#T##Division#>, status: <#T##Status#>, in: context)
-                           }
-                       }
-                   }
-               }
+    @State private var selectedTeam: Team?
+    @State private var selectedDivision: Division?
+    @State private var opponent = ""
+    @State private var championsShip = ""
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Nome do time")
+                        .font(FontesApp.headline)
+                        .foregroundStyle(Color.textPrimary)
+                    Picker("Nome do time", selection: $selectedTeam) {
+                        ForEach(teams) { team in
+                            Text(team.teamName)
+                                .tag(Team?.some(team))
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 60)
+                    .background(Color.cardBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Divisão")
+                        .font(FontesApp.headline)
+                        .foregroundStyle(Color.textPrimary)
+
+                    Picker("Divisão", selection: $selectedDivision) {
+                        ForEach(selectedTeam?.teamDivision ?? []) { division in
+                            Text(division.name.rawValue)
+                                .tag(Division?.some(division))
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 60)
+                    .background(Color.cardBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Nome do adversário")
+                        .font(FontesApp.headline)
+                        .foregroundStyle(Color.textPrimary)
+
+                    TextField("Digite aqui o adversário", text: $opponent)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 60)
+                        .background(Color.cardBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Nome do campeonato")
+                        .font(FontesApp.headline)
+                        .foregroundStyle(Color.textPrimary)
+
+                    TextField("Digite aqui o campeonato", text: $championsShip)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 60)
+                        .background(Color.cardBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .navigationTitle("Nova Partida")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                if selectedTeam == nil {
+                    selectedTeam = teams.first
+                }
+                if selectedDivision == nil {
+                    selectedDivision = selectedTeam?.teamDivision.first
+                }
+            }
+            .onChange(of: selectedTeam) { _, newTeam in
+                selectedDivision = newTeam?.teamDivision.first
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("", systemImage: "xmark") {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("", systemImage: "checkmark") {
+                        guard let selectedTeam, let selectedDivision else { return }
+                        matchService.createMatch(
+                            team: selectedTeam,
+                            opponentTeam: opponent,
+                            championship: championsShip,
+                            date: .now,
+                            division: selectedDivision,
+                            status: .future,
+                            in: context
+                        )
+                        try? context.save()
+                        dismiss()
+                    }
+                    .disabled(selectedTeam == nil || selectedDivision == nil || opponent.isEmpty || championsShip.isEmpty)
+                }
+            }
+        }
     }
+
+    
 }

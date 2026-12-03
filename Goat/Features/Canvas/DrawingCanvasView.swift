@@ -11,10 +11,10 @@ import SwiftUI
 struct DrawingCanvasView: View {
     @State private var canvasView = PKCanvasView()
     @State private var showToolPicker = true
-    @State private var squarePosition: CGPoint = CGPoint(x: 100, y: 100) // posiçao inicial do quadrado
+    @State private var tokenOffsets: [Positions: CGSize] = [:]
 
     var body: some View {
-        ZStack{
+        ZStack {
             Color.background.ignoresSafeArea()
             VStack(spacing: 12) {
                 Image(.court)
@@ -24,19 +24,25 @@ struct DrawingCanvasView: View {
                         CanvasView(canvasView: $canvasView, showToolPicker: showToolPicker)
                     }
                     .clipped()
-                RoundedRectangle(cornerRadius: 10)
-                    .position(squarePosition)
-                    .frame(width: 100, height: 100)
-                    .gesture(
-                        DragGesture()
-                            .onChanged{ value in
-                                squarePosition = value.location
-                            }
-                    )
-                
+                HStack {
+                    ForEach(Positions.allCases, id: \.self) { position in
+                        PositionToken(
+                            position: position.rawValue,
+                            offset: binding(for: position)
+                        )
+                    }
+                }
+                .zIndex(1)
                 Spacer()
             }
         }
+    }
+
+    private func binding(for position: Positions) -> Binding<CGSize> {
+        Binding(
+            get: { tokenOffsets[position, default: .zero] },
+            set: { tokenOffsets[position] = $0 }
+        )
     }
 }
 

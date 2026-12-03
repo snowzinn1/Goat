@@ -24,7 +24,8 @@ struct CardMatch: View{
                             .font(FontesApp.largeTitle)
                         Text("×")
                             .font(FontesApp.largeTitle)
-                        Text("\(match.opponentTeam)")           .font(FontesApp.largeTitle)
+                        Text("\(match.opponentTeam)")
+                            .font(FontesApp.largeTitle)
                     }
                     HStack{
                         Text("\(match.division.category.rawValue)")

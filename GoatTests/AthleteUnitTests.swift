@@ -18,7 +18,7 @@ struct AthleteUnitTests{
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
               let container = try ModelContainer(for: Athlete.self, configurations: config)
               let context = container.mainContext
-        let mock = Athlete(athleteName: "Deco", age: 20, height: 1.7, shirtNumber: 11, athletePosition: .armador, skills: [.skill1:10])
+        let mock = Athlete(athleteName: "Deco", age: 20, height: 1.7, shirtNumber: 11, athletePosition: .armador)
         context.insert(mock)
         try context.save()
         let descriptor = FetchDescriptor<Athlete>()
@@ -33,7 +33,7 @@ struct AthleteUnitTests{
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
               let container = try ModelContainer(for: Athlete.self, configurations: config)
               let context = container.mainContext
-        let mock = Athlete(athleteName: "Deco", age: 20, height: 1.7, shirtNumber: 11, athletePosition: .armador, skills: [.skill1:10])
+        let mock = Athlete(athleteName: "Deco", age: 20, height: 1.7, shirtNumber: 11, athletePosition: .armador)
         context.delete(mock)
         try context.save()
         

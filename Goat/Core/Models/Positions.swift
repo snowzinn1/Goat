@@ -6,6 +6,9 @@
 //
 
 enum Positions: String, Codable, Hashable, CaseIterable{
-    case armador = "Armador"
-    case pivo = "Pivô"
+    case pointGuard = "Armador"
+    case center = "Pivô"
+    case shootingGuard = "Ala-armador"
+    case smallForward = "Ala"
+    case powerForward = "Ala-Pivô"
 }

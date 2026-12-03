@@ -15,38 +15,28 @@ struct MainTabView: View {
     @State private var selectedTab: AppTab = .teams
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-
-            Tab(value: .teams) {
-                NavigationStack {
-                    // TeamsView()
-                }
+        TabView {
+            Tab {
+                TeamsScreen()
             } label: {
                 Text("Times")
             }
 
-            Tab(value: .workouts) {
-                NavigationStack {
-//                    WorkoutsView()
-                }
-            } label: {
-                Text("Treinos")
-            }
-
-            Tab(value: .matches) {
-                NavigationStack {
-                    // MatchesView()
-                }
+            Tab {
+                Partida()
             } label: {
                 Text("Partidas")
             }
 
-            Tab(value: .athlete) {
-                NavigationStack {
-                    // AthleteView()
-                }
+            Tab {
+                AthleteView()
             } label: {
                 Text("Atletas")
+            }
+            Tab {
+                DrawingCanvasView()
+            } label: {
+                Text("Quadro")
             }
         }
     }

@@ -9,15 +9,43 @@ import SwiftUI
 
 
 struct SelectTeamButton : View {
-    let action: () -> Void
+    let teams: [Team]
+    @Binding var selectedTeam: Team?
+    
     var body: some View {
-        Button(action:action){
-            HStack{
-                Text("Selecione o time")
-                    .font(FontesApp.body)
-                    .foregroundStyle(.textTertiary)
-                    
+        Menu {
+            ForEach(teams) { team in
+                Button {
+                    selectedTeam = team
+                } label: {
+                    Text(team.teamName)
+                }
+            }
+        } label: {
+            HStack {
+                if let team = selectedTeam {
+                    if let photoData = team.teamPhoto,
+                       let uiImage = UIImage(data: photoData) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 36, height: 36)
+                            .clipShape(Circle())
+                    } else {
+                        Image(systemName: "shield.fill")
+                            .font(.title2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(team.teamName)
+                        .font(FontesApp.body)
+                        .foregroundStyle(.primary)
+                } else {
+                    Text("Selecione o time")
+                        .font(FontesApp.body)
+                        .foregroundStyle(.textTertiary)
+                }
                 Spacer()
+                
                 Image(systemName: "chevron.down")
                     .foregroundStyle(.textTertiary)
             }
@@ -28,14 +56,12 @@ struct SelectTeamButton : View {
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }
-    
-   
 }
-#Preview{
-    VStack(){
-        SelectTeamButton(
-            action: {}
-        )
-    }
-    .frame(width: 300)
-}
+//#Preview{
+//    VStack(){
+//        SelectTeamButton(
+//            action: {}
+//        )
+//    }
+//    .frame(width: 300)
+//}

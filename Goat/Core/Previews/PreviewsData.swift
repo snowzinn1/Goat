@@ -26,7 +26,7 @@ struct PreviewData {
             age: 20,
             height: 1.98,
             shirtNumber: 23,
-            athletePosition: .armador,
+            athletePosition: .shootingGuard,
             division: divisions[0]
         ),
         
@@ -36,7 +36,7 @@ struct PreviewData {
             age: 20,
             height: 1.98,
             shirtNumber: 23,
-            athletePosition: .armador,
+            athletePosition: .shootingGuard,
             division: divisions[0]
         )
     ]

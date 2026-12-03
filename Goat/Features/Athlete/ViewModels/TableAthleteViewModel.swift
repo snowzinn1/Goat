@@ -28,4 +28,22 @@ struct TableAthleteViewModel {
 
         return statistics
     }
+    
+    func sortedAthletes(_ athletes: [Athlete]) -> [Athlete] {
+            athletes.sorted {
+                $0.athleteName.localizedCompare($1.athleteName) == .orderedAscending
+            }
+        }
+
+        func formattedValue(
+            for athlete: Athlete,
+            skill: Skills,
+            in statistics: [UUID: [Skills: Double]]
+        ) -> String {
+            let number = statistics[athlete.athleteid]?[skill] ?? 0
+            return String(format: "%.0f", number)
+        }
 }
+
+
+

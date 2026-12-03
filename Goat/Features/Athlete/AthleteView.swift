@@ -27,6 +27,7 @@ struct AthleteView: View {
                             teams: teams,
                             selectedTeam: $selectedTeam
                         )
+                        
                         .frame(width: 354)
                         Spacer()
                     }

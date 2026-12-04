@@ -23,6 +23,10 @@ struct MatchesService{
         match.team = newTeam
     }
     
+    func updateDate(in match: Matches,to newDate: Date){
+        match.date = newDate
+    }
+    
     func updateDivision(in match: Matches, to newDivision: Division){
         match.division = newDivision
     }

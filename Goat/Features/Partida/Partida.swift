@@ -5,14 +5,40 @@ struct Partida: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var selection : Status = .future
+    
     private var matchesService = MatchesService()
     @Query(sort: \Matches.date) var matches: [Matches]
+    enum MatchSortOrder: String, CaseIterable {
+        case newest = "Mais recentes"
+        case oldest = "Mais antigas"
+        case opponentAZ = "Adversário (A–Z)"
+        case opponentZA = "Adversário (Z–A)"
+    }
+
+    @Query(sort: \Team.teamName) private var teams: [Team]
+    @State private var sortOrder: MatchSortOrder = .newest
+    @State private var selectedTeamFilter: Team? = nil
     @State private var sheetOpen = false
     @State private var matchToDelete: Matches? = nil
     @State private var sheetEdit : Matches? = nil
     @State private var showAlert = false
     private var partidasFilter: [Matches] {
-        matches.filter { $0.status == selection }
+        let filtradas = matches.filter { partida in
+            let matchesStatus = partida.status == selection
+            let matchesTeam = selectedTeamFilter == nil || partida.team == selectedTeamFilter
+            return matchesStatus && matchesTeam
+        }
+
+        switch sortOrder {
+        case .newest:
+            return filtradas.sorted { $0.date > $1.date }
+        case .oldest:
+            return filtradas.sorted { $0.date < $1.date }
+        case .opponentAZ:
+            return filtradas.sorted { $0.opponentTeam.localizedStandardCompare($1.opponentTeam) == .orderedAscending }
+        case .opponentZA:
+            return filtradas.sorted { $0.opponentTeam.localizedStandardCompare($1.opponentTeam) == .orderedDescending }
+        }
     }
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     private let columns = [
@@ -37,6 +63,30 @@ struct Partida: View {
                         .font(FontesApp.largeTitle)
                         .padding(.leading,16)
                     Spacer()
+                    Menu {
+                        Section("Ordenar por") {
+                            Picker("Ordenação", selection: $sortOrder) {
+                                ForEach(MatchSortOrder.allCases, id: \.self) { order in
+                                    Text(order.rawValue).tag(order)
+                                }
+                            }
+                        }
+                        Section("Filtrar") {
+                            Menu("Time") {
+                                Picker("Time", selection: $selectedTeamFilter) {
+                                    Text("Todos os times").tag(Team?.none)
+                                    ForEach(teams) { team in
+                                        Text(team.teamName).tag(Team?.some(team))
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down")
+                            .foregroundStyle(Color.textPrimary)
+                            .padding(10)
+                            .glassEffect()
+                    }
                     ComponentButton(textButton: "Criar Partida") {
                         sheetOpen.toggle()
                     }
@@ -53,11 +103,15 @@ struct Partida: View {
                                 ForEach(partidasFilter) { partida in
                                     CardMatch(match: partida)
                                         .contextMenu{
-                                            Button(role:.destructive){
-                                                matchToDelete = partida
-                                                showAlert.toggle()
+                                            Button(role:.confirm){
+                                                if partida.status == .future{
+                                                    matchesService.changeMatchStatus(to: partida, status: .closed)
+                                                }else{
+                                                    matchesService.changeMatchStatus(to: partida, status: .future)
+                                                }
+                                               
                                             }label: {
-                                                    Label("Deletar", systemImage: "trash.fill")
+                                                Label(partida.status == .future ?"Encerrar Partida" : "Voltar partida", systemImage: partida.status == . future ? "checkmark.seal" : "arrow.uturn.left")
                                                 }
                                             Button(role:.confirm){
                                                sheetEdit = partida
@@ -67,6 +121,12 @@ struct Partida: View {
                                                     Text("Editar partida")
                                                 }
                                             }
+                                            Button(role:.destructive){
+                                                matchToDelete = partida
+                                                showAlert.toggle()
+                                            }label: {
+                                                    Label("Deletar", systemImage: "trash.fill")
+                                                }
                                             }
                                             
                                         }

@@ -19,10 +19,12 @@ struct CriarPartida: View {
     @State private var selectedDivision: Division?
     @State private var opponent = ""
     @State private var championsShip = ""
+    @State private var selectedDate = Date.now
+    
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
+            VStack(alignment:.leading,spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Nome do time")
                         .font(FontesApp.headline)
@@ -82,7 +84,12 @@ struct CriarPartida: View {
                         .background(Color.cardBackground)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
-                Spacer()
+                VStack(alignment: .leading,spacing: 8){
+                    Text("Data")
+                        .font(FontesApp.headline)
+                        .foregroundStyle(Color.textPrimary)
+                    DatePicker(selection: $selectedDate, in: ...Date.distantFuture, displayedComponents: .date){}
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
@@ -119,12 +126,13 @@ struct CriarPartida: View {
                             matchService.updateOpponentName(in: match!, to: opponent)
                             matchService.updateTeam(in: match!, to: selectedTeam)
                             matchService.updateDivision(in: match!, to: selectedDivision)
+                            matchService.updateDate(in: match!, to: selectedDate)
                         }else{
                             matchService.createMatch(
                                 team: selectedTeam,
                                 opponentTeam: opponent,
                                 championship: championsShip,
-                                date: .now,
+                                date: selectedDate,
                                 division: selectedDivision,
                                 status: .future,
                                 in: context

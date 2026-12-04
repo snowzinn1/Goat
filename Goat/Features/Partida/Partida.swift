@@ -2,9 +2,15 @@ import SwiftUI
 import SwiftData
 
 struct Partida: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var selection : Status = .future
+    private var matchesService = MatchesService()
     @Query(sort: \Matches.date) var matches: [Matches]
     @State private var sheetOpen = false
+    @State private var matchToDelete: Matches? = nil
+    @State private var sheetEdit : Matches? = nil
+    @State private var showAlert = false
     private var partidasFilter: [Matches] {
         matches.filter { $0.status == selection }
     }
@@ -46,11 +52,29 @@ struct Partida: View {
                             LazyVGrid(columns: isIpadLayout ? columns : columnsIphone, spacing: 16) {
                                 ForEach(partidasFilter) { partida in
                                     CardMatch(match: partida)
+                                        .contextMenu{
+                                            Button(role:.destructive){
+                                                matchToDelete = partida
+                                                showAlert.toggle()
+                                            }label: {
+                                                    Label("Deletar", systemImage: "trash.fill")
+                                                }
+                                            Button(role:.confirm){
+                                               sheetEdit = partida
+                                            }label: {
+                                                HStack{
+                                                    Image(systemName: "pencil")
+                                                    Text("Editar partida")
+                                                }
+                                            }
+                                            }
+                                            
+                                        }
                                 }
+                               
                             }
                             .padding(16)
                         }
-                    }
                 Spacer()
                     Picker("Status das Partidas", selection: $selection) {
                         ForEach(Status.allCases, id: \.self) { status in
@@ -59,14 +83,33 @@ struct Partida: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
+                    }
                 }
-            
+        .padding(.horizontal,16)
+        .sheet(isPresented: $sheetOpen) {
+            CriarPartida()
+        }
+        .sheet(item: $sheetEdit) {partida in
+            CriarPartida(match: partida)
+        }
+        .alert(
+            "Apagar partida?",
+            isPresented: $showAlert,
+            presenting: matchToDelete
+        ) { partida in
+            Button("Voltar", role: .cancel) {}
+            Button("Apagar", role: .destructive) {
+                context.delete(partida)
             }
-            .padding(.horizontal,16)
-            .sheet(isPresented: $sheetOpen) {
-                CriarPartida()
-            }}
+        } message: { partida in
+            Text("Tem certeza que deseja apagar a partida contra \(partida.opponentTeam)?")
+        }
+            }
+          
+          
+            
     }
+    
 
 
 #Preview {

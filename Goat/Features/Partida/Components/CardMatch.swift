@@ -27,6 +27,8 @@ struct CardMatch: View{
                         Text("\(match.opponentTeam)")
                             .font(FontesApp.largeTitle)
                     }
+                    Text("Campeonato: \(match.championship)")
+                        .font(FontesApp.title2)
                     HStack{
                         Text("\(match.division.category.rawValue)")
                             .padding(.vertical,5)
@@ -37,6 +39,7 @@ struct CardMatch: View{
                             .padding(.horizontal)
                             .glassEffect()
                     }
+                    
                 }
                 .padding()
                 Spacer()

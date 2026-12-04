@@ -9,7 +9,7 @@ import SwiftData
 import Foundation
 
 @Model
-class Athlete{
+class Athlete {
     var athleteid: UUID
     var athletePhoto: Data?
     var athleteName: String
@@ -18,9 +18,18 @@ class Athlete{
     var shirtNumber: Int
     var athletePosition: Positions
     var division: Division?
-   
-    
-    init(athletePhoto: Data? = nil, athleteName: String, age: Int, height: Double, shirtNumber: Int, athletePosition: Positions, division: Division? = nil) {
+    var team: Team?
+
+    init(
+        athletePhoto: Data? = nil,
+        athleteName: String,
+        age: Int,
+        height: Double,
+        shirtNumber: Int,
+        athletePosition: Positions,
+        division: Division? = nil,
+        team: Team? = nil
+    ) {
         self.athleteid = UUID()
         self.athletePhoto = athletePhoto
         self.athleteName = athleteName
@@ -29,6 +38,6 @@ class Athlete{
         self.shirtNumber = shirtNumber
         self.athletePosition = athletePosition
         self.division = division
+        self.team = team
     }
-    
 }

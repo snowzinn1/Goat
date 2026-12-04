@@ -40,7 +40,7 @@ struct SheetAddAthlete: View {
                                         .font(.title2)
                                         .foregroundStyle(.black)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .background(Color(.systemGray6))
+                                        .background(Color.selection)
                                 }
                             }
                             .frame(width: 90, height: 90)
@@ -100,8 +100,10 @@ struct SheetAddAthlete: View {
                 .padding(24)
                 .frame(maxWidth: 850, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
+                .background(Color.background)
             }
-            .navigationTitle("Criar atleta")
+            .background(Color.background)
+            .navigationTitle("Adicionar atleta")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 
@@ -156,9 +158,42 @@ private extension View {
         self
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemGray6))
+            .background(Color.separator)
             .clipShape(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
             )
     }
+}
+
+#Preview {
+    SheetAddAthlete()
+        .modelContainer(
+            for: [
+                Athlete.self,
+                Division.self,
+                Team.self,
+                AthleteMatches.self,
+                Matches.self,
+                Workouts.self
+            ],
+            inMemory: true
+        )
+}
+
+#Preview("Como sheet") {
+    Color.clear
+        .sheet(isPresented: .constant(true)) {
+            SheetAddAthlete()
+        }
+        .modelContainer(
+            for: [
+                Athlete.self,
+                Division.self,
+                Team.self,
+                AthleteMatches.self,
+                Matches.self,
+                Workouts.self
+            ],
+            inMemory: true
+        )
 }

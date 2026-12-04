@@ -21,6 +21,7 @@ final class SheetAddAthleteViewModel {
     var height = ""
     var shirtNumber = "0"
     var athletePosition: Positions?
+    var athleteDivision: Division?
     
     
     
@@ -28,8 +29,10 @@ final class SheetAddAthleteViewModel {
         !athleteName.trimmingCharacters(in: .whitespaces).isEmpty &&
         athletePosition != nil &&
         parsedHeight != nil &&
+        athleteDivision != nil &&
         parsedShirtNumber != nil &&
         birthDate <= Date()
+        
     }
     
     private var parsedHeight: Double? {
@@ -63,6 +66,7 @@ final class SheetAddAthleteViewModel {
         guard canSave,
               let athletePosition,
               let athleteHeight = parsedHeight,
+              let atheletedivision = athleteDivision,
               let number = parsedShirtNumber else {
             return false
         }
@@ -79,7 +83,8 @@ final class SheetAddAthleteViewModel {
             age: age,
             height: athleteHeight,
             shirtNumber: number,
-            athletePosition: athletePosition
+            athletePosition: athletePosition,
+            
         )
         
         context.insert(athlete)

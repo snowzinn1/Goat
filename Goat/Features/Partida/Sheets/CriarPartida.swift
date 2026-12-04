@@ -13,7 +13,8 @@ struct CriarPartida: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query(sort: \Team.teamName) private var teams: [Team]
-
+    
+      var match: Matches? = nil
     @State private var selectedTeam: Team?
     @State private var selectedDivision: Division?
     @State private var opponent = ""
@@ -85,9 +86,15 @@ struct CriarPartida: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
-            .navigationTitle("Nova Partida")
+            .navigationTitle(match == nil ? "Nova Partida" : "Editar Partida    " )
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
+                if match != nil{
+                    selectedTeam = match?.team
+                    selectedDivision = match?.division
+                    opponent = match?.opponentTeam ?? ""
+                    championsShip = match?.championship ?? ""
+                }
                 if selectedTeam == nil {
                     selectedTeam = teams.first
                 }
@@ -107,15 +114,22 @@ struct CriarPartida: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("", systemImage: "checkmark") {
                         guard let selectedTeam, let selectedDivision else { return }
-                        matchService.createMatch(
-                            team: selectedTeam,
-                            opponentTeam: opponent,
-                            championship: championsShip,
-                            date: .now,
-                            division: selectedDivision,
-                            status: .future,
-                            in: context
-                        )
+                        if match != nil{
+                            matchService.updateChampionshipName(in: match!, to: championsShip)
+                            matchService.updateOpponentName(in: match!, to: opponent)
+                            matchService.updateTeam(in: match!, to: selectedTeam)
+                            matchService.updateDivision(in: match!, to: selectedDivision)
+                        }else{
+                            matchService.createMatch(
+                                team: selectedTeam,
+                                opponentTeam: opponent,
+                                championship: championsShip,
+                                date: .now,
+                                division: selectedDivision,
+                                status: .future,
+                                in: context
+                            )
+                        }
                         try? context.save()
                         dismiss()
                     }

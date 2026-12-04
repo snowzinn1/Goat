@@ -11,6 +11,7 @@ import SwiftData
 struct MatchesService{
     func changeMatchStatus(to match: Matches, status: Status){
         match.status = status
+        
     }
     func updateOpponentName(in match:Matches, to newName: String){
         match.opponentTeam = newName
@@ -20,6 +21,10 @@ struct MatchesService{
     }
     func updateTeam(in match: Matches, to newTeam: Team){
         match.team = newTeam
+    }
+    
+    func updateDivision(in match: Matches, to newDivision: Division){
+        match.division = newDivision
     }
     func createMatch(team:Team,opponentTeam:String,championship: String,date: Date, division: Division, status: Status, in context:ModelContext){
        let newMatch = Matches(team: team, opponentTeam: opponentTeam, championship: championship, date: date, division: division, status: status)

@@ -50,7 +50,7 @@ struct SheetAddAthlete: View {
                         }
 
                         Text("Selecionar foto do atleta")
-                            .font(.subheadline)
+                            .font(FontesApp.callout)
                             .foregroundStyle(.action)
                     }
 

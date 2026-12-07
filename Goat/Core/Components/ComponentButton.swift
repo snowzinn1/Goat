@@ -6,7 +6,18 @@
 //
 
 import SwiftUI
-
+///Botão Principal usado  para as ações primarias do app
+///
+/// Recebe texto, ação, ícone e cor
+///
+/// ```
+/// ComponentButton(
+///textButton: "Adicionar",
+///action: {},
+///iconeButton: "plus",
+///buttonColor: .selector
+///)
+///
 struct ComponentButton: View {
 
     enum ButtonColor {
@@ -27,8 +38,10 @@ struct ComponentButton: View {
             }
         }
     }
-
+///Texto exibido dentro do botão
     var textButton: String = "Continuar"
+    ///Ação execut dentro do botão
+
     let action: () -> Void
     var iconeButton: String? = nil
     var buttonColor: ButtonColor = .action

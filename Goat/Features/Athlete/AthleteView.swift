@@ -28,14 +28,14 @@ struct AthleteView: View {
     var body: some View {
         ZStack {
             Color(.background)
-            
+                .ignoresSafeArea()
             VStack(spacing: 20) {
                 
                 if let selectedTeam = viewModel.selectedTeam {
                     
                     BannerTeam(team: selectedTeam)
                         .frame(maxWidth: .infinity)
-                        .padding(.top, 20)
+                       
                     
                     HStack {
                         SelectTeamButton(teams: teams, selectedTeam: selectedTeamBinding)

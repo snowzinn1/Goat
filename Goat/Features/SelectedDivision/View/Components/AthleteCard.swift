@@ -39,7 +39,7 @@ struct AthleteCard: View {
             .frame(width: isIPadLayout ? 70 : 52, height: isIPadLayout ? 70 : 52)
             .clipShape(Circle())
             
-            VStack (alignment: .leading, spacing: 4){
+            VStack (alignment: .leading){
                 Text(athlete.athleteName)
                     .font(isIPadLayout ? FontesApp.title1 : FontesApp.title2)
                     .foregroundStyle(.textPrimary)
@@ -64,7 +64,7 @@ struct AthleteCard: View {
                         .minimumScaleFactor(0.85)
                 }
             }
-            .padding()
+            .padding(.horizontal)
         }
     }
 }

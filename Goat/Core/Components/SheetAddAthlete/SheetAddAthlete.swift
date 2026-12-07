@@ -16,6 +16,7 @@ struct SheetAddAthlete: View {
     @Environment(\.modelContext) private var modelContext
 
     let team: Team
+    var preselectedDivision: Division? = nil
     
     @State private var viewModel = SheetAddAthleteViewModel()
     @State private var selectedPhoto: PhotosPickerItem?
@@ -145,6 +146,11 @@ struct SheetAddAthlete: View {
             guard let selectedPhoto else { return }
             await viewModel.loadPhoto(from: selectedPhoto)
         }
+        .onAppear {
+                    if let preselectedDivision {
+                        viewModel.athleteDivision = preselectedDivision
+                    }
+                }
     }
 
     private func field<Content: View>(

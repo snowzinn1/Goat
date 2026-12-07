@@ -9,20 +9,60 @@ import Foundation
 import Observation
 import SwiftUI
 
+/// Representa uma peça tática individual posicionada sobre o quadro da quadra.
 struct CourtToken: Identifiable {
+    /// Identificador único da peça no quadro.
     let id = UUID()
+    /// Posição em quadra (``Positions``) representada pela peça.
     let position: Positions
 }
 
+/// ViewModel observável responsável pelo gerenciamento das peças táticas (``CourtToken``) e animações de exclusão na quadra.
+///
+/// Controla a adição, remoção individual e limpeza completa dos tokens na prancheta tática,
+/// além de calcular coordenadas relativas e estados visuais de animação do ícone de lixeira.
+///
+/// ### Exemplo de uso
+/// ```swift
+/// @State private var viewModel = CanvasViewModel()
+///
+/// viewModel.addToken(.pointGuard)
+/// let sigla = viewModel.definePositionAbreviation(to: Positions.shootingGuard.rawValue)
+/// ```
+///
+/// ## Topics
+///
+/// ### Estado dos Tokens e Lixeira
+/// - ``tokens``
+/// - ``isDeleting``
+/// - ``isTrashOpen``
+/// - ``isTrashBouncing``
+/// - ``tokensContainerOrigin``
+/// - ``trashButtonCenter``
+/// - ``trashMouthLocation``
+///
+/// ### Operações com Tokens
+/// - ``addToken(_:)``
+/// - ``deleteToken(_:)``
+/// - ``clearTokens()``
+/// - ``setTrashOpen(_:)``
+/// - ``definePositionAbreviation(to:)``
 @Observable
 final class CanvasViewModel {
+    /// Lista de peças táticas atualmente dispostas sobre a quadra.
     var tokens: [CourtToken] = []
+    /// Indica se uma animação de remoção em lote está em andamento.
     var isDeleting = false
+    /// Indica se a tampa do ícone de lixeira está aberta visualmente.
     var isTrashOpen = false
+    /// Indica se o ícone de lixeira está executando a animação de impacto (*bounce*) após descartar itens.
     var isTrashBouncing = false
+    /// Origem global (`CGPoint`) do contêiner onde os tokens são renderizados.
     var tokensContainerOrigin: CGPoint = .zero
+    /// Centro global (`CGPoint`) do botão da lixeira para cálculo de colisão e animação de descarte.
     var trashButtonCenter: CGPoint = .zero
 
+    /// Coordenada relativa da abertura da lixeira dentro do espaço de coordenadas do contêiner de tokens.
     var trashMouthLocation: CGPoint {
         CGPoint(
             x: trashButtonCenter.x - tokensContainerOrigin.x - 2,
@@ -30,6 +70,14 @@ final class CanvasViewModel {
         )
     }
 
+    /// Gera uma abreviação de duas letras a partir do nome da posição do atleta.
+    ///
+    /// Para nomes compostos separados por hífen (como `"Ala-armador"` ou `"Ala-Pivô"`), utiliza a
+    /// primeira letra antes do hífen e a primeira letra imediatamente após o hífen; caso contrário,
+    /// retorna os dois primeiros caracteres do texto.
+    ///
+    /// - Parameter position: Nome textual da posição (por exemplo, `position.rawValue`).
+    /// - Returns: Sigla de dois caracteres correspondente à posição.
     func definePositionAbreviation(to position: String) -> String {
         var indexTraco = 0
         for i in position.enumerated() {
@@ -46,11 +94,17 @@ final class CanvasViewModel {
         }
     }
 
+    /// Adiciona uma nova peça tática da posição informada ao quadro, caso nenhuma exclusão em massa esteja ativa.
+    ///
+    /// - Parameter position: Posição (``Positions``) do token a ser adicionado.
     func addToken(_ position: Positions) {
         guard !isDeleting else { return }
         tokens.append(CourtToken(position: position))
     }
 
+    /// Atualiza o estado de abertura visual da lixeira com animação elástica.
+    ///
+    /// - Parameter open: `true` para abrir a tampa da lixeira; `false` para fechá-la.
     func setTrashOpen(_ open: Bool) {
         guard !isDeleting else { return }
         withAnimation(.spring(response: 0.24, dampingFraction: 0.65)) {
@@ -58,6 +112,9 @@ final class CanvasViewModel {
         }
     }
 
+    /// Remove um token específico do quadro e aciona a animação de fechamento e impacto da lixeira.
+    ///
+    /// - Parameter token: Instância de ``CourtToken`` a ser descartada.
     func deleteToken(_ token: CourtToken) {
         tokens.removeAll { $0.id == token.id }
 
@@ -71,6 +128,7 @@ final class CanvasViewModel {
         }
     }
 
+    /// Remove todos os tokens posicionados na quadra executando a sequência animada de descarte na lixeira.
     func clearTokens() {
         guard !isDeleting, !isTrashOpen else { return }
 

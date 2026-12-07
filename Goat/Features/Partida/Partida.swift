@@ -170,6 +170,7 @@ struct Partida: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                    .frame(width: 370)
                     .padding(.horizontal, 16)
                 }
                 .padding(.horizontal, 16)

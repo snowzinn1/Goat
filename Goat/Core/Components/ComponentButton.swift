@@ -7,9 +7,11 @@
 
 import SwiftUI
 ///Botão Principal usado  para as ações primarias do app
+///Ocupa toda a largura do frame disponível com uma altura de 44
 ///
 /// Recebe texto, ação, ícone e cor
 ///
+///Botão padrão sem ação embutida
 /// ```
 /// ComponentButton(
 ///textButton: "Adicionar",
@@ -17,9 +19,19 @@ import SwiftUI
 ///iconeButton: "plus",
 ///buttonColor: .selector
 ///)
-///
+///```
+///Botão com ação embutida
+///```
+///ComponentButton(
+///textButton: "Adicionar",
+///action: {print("Item Adicionado")},
+///iconeButton: "plus",
+///buttonColor: .selector
+///)
+///```
 struct ComponentButton: View {
-
+    
+    /// Estilos visuais disponíveis para o ``ComponentButton``.
     enum ButtonColor {
         case action
         case selector
@@ -38,12 +50,16 @@ struct ComponentButton: View {
             }
         }
     }
-///Texto exibido dentro do botão
+///Texto exibido dentro do botão. Padrão é "Continuar"
     var textButton: String = "Continuar"
-    ///Ação execut dentro do botão
-
+    
+///Closure executada quando o usuário toca no botão
     let action: () -> Void
+    
+///Icone exibido dentro do botão
     var iconeButton: String? = nil
+    
+///Cor exibida no background do botão. Padrão é .action
     var buttonColor: ButtonColor = .action
 
     var body: some View {

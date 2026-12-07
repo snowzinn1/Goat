@@ -44,6 +44,7 @@ struct SkillSelector: View {
                                 }
                             
                         }
+                        .disabled(skillAthlete.matches.status == .closed)
                         Text("\(currentValue)")
                             .font(FontesApp.metricSmall)
                         Button {
@@ -55,9 +56,8 @@ struct SkillSelector: View {
                                     Image(systemName: "plus")
                                         .foregroundStyle(Color.white)
                                 }
-                            
-                            
                         }
+                        .disabled(skillAthlete.matches.status == .closed)
                     }
                 }
                 .padding()

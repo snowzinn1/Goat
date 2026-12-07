@@ -19,49 +19,52 @@ struct TeamCard: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: isIPadLayout ? 12 : 8) {
-            
-            //conversão do tipo Data? da model para image nesse componente
-            Group {
-                if let teamPhoto = team.teamPhoto, let uiImage = UIImage(data: teamPhoto) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    // Fallback se n tiver foto
-                    ZStack {
-                        Color.surfaceSecondary
-                        Image(systemName: "shield.fill")
-                            .font(isIPadLayout ? .title2 : .body)
-                            .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: isIPadLayout ? 12 : 8) {
+                
+                //conversão do tipo Data? da model para image nesse componente
+                
+                Group {
+                    if let teamPhoto = team.teamPhoto, let uiImage = UIImage(data: teamPhoto) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        // Fallback se n tiver foto
+                        ZStack {
+                            Color.surfaceSecondary
+                            Image(systemName: "shield.fill")
+                                .font(isIPadLayout ? .title2 : .body)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
-            }
-            .frame(width: isIPadLayout ? 68 : 52, height: isIPadLayout ? 68 : 52)
-            .clipShape(Circle())
-            
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(team.teamName)
-                    .font(isIPadLayout ? FontesApp.title2 : FontesApp.title3)
-                    .foregroundStyle(.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                .frame(width: isIPadLayout ? 68 : 52, height: isIPadLayout ? 68 : 52)
+                .clipShape(Circle())
                 
-                Text("Veja as divisões desse time.")
-                    .font(isIPadLayout ? FontesApp.subheadline : FontesApp.caption)
-                    .foregroundStyle(.textSecondary)
-                    .lineLimit(1)
+                
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(team.teamName)
+                        .font(isIPadLayout ? FontesApp.title2 : FontesApp.title3)
+                        .foregroundStyle(.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    
+                    Text("Veja as divisões desse time.")
+                        .font(isIPadLayout ? FontesApp.subheadline : FontesApp.caption)
+                        .foregroundStyle(.textSecondary)
+                        .lineLimit(1)
+                }
             }
+            .padding(isIPadLayout ? 24 : 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .aspectRatio(1.55, contentMode: .fit)
+            .background(Color("surface"))
+            .clipShape(RoundedRectangle(cornerRadius: isIPadLayout ? 22 : 22, style: .continuous))
         }
-        .padding(isIPadLayout ? 24 : 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .aspectRatio(1.55, contentMode: .fit)
-        .background(Color("surface"))
-        .clipShape(RoundedRectangle(cornerRadius: isIPadLayout ? 22 : 22, style: .continuous))
     }
-}
 
-//#Preview{
-//    TeamCard()
-//}
+
+#Preview {
+    TeamCard(team: PreviewData.team)
+        .modelContainer(previewContainer)
+}

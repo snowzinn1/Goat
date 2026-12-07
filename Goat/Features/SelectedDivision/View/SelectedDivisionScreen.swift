@@ -1,16 +1,23 @@
-////
-////  SelectedDivionScreen.swift
-////  Goat
-////
-////  Created by Rebeca Emanuela Calmon de Andrade Alves on 07/12/26.
-////
 //
+//  SelectedDivionScreen.swift
+//  Goat
+//
+//  Created by Rebeca Emanuela Calmon de Andrade Alves on 07/12/26.
+//
+
 import SwiftUI
 import SwiftData
 
+/// Tela de detalhes de uma divisão específica de um time, listando os atletas vinculados.
+///
+/// Exibe o cabeçalho ``BannerTeam`` com nome e categoria da ``Division``, menu de ordenação
+/// por número de camisa ou ordem alfabética (gerenciado por ``SelectedDivisionViewModel``)
+/// e a lista de cartões ``AthleteCard``.
 struct SelectedDivisionScreen: View {
     
+    /// Time ao qual a divisão selecionada pertence.
     let team: Team
+    /// Divisão cujos atletas serão filtrados e exibidos na tela.
     let division: Division
     
     //puxando o bd

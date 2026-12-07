@@ -7,8 +7,14 @@
 
 import SwiftUI
 
+/// Ícone vetorial animado de lixeira com tampa articulada utilizado na prancheta tática.
+///
+/// Reage visualmente à aproximação ou exclusão de tokens inclinando a tampa quando ``isOpen``
+/// é `true` e aplicando efeito elástico de escala quando ``isBouncing`` está ativo.
 struct AnimatedTrashIcon: View {
+    /// Indica se a tampa da lixeira deve ser renderizada aberta.
     var isOpen: Bool
+    /// Indica se a lixeira está executando o pulso de impacto (*bounce*) após excluir itens.
     var isBouncing: Bool = false
 
     var body: some View {

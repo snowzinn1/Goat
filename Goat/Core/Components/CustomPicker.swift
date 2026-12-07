@@ -7,10 +7,33 @@
 
 import SwiftUI
 
+/// Seletor genérico em formato de menu suspenso para enumerações representadas por `String`.
+///
+/// Exibe `title` como texto de espaço reservado quando `selection` é `nil` e, após uma escolha,
+/// apresenta o `rawValue` da opção selecionada com indicador `"chevron.down"`.
+///
+/// ### Exemplo de uso
+/// ```swift
+/// CustomPicker(
+///     title: "Selecione uma divisão",
+///     options: DivisionsName.allCases,
+///     selection: $division
+/// )
+/// ```
+///
+/// ## Topics
+///
+/// ### Configuração
+/// - ``title``
+/// - ``options``
+/// - ``selection``
 struct CustomPicker<T: Hashable & CaseIterable & RawRepresentable>: View where T.RawValue == String {
     
+    /// Texto exibido quando nenhuma opção foi selecionada.
     let title: String
+    /// Coleção completa de casos disponíveis para escolha.
     let options: T.AllCases
+    /// Vínculo reativo com a opção atualmente selecionada (ou `nil`).
     @Binding var selection: T?
     
     var body: some View {

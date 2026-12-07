@@ -8,8 +8,13 @@
 import SwiftUI
 import SwiftData
 
+/// Cartão horizontal responsivo que apresenta a foto, nome, número da camisa e posição de um ``Athlete``.
+///
+/// Adapta dimensões de avatar e estilos tipográficos de ``FontesApp`` conforme a classe de tamanho
+/// horizontal (`iPad` vs `iPhone`) e exibe um ícone padrão caso o atleta não possua foto cadastrada.
 struct AthleteCard: View {
     
+    /// Atleta cujas informações são exibidas no cartão.
     let athlete: Athlete
     
     //p responsividade - regular é ipad e compact é iphone

@@ -8,8 +8,14 @@
 import SwiftUI
 
 
+/// Botão em formato de menu suspenso para seleção de um ``Team`` ativo.
+///
+/// Exibe o escudo circular (ou ícone padrão `"shield.fill"`) e o nome do time selecionado,
+/// ou o texto `"Selecione o time"` enquanto nenhum item estiver definido.
 struct SelectTeamButton : View {
+    /// Lista de times disponíveis para seleção no menu.
     let teams: [Team]
+    /// Vínculo reativo com o time atualmente selecionado.
     @Binding var selectedTeam: Team?
     
     var body: some View {

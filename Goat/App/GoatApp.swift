@@ -3,10 +3,17 @@ import SwiftData
 import SwiftUI
 import UIKit
 
+/// Ponto de entrada principal da aplicação Goat.
+///
+/// Configura o `ModelContainer` do SwiftData com mecanismos de recuperação automática
+/// em caso de incompatibilidade do arquivo de banco local e popula dados iniciais de demonstração
+/// quando o armazenamento está vazio.
 @main
 struct MyApp: App {
+    /// Contêiner principal de persistência do SwiftData injetado na cena raiz.
     let container: ModelContainer
 
+    /// Inicializa o esquema do SwiftData, prepara o armazenamento em disco (ou memória em fallback) e executa a carga inicial.
     init() {
         let schema = Schema([
             Athlete.self,
@@ -154,6 +161,12 @@ struct MyApp: App {
         }
     }
 
+    /// Cria uma coleção padrão de atletas de demonstração para popular uma divisão inicial.
+    ///
+    /// - Parameters:
+    ///   - division: Divisão à qual os atletas gerados serão associados.
+    ///   - team: Time opcional ao qual os atletas serão vinculados. O padrão é `nil`.
+    /// - Returns: Array de instâncias ``Athlete`` com fotos de avatar geradas automaticamente.
     static func makeMockAthletes(for division: Division, team: Team? = nil) -> [Athlete] {
         let specs: [(name: String, initials: String, age: Int, number: Int, position: Positions, color: UIColor)] = [
             ("Ana Clara", "AC", 15, 7, .pointGuard, .systemOrange),

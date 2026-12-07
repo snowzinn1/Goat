@@ -64,7 +64,9 @@ struct AthleteView: View {
             }
         }
         .sheet(isPresented: $isShowingAddSheet) {
-            SheetAddAthlete()
+            if let team = viewModel.selectedTeam {
+                SheetAddAthlete(team: team)
+            }
         }
     }
     

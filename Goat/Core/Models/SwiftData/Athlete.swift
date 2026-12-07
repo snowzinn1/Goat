@@ -9,26 +9,32 @@ import SwiftData
 import Foundation
 
 @Model
-class Athlete{
+class Athlete {
     var athleteid: UUID
     var athletePhoto: Data?
     var athleteName: String
-    var age: Int
-    var height: Double
+    var birthDate: Date
     var shirtNumber: Int
     var athletePosition: Positions
-    var division: Division?
-   
-    
-    init(athletePhoto: Data? = nil, athleteName: String, age: Int, height: Double, shirtNumber: Int, athletePosition: Positions, division: Division? = nil) {
+    var division: Division
+    var team: Team?
+
+    init(
+        athletePhoto: Data? = nil,
+        athleteName: String,
+        birthDate: Date,
+        shirtNumber: Int,
+        athletePosition: Positions,
+        division: Division,
+        team: Team? = nil
+    ) {
         self.athleteid = UUID()
         self.athletePhoto = athletePhoto
         self.athleteName = athleteName
-        self.age = age
-        self.height = height
+        self.birthDate = birthDate
         self.shirtNumber = shirtNumber
         self.athletePosition = athletePosition
         self.division = division
+        self.team = team
     }
-    
 }

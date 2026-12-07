@@ -9,59 +9,82 @@ import SwiftData
 import SwiftUI
 import Foundation
 
-struct AthleteServices{
-    func updateAthleteShirtNumber(of athlete:Athlete,newNumber: Int,context: ModelContext){
-        guard let division = athlete.division else {
-              return
-           }
-        let isNumberTaken = division.athlete?.contains { currentAthlete in
-               currentAthlete.shirtNumber == newNumber && currentAthlete.id != athlete.id
-           }
-        guard isNumberTaken == false else{
-            print("Esse número ja pertence a algum jogador")
-            return
-        }
-        guard newNumber >= 0 else {
-            print("Número da camisa não pode ser menor que 0")
-            return
-        }
-        guard newNumber <= 99 else{
-            print("Número da camisa não pode ser maior que 99")
-            return
-        }
-        athlete.shirtNumber = newNumber
-    }
-    
-    func updatePosition(of athlete: Athlete, newPosition: Positions){
-        athlete.athletePosition = newPosition
-    }
-    
-    func deleteAthlete(of athlete: Athlete,context: ModelContext){
-        context.delete(athlete)
-    }
-    
-    func updateAthleteName(of athlete:Athlete,newName: String){
-        athlete.athleteName = newName
-    }
-    
-    func changeDivision(to division: Division, of athlete: Athlete){
-        athlete.division = division
-    }
-    
-    func updateAthleteHeight(athlete: Athlete, in newHeight: Double){
-        athlete.height = newHeight
-    }
-    func setDivisiontoAthlete(in athlete: Athlete, new newDivision:Division){
-        athlete.division = newDivision
+struct AthleteServices {
+
+    // MARK: - Create
+
+    func createAthlete(
+        athletePhoto: Data? = nil,
+        athleteName: String,
+        birthDate: Date,
+        shirtNumber: Int,
+        athletePosition: Positions,
+        division: Division,
+        context: ModelContext
+    ) {
+        let newAthlete = Athlete(
+            athletePhoto: athletePhoto,
+            athleteName: athleteName,
+            birthDate: birthDate,
+            shirtNumber: shirtNumber,
+            athletePosition: athletePosition,
+            division: division
+        )
+
+        context.insert(newAthlete)
     }
 
-    
-    func createAthlete(athletePhoto: Data? = nil,athleteName: String,age: Int,height: Double,shirtNumber: Int,athletePosition: Positions,division: Division? = nil,in context: ModelContext)  {
-        var divisionDefault = Division(name: .sub18, category: .male)
-        let newAthlete = Athlete(athleteName: athleteName, age: age, height: height, shirtNumber: shirtNumber, athletePosition: athletePosition)
-        setDivisiontoAthlete(in: newAthlete, new: divisionDefault)
-        context.insert(newAthlete)
-        print("Atleta inserido")
+    // MARK: - Update
+
+    func updateAthleteShirtNumber(
+        of athlete: Athlete,
+        newNumber: Int
+    ) {
+        let isNumberTaken = athlete.division.athlete?.contains {
+            $0.shirtNumber == newNumber &&
+            $0.athleteid != athlete.athleteid
+        } ?? false
+
+        guard !isNumberTaken else {
+            print("Esse número já pertence a algum jogador")
+            return
+        }
+
+        guard (0...99).contains(newNumber) else {
+            print("Número inválido")
+            return
+        }
+
+        athlete.shirtNumber = newNumber
     }
-    
+
+    func updatePosition(
+        of athlete: Athlete,
+        newPosition: Positions
+    ) {
+        athlete.athletePosition = newPosition
+    }
+
+    func updateAthleteName(
+        of athlete: Athlete,
+        newName: String
+    ) {
+        athlete.athleteName = newName
+    }
+
+    func changeDivision(
+        of athlete: Athlete,
+        to division: Division
+    ) {
+        athlete.division = division
+    }
+
+    // MARK: - Delete
+
+    func deleteAthlete(
+        of athlete: Athlete,
+        context: ModelContext
+    ) {
+        context.delete(athlete)
+    }
 }

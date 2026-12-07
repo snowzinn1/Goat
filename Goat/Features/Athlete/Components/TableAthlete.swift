@@ -6,14 +6,19 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct TableAthlete: View {
-
+    let team: Team
+    let selectedDivision: Division?
+    let sortMetrics: AthleteViewModel.SortMetrics
+    let sortOrder: AthleteViewModel.SortOrder
+    let sortNameAthlete: AthleteViewModel.SortNameAthlete
+    
+    @Query private var athleteMatches: [AthleteMatches]
+    
     private let viewModel = TableAthleteViewModel()
-
-    private let athletes = PreviewData.athletes
-    private let athleteMatches = PreviewData.athleteMatches
-
+    
     private let statColumns: [(title: String, skill: Skills)] = [
         ("PTS", .points),
         ("REB", .rebounds),
@@ -22,43 +27,66 @@ struct TableAthlete: View {
         ("STL", .steal),
         ("TO", .turnovers)
     ]
-
+    
     private enum Layout {
         static let divisionWidth: CGFloat = 140
         static let statWidth: CGFloat = 100
         static let horizontalPadding: CGFloat = 24
+        static let maximumHeight: CGFloat = 500
     }
-
+    
     private var statistics: [UUID: [Skills: Double]] {
-        viewModel.calculateStatistics(athleteMatches: athleteMatches)
+        let teamAthletesIDs = Set(team.athletes.map(\.athleteid))
+        let matches = athleteMatches.filter { teamAthletesIDs.contains($0.athlete.athleteid) }
+        
+        return viewModel.calculateStatistics(athleteMatches: matches)
     }
-
+    
+    private var filteredAthletes: [Athlete] {
+        viewModel.filteredAthletes(athletes: team.athletes, division: selectedDivision)
+    }
+    
+    private var sortedAthletes: [Athlete] {
+        viewModel.sortedAthletes(filteredAthletes, statistics: statistics, metric: sortMetrics.skill, order: sortOrder, nameOrder: sortNameAthlete)
+    }
+    
+    private var tableHeight: CGFloat {
+        viewModel.tableHeight(athleteCount: sortedAthletes.count, maximumHeight: Layout.maximumHeight)
+    }
+    
     var body: some View {
-        let statistics = statistics
-
-        ScrollView {
-            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                Section {
-                    ForEach(viewModel.sortedAthletes(athletes)) { athlete in
-                        row(for: athlete, statistics: statistics)
+        if sortedAthletes.isEmpty {
+            ContentUnavailableView("Nenhum atleta encontrado", systemImage: "person.3", description: Text("Este time ainda não possui atletas nesta divisão."))
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        } else {
+            ScrollView {
+                LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                    Section {
+                        ForEach(sortedAthletes) { athlete in
+                            row(for: athlete, statistics: statistics)
+                        }
+                    } header: {
+                        headerRow
                     }
-                } header: {
-                    headerRow
                 }
             }
+            .frame(height: tableHeight)
+            .background(.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .background(.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
-
+    
     private var headerRow: some View {
         HStack(spacing: 0) {
             Text("Nome ↓")
                 .frame(maxWidth: .infinity, alignment: .leading)
-
+            
             Text("DIVISÃO")
                 .frame(width: Layout.divisionWidth, alignment: .leading)
-
+            
             ForEach(statColumns, id: \.title) { column in
                 Text(column.title)
                     .frame(width: Layout.statWidth, alignment: .leading)
@@ -70,29 +98,26 @@ struct TableAthlete: View {
         .padding(.vertical, 16)
         .background(Color.separator)
     }
-
-    private func row(
-        for athlete: Athlete,
-        statistics: [UUID: [Skills: Double]]
-    ) -> some View {
+    
+    private func row(for athlete: Athlete, statistics: [UUID: [Skills: Double]]) -> some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(athlete.athleteName)
                     .font(FontesApp.subheadline)
                     .foregroundStyle(.textPrimary)
-
+                
                 Text("#\(athlete.shirtNumber) · \(athlete.athletePosition.rawValue)")
                     .font(FontesApp.caption)
                     .foregroundStyle(.textTertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text(athlete.division?.name.rawValue ?? "Sem divisão")
+            
+            Text(athlete.division.name.rawValue)
                 .font(FontesApp.subheadline)
                 .fontWeight(.semibold)
                 .foregroundStyle(.textTertiary)
                 .frame(width: Layout.divisionWidth, alignment: .leading)
-
+            
             ForEach(statColumns, id: \.title) { column in
                 Text(viewModel.formattedValue(for: athlete, skill: column.skill, in: statistics))
                     .font(FontesApp.body)
@@ -104,10 +129,4 @@ struct TableAthlete: View {
         .padding(.horizontal, Layout.horizontalPadding)
         .padding(.vertical, 20)
     }
-}
-
-#Preview {
-    TableAthlete()
-        .padding()
-        .background(Color(.background))
 }

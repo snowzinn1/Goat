@@ -19,7 +19,7 @@ class AthleteMatches {
     init(
         athlete: Athlete,
         matches: Matches,
-        skills: [Skills: Double] = [.assists: 0, .block:0, .points: 0],
+        skills: [Skills: Double] = [.assists: 0, .block:0, .points: 0, .rebounds: 0, .steal: 0, .turnovers: 0],
         isActive: Bool = true
     ) {
         self.id = UUID()

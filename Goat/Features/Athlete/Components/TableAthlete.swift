@@ -112,7 +112,7 @@ struct TableAthlete: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             
-            Text(athlete.division?.name.rawValue ?? "Sem divisão")
+            Text(athlete.division.name.rawValue)
                 .font(FontesApp.subheadline)
                 .fontWeight(.semibold)
                 .foregroundStyle(.textTertiary)

@@ -52,7 +52,7 @@ struct TableAthleteViewModel {
         }
 
         return athletes.filter {
-            $0.division?.id == division.id
+            $0.division.id == division.id
         }
     }
 

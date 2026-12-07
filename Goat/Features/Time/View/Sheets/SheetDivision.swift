@@ -48,9 +48,35 @@ struct SheetDivision: View {
             .padding()
             .navigationTitle("Adicionar divisão")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .foregroundStyle(.primary)
+                    }
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        if viewModel.save(context: modelContext, team: team) {
+                            dismiss()
+                        }
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.circle)
+                    .tint(.action)
+                    .disabled(!viewModel.canSave)
+                }
+            }
+        }
+        .presentationBackground(Color.background)
         }
     }
-}
 
 #Preview {
 SheetDivision(team: PreviewData.team)

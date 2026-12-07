@@ -35,6 +35,7 @@ struct SheetAddAthlete: View {
 
     /// Time ao qual o novo atleta será vinculado e de onde as divisões disponíveis são listadas.
     let team: Team
+    var preselectedDivision: Division? = nil
     
     /// ViewModel responsável pelo estado, validação e salvamento do formulário.
     @State private var viewModel = SheetAddAthleteViewModel()
@@ -166,6 +167,11 @@ struct SheetAddAthlete: View {
             guard let selectedPhoto else { return }
             await viewModel.loadPhoto(from: selectedPhoto)
         }
+        .onAppear {
+                    if let preselectedDivision {
+                        viewModel.athleteDivision = preselectedDivision
+                    }
+                }
     }
 
     /// Constrói um campo de formulário padronizado com título superior em estilo de legenda.

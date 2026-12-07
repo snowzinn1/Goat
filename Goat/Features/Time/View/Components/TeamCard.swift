@@ -8,7 +8,12 @@
 import SwiftUI
 import SwiftData
 
+/// Cartão visual responsivo que representa um ``Team`` na grade principal de ``TeamsScreen``.
+///
+/// Exibe a foto circular da equipe (ou o ícone `"shield.fill"` como fallback), o nome do time
+/// e o subtítulo orientativo para navegação até suas divisões.
 struct TeamCard: View {
+    /// Equipe cujos dados visuais são apresentados no cartão.
     let team: Team
     
     //p responsividade - regular é ipad e compact é iphone

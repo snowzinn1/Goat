@@ -8,6 +8,11 @@
 import SwiftUI
 import SwiftData
 
+/// Tela de acompanhamento e gerenciamento das sessões de treino (``Workouts``).
+///
+/// Exibe os treinos filtrados por ``Status`` e ordenados conforme ``WorkoutsViewModel``,
+/// apresentando grade adaptativa de cartões ``CardWorkout``, estado vazio orientativo
+/// e abertura do formulário ``AddWorkoutSheet``.
 struct WorkoutsView: View {
 
     @Query private var workouts: [Workouts]

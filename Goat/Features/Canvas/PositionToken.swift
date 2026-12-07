@@ -7,13 +7,24 @@
 
 import SwiftUI
 
+/// Peça tática circular arrastável que representa a posição de um atleta sobre a quadra.
+///
+/// Suporta movimentação livre por `DragGesture`, detecção de proximidade com a lixeira
+/// para feedback visual de hover e animação de encolhimento/rotação ao ser descartada.
 struct PositionToken: View {
+    /// ViewModel auxiliar utilizado para derivar a sigla de duas letras da posição.
     let canvasViewModel = CanvasViewModel()
+    /// Nome textual da posição do atleta (por exemplo, `"Armador"`).
     var position: String
+    /// Coordenada atual do centro do token dentro do contêiner da quadra.
     @State var tokenLocation: CGPoint = CGPoint(x: 150, y: 0)
+    /// Indica se o token está sendo removido por uma limpeza global do quadro.
     var isDeleting: Bool = false
+    /// Coordenada de destino da boca da lixeira para detecção de colisão e animação de descarte.
     var trashLocation: CGPoint = .zero
+    /// Callback disparado quando o token entra ou sai do raio de proximidade da lixeira.
     var onHoverTrashChanged: (Bool) -> Void = { _ in }
+    /// Callback executado ao concluir a animação de descarte do token na lixeira.
     var onDelete: () -> Void = {}
 
     @State private var isHoveringTrash = false

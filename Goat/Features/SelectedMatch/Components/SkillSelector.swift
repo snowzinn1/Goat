@@ -7,7 +7,12 @@
 import SwiftData
 import SwiftUI
 
+/// Painel interativo para registro e ajuste dos fundamentos (``Skills``) de um atleta em uma partida.
+///
+/// Exibe a identificação do jogador e controles de adição/subtração para cada habilidade em
+/// ``AthleteMatches``, bloqueando edições automaticamente quando o status da partida é ``Status/closed``.
 struct SkillSelector: View {
+    /// Registro vinculável (`@Bindable`) de estatísticas do atleta na partida atual.
     @Bindable var skillAthlete: AthleteMatches
 
     var body: some View {

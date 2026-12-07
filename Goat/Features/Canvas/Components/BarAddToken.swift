@@ -8,8 +8,14 @@
 import SwiftUI
 
 
+/// Barra horizontal de botões para adicionar peças táticas de cada posição (``Positions``) à quadra.
+///
+/// Lista todas as posições do basquete com suas respectivas siglas de duas letras e aciona
+/// ``onAddToken`` quando o usuário seleciona uma posição.
 struct BarAddToken: View{
+    /// ViewModel auxiliar usado para gerar as abreviações exibidas nos botões circulares.
     let canvasViewModel = CanvasViewModel()
+    /// Closure chamada com a ``Positions`` escolhida ao tocar em um item da barra.
     let onAddToken: (Positions) -> Void
     var body: some View{
         HStack{

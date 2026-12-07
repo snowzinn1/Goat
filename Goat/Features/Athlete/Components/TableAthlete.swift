@@ -8,11 +8,21 @@
 import SwiftUI
 import SwiftData
 
+/// Tabela rolável que exibe as médias estatísticas por partida dos atletas de um time.
+///
+/// Utiliza ``TableAthleteViewModel`` para calcular médias de pontos, rebotes, assistências,
+/// tocos, roubos de bola e erros a partir dos registros de ``AthleteMatches``, aplicando
+/// os filtros e a ordenação configurados em ``AthleteViewModel``.
 struct TableAthlete: View {
+    /// Time cujos atletas serão listados na tabela.
     let team: Team
+    /// Divisão opcional usada para restringir os atletas exibidos. Quando `nil`, lista todas as divisões do time.
     let selectedDivision: Division?
+    /// Métrica estatística principal utilizada na ordenação das linhas.
     let sortMetrics: AthleteViewModel.SortMetrics
+    /// Direção numérica (crescente ou decrescente) aplicada à métrica selecionada.
     let sortOrder: AthleteViewModel.SortOrder
+    /// Critério de ordenação alfabética utilizado em caso de empate numérico.
     let sortNameAthlete: AthleteViewModel.SortNameAthlete
     
     @Query private var athleteMatches: [AthleteMatches]

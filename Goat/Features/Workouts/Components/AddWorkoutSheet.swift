@@ -8,6 +8,10 @@
 import SwiftUI
 import SwiftData
 
+/// Formulário modal (`sheet`) para agendamento de uma nova sessão de treino (``Workouts``).
+///
+/// Permite escolher um ``Team`` (associando automaticamente sua primeira ``Division`` disponível)
+/// e definir data e horário, inserindo o treino com status ``Status/future`` no `ModelContext`.
 struct AddWorkoutSheet: View {
 
     @Environment(\.dismiss) private var dismiss

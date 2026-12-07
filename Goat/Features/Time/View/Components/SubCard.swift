@@ -8,8 +8,14 @@
 import SwiftUI
 import SwiftData
 
+/// Cartão responsivo que representa uma subdivisão de um ``Team`` na grade de divisões.
+///
+/// Exibe o nome da divisão com chamada `"Ver atletas"`, ajustando tipografia e espaçamentos
+/// automaticamente entre layouts `.regular` (iPad) e `.compact` (iPhone).
 struct SubCard: View {
+    /// Time ao qual a divisão exibida pertence.
     let team: Team
+    /// Nome textual da divisão exibido em destaque no cartão.
     let nameDivision: String
     
     //p responsividade - regular é ipad e compact é iphone

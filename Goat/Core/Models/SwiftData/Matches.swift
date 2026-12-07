@@ -8,16 +8,36 @@
 import SwiftData
 import Foundation
 
+/// Modelo persistente do SwiftData que representa uma partida esportiva de uma equipe.
+///
+/// Armazena o time principal (``Team``), o nome do adversário, o campeonato, a data,
+/// a divisão participante (``Division``) e o status atual do confronto (``Status``).
 @Model
 class Matches{
+    /// Identificador único da partida.
     var id: UUID
+    /// Time principal vinculado à partida.
     var team: Team
+    /// Nome da equipe adversária.
     var opponentTeam: String
+    /// Nome do campeonato ou torneio em disputa.
     var championship: String
+    /// Data e horário da partida.
     var date: Date
+    /// Divisão responsável por disputar a partida.
     var division: Division
+    /// Situação atual da partida (``Status/future`` ou ``Status/closed``).
     var status: Status
     
+    /// Cria uma nova instância persistente de ``Matches``.
+    ///
+    /// - Parameters:
+    ///   - team: Equipe principal da partida.
+    ///   - opponentTeam: Nome da equipe adversária.
+    ///   - championship: Nome do campeonato ou torneio.
+    ///   - date: Data e horário agendados.
+    ///   - division: Divisão participante.
+    ///   - status: Situação inicial da partida (``Status``).
     init(team: Team, opponentTeam: String, championship: String, date: Date, division: Division,status: Status) {
         self.id = UUID()
         self.team = team

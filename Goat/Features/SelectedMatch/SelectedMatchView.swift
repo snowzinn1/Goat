@@ -15,6 +15,8 @@ struct SelectedMatchView: View {
     var matchService = MatchesService()
     @Query private var athleteMatches: [AthleteMatches]
     @State private var showAlert = false
+    @State private var showAlertBack = false
+
     @State private var selectedAthlete: Athlete?
     @State private var selectedAthleteMatch: AthleteMatches?
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
@@ -59,19 +61,36 @@ struct SelectedMatchView: View {
                 }
             }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showAlert = true
-                } label: {
-                    Text("Encerrar Partida")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                        .background(Color.action)
-                        .clipShape(RoundedRectangle(cornerRadius: 32))
+            if selectedAthleteMatch?.matches.status == .future{
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showAlert = true
+                    } label: {
+                        Text("Encerrar Partida")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                            .background(Color.action)
+                            .clipShape(RoundedRectangle(cornerRadius: 32))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+            }else{
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showAlertBack = true
+                    } label: {
+                        Text("Voltar Partida")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                            .background(Color.action)
+                            .clipShape(RoundedRectangle(cornerRadius: 32))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
         .alert(
@@ -85,6 +104,18 @@ struct SelectedMatchView: View {
             }
         } message: {
             Text("Tem certeza que deseja apagar a partida?")
+        }
+        .alert(
+            "Voltar Partida?",
+            isPresented: $showAlertBack,
+        ) {
+            Button("Não", role: .close) {}
+            Button("Sim", role: .confirm) {
+                matchService.changeMatchStatus(to: selectedAthleteMatch!.matches, status: .future)
+                dismiss()
+            }
+        } message: {
+            Text("Tem certeza que deseja voltar a partida?")
         }
         .onAppear {
             if selectedAthlete == nil {

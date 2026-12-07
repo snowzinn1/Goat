@@ -62,6 +62,8 @@ struct TeamCard: View {
     }
 }
 
-//#Preview{
-//    TeamCard()
-//}
+#Preview {
+    TeamCard(team: PreviewData.team)
+        .padding()
+        .modelContainer(previewContainer)
+}

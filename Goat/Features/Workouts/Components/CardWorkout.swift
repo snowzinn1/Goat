@@ -5,6 +5,7 @@
 //  Created by Guilherme Alves de Souza on 30/11/26.
 //
 
+import SwiftData
 import SwiftUI
 
 struct CardWorkout: View {
@@ -47,12 +48,9 @@ struct CardWorkout: View {
 }
 
 #Preview {
-    let teamMock = Team(teamName: "Kapiva", teamDivision: [])
-    let divisionMock = Division(name: .sub12, category: .female)
-    let mock = Workouts(team: teamMock, date: Date(), division: divisionMock, status: .future)
-
-    CardWorkout(workout: mock)
+    CardWorkout(workout: PreviewData.workouts[0])
         .frame(width: 320)
         .padding()
         .background(Color(.background))
+        .modelContainer(previewContainer)
 }

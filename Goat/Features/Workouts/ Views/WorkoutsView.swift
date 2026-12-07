@@ -126,5 +126,5 @@ struct WorkoutsView: View {
 
 #Preview {
     WorkoutsView()
-        .modelContainer(for: [Workouts.self, Team.self, Division.self], inMemory: true)
+        .modelContainer(previewContainer)
 }

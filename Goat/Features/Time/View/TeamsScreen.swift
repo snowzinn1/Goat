@@ -121,27 +121,8 @@ struct TeamsScreen: View {
 
 
 #Preview {
-    let config = ModelConfiguration(isStoredInMemoryOnly: true)
-    
-    let schema = Schema([
-        Team.self,
-        Division.self,
-        Athlete.self,
-        Workouts.self,
-        Matches.self
-    ])
-    
-    let container = try! ModelContainer(
-        for: schema,
-        configurations: config
-    )
-    
-    for _ in 0..<5 {
-        container.mainContext.insert(PreviewData.team)
-    }
-    
-    return TeamsScreen()
-        .modelContainer(container)
+    TeamsScreen()
+        .modelContainer(previewContainer)
 }
 
 

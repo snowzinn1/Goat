@@ -8,7 +8,26 @@
 import SwiftData
 import SwiftUI
 
+/// Cabeçalho visual que exibe a foto (ou escudo padrão) e o nome de um time.
+///
+/// `BannerTeam` apresenta a imagem armazenada em `team.teamPhoto` em formato circular
+/// de `100x100` pontos. Caso o time ainda não possua foto cadastrada, exibe um placeholder
+/// circular com o símbolo `"shield.fill"`. Logo abaixo, renderiza o nome do time utilizando
+/// a fonte ``FontesApp/title1``.
+///
+/// ### Exemplo de uso
+/// ```swift
+/// VStack(spacing: 16) {
+///     BannerTeam(team: selectedTeam)
+/// }
+/// ```
+///
+/// ## Topics
+///
+/// ### Configuração
+/// - ``team``
 struct BannerTeam: View {
+    /// Instância do ``Team`` cujos nome e foto serão exibidos no cabeçalho.
     let team: Team
     
     var body: some View {

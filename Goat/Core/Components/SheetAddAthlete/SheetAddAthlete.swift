@@ -10,20 +10,22 @@ import SwiftData
 import PhotosUI
 
 
-
 struct SheetAddAthlete: View {
-    
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+
+    let team: Team
     
     @State private var viewModel = SheetAddAthleteViewModel()
     @State private var selectedPhoto: PhotosPickerItem?
     
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    
+
                     HStack(spacing: 12) {
                         PhotosPicker(
                             selection: $selectedPhoto,
@@ -46,19 +48,19 @@ struct SheetAddAthlete: View {
                             .frame(width: 90, height: 90)
                             .clipShape(Circle())
                         }
-                        
+
                         Text("Selecionar foto do atleta")
                             .font(.subheadline)
                             .foregroundStyle(.action)
                     }
-                    
+
                     field("Nome do atleta") {
                         TextField("Nome do atleta", text: $viewModel.athleteName)
                             .inputBox()
                     }
-                    
+
                     HStack(spacing: 20) {
-                        
+
                         field("Data de nascimento") {
                             DatePicker(
                                 "Data de nascimento",
@@ -66,30 +68,38 @@ struct SheetAddAthlete: View {
                                 displayedComponents: .date
                             )
                             .labelsHidden()
-                            .inputBox()
-                        }
-                        
-                        field("Altura") {
-                            TextField("Não informada", text: $viewModel.height)
-                                .keyboardType(.decimalPad)
-                                .inputBox()
                         }
                     }
-                    
+
                     field("Número da camisa") {
                         TextField("0", text: $viewModel.shirtNumber)
                             .keyboardType(.numberPad)
                             .inputBox()
                     }
-                    
+
                     field("Posição") {
                         Picker("Posição", selection: $viewModel.athletePosition) {
                             Text("Selecione uma posição")
                                 .tag(Positions?.none)
-                            
+
                             ForEach(Positions.allCases, id: \.self) { position in
                                 Text(position.rawValue)
                                     .tag(Positions?.some(position))
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .tint(.primary)
+                        .inputBox()
+                    }
+                    
+                    field("Divisão") {
+                        Picker("Divisão", selection: $viewModel.athleteDivision) {
+                            Text("Selecione uma divisão")
+                                .tag(Division?.none)
+
+                            ForEach(team.teamDivision) { division in
+                                Text(division.name.rawValue)
+                                    .tag(Division?.some(division))
                             }
                         }
                         .pickerStyle(.menu)
@@ -100,13 +110,12 @@ struct SheetAddAthlete: View {
                 .padding(24)
                 .frame(maxWidth: 850, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
-                .background(Color.background)
             }
             .background(Color.background)
             .navigationTitle("Adicionar atleta")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                
+
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         dismiss()
@@ -115,10 +124,10 @@ struct SheetAddAthlete: View {
                             .foregroundStyle(.primary)
                     }
                 }
-                
+
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        if viewModel.save(context: modelContext) {
+                        if viewModel.save(context: modelContext, team: team) {
                             dismiss()
                         }
                     } label: {
@@ -131,13 +140,13 @@ struct SheetAddAthlete: View {
                 }
             }
         }
+        .presentationBackground(Color.background)             // novo
         .task(id: selectedPhoto) {
             guard let selectedPhoto else { return }
             await viewModel.loadPhoto(from: selectedPhoto)
         }
     }
-    
-    
+
     private func field<Content: View>(
         _ title: String,
         @ViewBuilder content: () -> Content
@@ -146,7 +155,7 @@ struct SheetAddAthlete: View {
             Text(title)
                 .font(FontesApp.caption)
                 .foregroundStyle(.secondary)
-            
+
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -165,35 +174,21 @@ private extension View {
     }
 }
 
-#Preview {
-    SheetAddAthlete()
-        .modelContainer(
-            for: [
-                Athlete.self,
-                Division.self,
-                Team.self,
-                AthleteMatches.self,
-                Matches.self,
-                Workouts.self
-            ],
-            inMemory: true
-        )
+@MainActor
+private func makePreviewData() -> (container: ModelContainer, division: Division) {
+    let container = try! ModelContainer(
+        for: Athlete.self, Division.self, Team.self,
+        AthleteMatches.self, Matches.self, Workouts.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+
+    let division = Division(name: .sub12, category: .male)
+    container.mainContext.insert(division)
+
+    return (container, division)
 }
 
-#Preview("Como sheet") {
-    Color.clear
-        .sheet(isPresented: .constant(true)) {
-            SheetAddAthlete()
-        }
-        .modelContainer(
-            for: [
-                Athlete.self,
-                Division.self,
-                Team.self,
-                AthleteMatches.self,
-                Matches.self,
-                Workouts.self
-            ],
-            inMemory: true
-        )
+#Preview {
+    SheetAddAthlete(team: PreviewData.team)
+        .modelContainer(previewContainer)
 }

@@ -4,91 +4,75 @@
 //
 //  Created by Guilherme Alves de Souza on 03/12/26.
 //
-
 import SwiftUI
 import SwiftData
 import PhotosUI
 import Observation
 
-
 @Observable
 final class SheetAddAthleteViewModel {
     
-    
+    var athleteDivision: Division?
     var athletePhoto: Data?
     var athleteName = ""
     var birthDate = Date()
-    var height = ""
     var shirtNumber = "0"
     var athletePosition: Positions?
-    var athleteDivision: Division?
-    
-    
-    
+
+    // MARK: - Validation
+
     var canSave: Bool {
-        !athleteName.trimmingCharacters(in: .whitespaces).isEmpty &&
-        athletePosition != nil &&
-        parsedHeight != nil &&
-        athleteDivision != nil &&
-        parsedShirtNumber != nil &&
-        birthDate <= Date()
-        
+        let hasValidName = !athleteName.trimmingCharacters(in: .whitespaces).isEmpty
+        let hasValidPosition = athletePosition != nil
+        let hasValidShirtNumber = parsedShirtNumber != nil
+        let hasValidBirthDate = birthDate <= Date()
+        let hasDivision = athleteDivision != nil
+        return hasValidName &&
+               hasValidPosition &&
+               hasValidShirtNumber &&
+                hasDivision &&
+               hasValidBirthDate
     }
-    
-    private var parsedHeight: Double? {
-        let value = height.trimmingCharacters(in: .whitespaces)
-        
-        
-        if value.isEmpty {
-            return 0
-        }
-        
-        return Double(value.replacingOccurrences(of: ",", with: "."))
-    }
+
     
     private var parsedShirtNumber: Int? {
-        guard let number = Int(shirtNumber), number >= 0 else {
+        guard let number = Int(shirtNumber),
+              number >= 0,
+              number <= 99 else {
             return nil
         }
-        
+
         return number
     }
-    
-    
+
+    // MARK: - Photo
 
     func loadPhoto(from item: PhotosPickerItem) async {
         athletePhoto = try? await item.loadTransferable(type: Data.self)
     }
-    
-    
-    
-    func save(context: ModelContext) -> Bool {
+
+    // MARK: - Save
+
+    func save(context: ModelContext,team: Team) -> Bool {
         guard canSave,
+              let division = athleteDivision,
               let athletePosition,
-              let athleteHeight = parsedHeight,
-              let atheletedivision = athleteDivision,
               let number = parsedShirtNumber else {
             return false
         }
-        
-        let age = Calendar.current.dateComponents(
-            [.year],
-            from: birthDate,
-            to: Date()
-        ).year ?? 0
-        
+
         let athlete = Athlete(
             athletePhoto: athletePhoto,
             athleteName: athleteName.trimmingCharacters(in: .whitespaces),
-            age: age,
-            height: athleteHeight,
+            birthDate: birthDate,
             shirtNumber: number,
             athletePosition: athletePosition,
-            
+            division: division,
+            team: team
         )
-        
+
         context.insert(athlete)
-        
+
         return true
     }
 }

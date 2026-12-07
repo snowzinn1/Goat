@@ -72,3 +72,7 @@ struct DrawingCanvasView: View {
         .coordinateSpace(.named("canvasSpace"))
     }
 }
+
+#Preview {
+    DrawingCanvasView()
+}

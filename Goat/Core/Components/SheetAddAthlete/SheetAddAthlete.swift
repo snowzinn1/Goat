@@ -174,20 +174,6 @@ private extension View {
     }
 }
 
-@MainActor
-private func makePreviewData() -> (container: ModelContainer, division: Division) {
-    let container = try! ModelContainer(
-        for: Athlete.self, Division.self, Team.self,
-        AthleteMatches.self, Matches.self, Workouts.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-    )
-
-    let division = Division(name: .sub12, category: .male)
-    container.mainContext.insert(division)
-
-    return (container, division)
-}
-
 #Preview {
     SheetAddAthlete(team: PreviewData.team)
         .modelContainer(previewContainer)

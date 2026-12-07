@@ -121,13 +121,13 @@ struct CriarPartida: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("", systemImage: "checkmark") {
                         guard let selectedTeam, let selectedDivision else { return }
-                        if match != nil{
-                            matchService.updateChampionshipName(in: match!, to: championsShip)
-                            matchService.updateOpponentName(in: match!, to: opponent)
-                            matchService.updateTeam(in: match!, to: selectedTeam)
-                            matchService.updateDivision(in: match!, to: selectedDivision)
-                            matchService.updateDate(in: match!, to: selectedDate)
-                        }else{
+                        if let match {
+                            matchService.updateChampionshipName(in: match, to: championsShip)
+                            matchService.updateOpponentName(in: match, to: opponent)
+                            matchService.updateTeam(in: match, to: selectedTeam)
+                            matchService.updateDivision(in: match, to: selectedDivision)
+                            matchService.updateDate(in: match, to: selectedDate)
+                        } else {
                             matchService.createMatch(
                                 team: selectedTeam,
                                 opponentTeam: opponent,
@@ -146,6 +146,9 @@ struct CriarPartida: View {
             }
         }
     }
+}
 
-    
+#Preview {
+    CriarPartida()
+        .modelContainer(previewContainer)
 }

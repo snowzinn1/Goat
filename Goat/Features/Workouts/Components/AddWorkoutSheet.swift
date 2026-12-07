@@ -116,5 +116,5 @@ private extension View {
 
 #Preview {
     AddWorkoutSheet()
-        .modelContainer(for: [Workouts.self, Team.self, Division.self], inMemory: true)
+        .modelContainer(previewContainer)
 }

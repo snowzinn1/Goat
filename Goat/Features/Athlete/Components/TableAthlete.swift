@@ -130,3 +130,16 @@ struct TableAthlete: View {
         .padding(.vertical, 20)
     }
 }
+
+#Preview {
+    TableAthlete(
+        team: PreviewData.team,
+        selectedDivision: nil,
+        sortMetrics: .points,
+        sortOrder: .descending,
+        sortNameAthlete: .az
+    )
+    .padding()
+    .background(Color(.background))
+    .modelContainer(previewContainer)
+}

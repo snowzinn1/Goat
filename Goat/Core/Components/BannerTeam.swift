@@ -5,6 +5,7 @@
 //  Created by Guilherme Alves de Souza on 02/12/26.
 //
 
+import SwiftData
 import SwiftUI
 
 struct BannerTeam: View {
@@ -35,9 +36,6 @@ struct BannerTeam: View {
 }
 
 #Preview {
-    let sampleTeam = Team(
-        teamName: "Kapiva Basquete",
-        teamDivision: []
-    )
-    BannerTeam(team: sampleTeam)
+    BannerTeam(team: PreviewData.team)
+        .modelContainer(previewContainer)
 }

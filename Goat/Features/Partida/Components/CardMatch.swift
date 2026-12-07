@@ -5,6 +5,7 @@
 //  Created by Andre on 30/11/26.
 //
 
+import SwiftData
 import SwiftUI
 
 struct CardMatch: View{
@@ -22,19 +23,28 @@ struct CardMatch: View{
                     HStack{
                         Text("\(match.team.teamName)")
                             .font(FontesApp.largeTitle)
+                            .foregroundStyle(Color.textPrimary)
                         Text("×")
                             .font(FontesApp.largeTitle)
+                            .foregroundStyle(Color.textPrimary)
+
                         Text("\(match.opponentTeam)")
                             .font(FontesApp.largeTitle)
+                            .foregroundStyle(Color.textPrimary)
+
                     }
                     Text("Campeonato: \(match.championship)")
                         .font(FontesApp.title2)
+                        .foregroundStyle(Color.textPrimary)
+
                     HStack{
                         Text("\(match.division.category.rawValue)")
+                            .foregroundStyle(Color.textPrimary)
                             .padding(.vertical,5)
                             .padding(.horizontal,10)
                             .glassEffect()
                         Text("\(match.division.name.rawValue)")
+                            .foregroundStyle(Color.textPrimary)
                             .padding(.vertical,5)
                             .padding(.horizontal)
                             .glassEffect()
@@ -63,10 +73,9 @@ func returnDate(in match: Matches) -> String{
 
 
 #Preview {
-    var teamMock = Team(teamName: "Kapiva", teamDivision: [])
-    var divisionMock = Division(name: .sub12, category: .female)
-    var mock = Matches(team: teamMock, opponentTeam: "DeAnas", championship: "Apple Baska", date: Date(), division: divisionMock, status: .future)
-    CardMatch(match: mock)
+    CardMatch(match: PreviewData.matches[0])
+        .padding()
+        .modelContainer(previewContainer)
 }
 
 

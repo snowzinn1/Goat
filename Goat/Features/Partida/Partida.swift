@@ -1,13 +1,14 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct Partida: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var selection : Status = .future
-    
+    @State private var selection: Status = .future
+
     private var matchesService = MatchesService()
     @Query(sort: \Matches.date) var matches: [Matches]
+
     enum MatchSortOrder: String, CaseIterable {
         case newest = "Mais recentes"
         case oldest = "Mais antigas"
@@ -15,18 +16,24 @@ struct Partida: View {
         case opponentZA = "Adversário (Z–A)"
     }
 
+    @State private var searchText = ""
     @Query(sort: \Team.teamName) private var teams: [Team]
     @State private var sortOrder: MatchSortOrder = .newest
     @State private var selectedTeamFilter: Team? = nil
     @State private var sheetOpen = false
     @State private var matchToDelete: Matches? = nil
-    @State private var sheetEdit : Matches? = nil
+    @State private var sheetEdit: Matches? = nil
     @State private var showAlert = false
+
     private var partidasFilter: [Matches] {
         let filtradas = matches.filter { partida in
             let matchesStatus = partida.status == selection
             let matchesTeam = selectedTeamFilter == nil || partida.team == selectedTeamFilter
-            return matchesStatus && matchesTeam
+            let matchesSearch = searchText.isEmpty
+                || partida.opponentTeam.localizedCaseInsensitiveContains(searchText)
+                || partida.championship.localizedCaseInsensitiveContains(searchText)
+                || partida.team.teamName.localizedCaseInsensitiveContains(searchText)
+            return matchesStatus && matchesTeam && matchesSearch
         }
 
         switch sortOrder {
@@ -40,102 +47,112 @@ struct Partida: View {
             return filtradas.sorted { $0.opponentTeam.localizedStandardCompare($1.opponentTeam) == .orderedDescending }
         }
     }
+
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     private let columns = [
         GridItem(.flexible(), spacing: 24),
         GridItem(.flexible(), spacing: 24)
     ]
     private let columnsIphone = [
-        GridItem(.flexible(), spacing: 16),
+        GridItem(.flexible(), spacing: 16)
     ]
 
-    private var isIpadLayout: Bool{
+    private var isIpadLayout: Bool {
         horizontalSizeClass == .regular
     }
-    
+
     var body: some View {
-        ZStack{
-            Color.background
-                .ignoresSafeArea()
-            VStack(alignment: .center){
-                HStack{
-                    Text("Partidas")
-                        .font(FontesApp.largeTitle)
-                        .padding(.leading,16)
-                    Spacer()
-                    Menu {
-                        Section("Ordenar por") {
-                            Picker("Ordenação", selection: $sortOrder) {
-                                ForEach(MatchSortOrder.allCases, id: \.self) { order in
-                                    Text(order.rawValue).tag(order)
-                                }
-                            }
-                        }
-                        Section("Filtrar") {
-                            Menu("Time") {
-                                Picker("Time", selection: $selectedTeamFilter) {
-                                    Text("Todos os times").tag(Team?.none)
-                                    ForEach(teams) { team in
-                                        Text(team.teamName).tag(Team?.some(team))
+        NavigationStack {
+            ZStack {
+                Color.background
+                    .ignoresSafeArea()
+                VStack(alignment: .center) {
+                    HStack {
+                        Text("Partidas")
+                            .font(FontesApp.largeTitle)
+                            .padding(.leading, 16)
+                        Spacer()
+                        Menu {
+                            Section("Ordenar por") {
+                                Picker("Ordenação", selection: $sortOrder) {
+                                    ForEach(MatchSortOrder.allCases, id: \.self) { order in
+                                        Text(order.rawValue).tag(order)
                                     }
                                 }
                             }
+                            Section("Filtrar") {
+                                Menu("Time") {
+                                    Picker("Time", selection: $selectedTeamFilter) {
+                                        Text("Todos os times").tag(Team?.none)
+                                        ForEach(teams) { team in
+                                            Text(team.teamName).tag(Team?.some(team))
+                                        }
+                                    }
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down")
+                                .foregroundStyle(Color.textPrimary)
+                                .padding(10)
+                                .glassEffect()
                         }
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down")
-                            .foregroundStyle(Color.textPrimary)
-                            .padding(10)
-                            .glassEffect()
+                        ComponentButton(textButton: "Criar Partida") {
+                            sheetOpen.toggle()
+                        }
+                        .frame(width: 200)
                     }
-                    ComponentButton(textButton: "Criar Partida") {
-                        sheetOpen.toggle()
-                    }
-                    .frame(width: 200)
-                }
-               Spacer()
-                    if matches.count == 0{
-                        CardMatchNotExist(cardTitle: "Nenhuma partida Ativa", cardDescription: "As partidas em andamento aparecerão aqui. Crie uma partida para começar", cardButtonName: "Adicionar Partida", action:{
-                            sheetOpen = true
-                        })
-                    }else{
-                        ScrollView{
+                    SearchBarView(text: $searchText, prompt: "Buscar Partidas")
+                    Spacer()
+                    if matches.isEmpty {
+                        CardMatchNotExist(
+                            cardTitle: "Nenhuma partida Ativa",
+                            cardDescription: "As partidas em andamento aparecerão aqui. Crie uma partida para começar",
+                            cardButtonName: "Adicionar Partida",
+                            action: {
+                                sheetOpen = true
+                            }
+                        )
+                    } else {
+                        ScrollView {
                             LazyVGrid(columns: isIpadLayout ? columns : columnsIphone, spacing: 16) {
                                 ForEach(partidasFilter) { partida in
-                                    CardMatch(match: partida)
-                                        .contextMenu{
-                                            Button(role:.confirm){
-                                                if partida.status == .future{
-                                                    matchesService.changeMatchStatus(to: partida, status: .closed)
-                                                }else{
-                                                    matchesService.changeMatchStatus(to: partida, status: .future)
+                                    NavigationLink(destination: SelectedMatchView(match: partida)) {
+                                        CardMatch(match: partida)
+                                            .contextMenu {
+                                                Button(role: .confirm) {
+                                                    if partida.status == .future {
+                                                        matchesService.changeMatchStatus(to: partida, status: .closed)
+                                                    } else {
+                                                        matchesService.changeMatchStatus(to: partida, status: .future)
+                                                    }
+                                                } label: {
+                                                    Label(
+                                                        partida.status == .future ? "Encerrar Partida" : "Voltar partida",
+                                                        systemImage: partida.status == .future ? "checkmark.seal" : "arrow.uturn.left"
+                                                    )
                                                 }
-                                               
-                                            }label: {
-                                                Label(partida.status == .future ?"Encerrar Partida" : "Voltar partida", systemImage: partida.status == . future ? "checkmark.seal" : "arrow.uturn.left")
+                                                Button(role: .confirm) {
+                                                    sheetEdit = partida
+                                                } label: {
+                                                    HStack {
+                                                        Image(systemName: "pencil")
+                                                        Text("Editar partida")
+                                                    }
                                                 }
-                                            Button(role:.confirm){
-                                               sheetEdit = partida
-                                            }label: {
-                                                HStack{
-                                                    Image(systemName: "pencil")
-                                                    Text("Editar partida")
-                                                }
-                                            }
-                                            Button(role:.destructive){
-                                                matchToDelete = partida
-                                                showAlert.toggle()
-                                            }label: {
+                                                Button(role: .destructive) {
+                                                    matchToDelete = partida
+                                                    showAlert.toggle()
+                                                } label: {
                                                     Label("Deletar", systemImage: "trash.fill")
                                                 }
                                             }
-                                            
-                                        }
+                                    }
                                 }
-                               
                             }
                             .padding(16)
                         }
-                Spacer()
+                    }
+                    Spacer()
                     Picker("Status das Partidas", selection: $selection) {
                         ForEach(Status.allCases, id: \.self) { status in
                             Text(status.rawValue).tag(status)
@@ -143,35 +160,60 @@ struct Partida: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)
-                    }
                 }
-        .padding(.horizontal,16)
-        .sheet(isPresented: $sheetOpen) {
-            CriarPartida()
-        }
-        .sheet(item: $sheetEdit) {partida in
-            CriarPartida(match: partida)
-        }
-        .alert(
-            "Apagar partida?",
-            isPresented: $showAlert,
-            presenting: matchToDelete
-        ) { partida in
-            Button("Voltar", role: .cancel) {}
-            Button("Apagar", role: .destructive) {
-                context.delete(partida)
+                .padding(.horizontal, 16)
             }
-        } message: { partida in
-            Text("Tem certeza que deseja apagar a partida contra \(partida.opponentTeam)?")
-        }
+            .sheet(isPresented: $sheetOpen) {
+                CriarPartida()
             }
-          
-          
-            
+            .sheet(item: $sheetEdit) { partida in
+                CriarPartida(match: partida)
+            }
+            .alert(
+                "Apagar partida?",
+                isPresented: $showAlert,
+                presenting: matchToDelete
+            ) { partida in
+                Button("Voltar", role: .cancel) {}
+                Button("Apagar", role: .destructive) {
+                    matchesService.deleteMatch(partida, in: context)
+                }
+            } message: { partida in
+                Text("Tem certeza que deseja apagar a partida contra \(partida.opponentTeam)?")
+            }
+        }
     }
-    
+}
 
+struct SearchBarView: View {
+    @Binding var text: String
+    var prompt: String = "Pesquise seus chamados aqui"
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+
+            TextField(LocalizedStringKey(prompt), text: $text)
+                .submitLabel(.search)
+
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 48)
+        .glassEffect(.regular, in: .capsule)
+    }
+}
 
 #Preview {
     Partida()
+        .modelContainer(previewContainer)
 }

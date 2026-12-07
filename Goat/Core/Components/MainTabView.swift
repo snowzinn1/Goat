@@ -5,6 +5,7 @@
 //  Created by Guilherme Alves de Souza on 27/11/26.
 //
 
+import SwiftData
 import SwiftUI
 
 enum AppTab: Hashable {
@@ -33,6 +34,7 @@ struct MainTabView: View {
             } label: {
                 Text("Atletas")
             }
+
             Tab {
                 DrawingCanvasView()
             } label: {
@@ -40,4 +42,9 @@ struct MainTabView: View {
             }
         }
     }
+}
+
+#Preview {
+    MainTabView()
+        .modelContainer(previewContainer)
 }

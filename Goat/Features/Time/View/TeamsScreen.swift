@@ -107,10 +107,15 @@ struct TeamsScreen: View {
                         ScrollView {
                             LazyVGrid(columns: columns, spacing: 24) {
                                 ForEach(viewModel.ordenar(teams)) { team in
-                                    TeamCard(team: team)
+                                    NavigationLink(value: team ){
+                                        TeamCard(team: team)
+                                    }
                                 }
                             }
                             .padding(horizontalSizeClass == .regular ? 24 : 16)
+                        }
+                        .navigationDestination(for: Team.self){
+                            team in DivisionView(team: team)
                         }
                     }
                 }

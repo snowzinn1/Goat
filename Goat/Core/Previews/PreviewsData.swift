@@ -18,12 +18,54 @@ struct PreviewData {
         let team = Team(teamName: "Kapiva Basquete", teamDivision: divisions)
         
         let athletes = [
-            Athlete(athleteName: "Zeca Brito", age: 20, height: 1.98, shirtNumber: 23, athletePosition: .shootingGuard, division: divisions[0], team: team),
-            Athlete(athleteName: "Neymar Brito", age: 20, height: 1.98, shirtNumber: 10, athletePosition: .pointGuard, division: divisions[0], team: team),
-            Athlete(athleteName: "Lucas Santos", age: 18, height: 1.85, shirtNumber: 7, athletePosition: .smallForward, division: divisions[0], team: team),
-            Athlete(athleteName: "Pedro Henrique", age: 19, height: 2.01, shirtNumber: 15, athletePosition: .center, division: divisions[0], team: team),
-            Athlete(athleteName: "Gabriel Costa", age: 14, height: 1.75, shirtNumber: 8, athletePosition: .pointGuard, division: divisions[1], team: team),
-            Athlete(athleteName: "Matheus Lima", age: 15, height: 1.82, shirtNumber: 11, athletePosition: .shootingGuard, division: divisions[1], team: team)
+            Athlete(
+                athleteName: "Zeca Brito",
+                birthDate: Calendar.current.date(byAdding: .year, value: -23, to: .now)!,
+                shirtNumber: 23,
+                athletePosition: .shootingGuard,
+                division: divisions[0],
+                team: team
+            ),
+            Athlete(
+                athleteName: "Neymar Brito",
+                birthDate: Calendar.current.date(byAdding: .year, value: -20, to: .now)!,
+                shirtNumber: 10,
+                athletePosition: .pointGuard,
+                division: divisions[0],
+                team: team
+            ),
+            Athlete(
+                athleteName: "Lucas Santos",
+                birthDate: Calendar.current.date(byAdding: .year, value: -18, to: .now)!,
+                shirtNumber: 7,
+                athletePosition: .smallForward,
+                division: divisions[0],
+                team: team
+            ),
+            Athlete(
+                athleteName: "Pedro Henrique",
+                birthDate: Calendar.current.date(byAdding: .year, value: -19, to: .now)!,
+                shirtNumber: 15,
+                athletePosition: .center,
+                division: divisions[0],
+                team: team
+            ),
+            Athlete(
+                athleteName: "Gabriel Costa",
+                birthDate: Calendar.current.date(byAdding: .year, value: -14, to: .now)!,
+                shirtNumber: 8,
+                athletePosition: .pointGuard,
+                division: divisions[1],
+                team: team
+            ),
+            Athlete(
+                athleteName: "Matheus Lima",
+                birthDate: Calendar.current.date(byAdding: .year, value: -15, to: .now)!,
+                shirtNumber: 11,
+                athletePosition: .shootingGuard,
+                division: divisions[1],
+                team: team
+            )
         ]
         
         team.athletes = athletes

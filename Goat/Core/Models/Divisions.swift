@@ -10,4 +10,6 @@ enum Divisions: String,Codable,Hashable,CaseIterable{
     case sub15 = "Sub-15"
     case sub17 = "Sub-17"
     case sub18 = "Sub-18"
+    case sub20 = "Sub-20"
+    case sub21 = "Sub-21"
 }

@@ -140,7 +140,7 @@ struct SheetAddAthlete: View {
                 }
             }
         }
-        .presentationBackground(Color.background)             // novo
+        .presentationBackground(Color.background)
         .task(id: selectedPhoto) {
             guard let selectedPhoto else { return }
             await viewModel.loadPhoto(from: selectedPhoto)

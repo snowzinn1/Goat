@@ -85,6 +85,11 @@ struct AthleteServices {
         of athlete: Athlete,
         context: ModelContext
     ) {
+        if let relatedRecords = try? context.fetch(FetchDescriptor<AthleteMatches>()) {
+            for record in relatedRecords where record.athlete.athleteid == athlete.athleteid {
+                context.delete(record)
+            }
+        }
         context.delete(athlete)
     }
 }

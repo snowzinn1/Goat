@@ -34,4 +34,13 @@ struct MatchesService{
        let newMatch = Matches(team: team, opponentTeam: opponentTeam, championship: championship, date: date, division: division, status: status)
         context.insert(newMatch)
     }
+
+    func deleteMatch(_ match: Matches, in context: ModelContext) {
+        if let relatedRecords = try? context.fetch(FetchDescriptor<AthleteMatches>()) {
+            for record in relatedRecords where record.matches.id == match.id {
+                context.delete(record)
+            }
+        }
+        context.delete(match)
+    }
 }

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import TipKit
 
 /// Tela de acompanhamento detalhado e marcação de estatísticas por atleta em uma partida selecionada.
 ///
@@ -29,6 +30,9 @@ struct SelectedMatchView: View {
     private var isIpadLayout: Bool{
         horizontalSizeClass == .regular
     }
+    
+    private var createCourtTip: CourtTip = .init()
+
     var body: some View {
         ZStack {
             Color.background.ignoresSafeArea()
@@ -68,36 +72,45 @@ struct SelectedMatchView: View {
             }
         .toolbar {
             if selectedAthleteMatch?.matches.status == .future{
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showAlert = true
-                    } label: {
-                        Text("Encerrar Partida")
-                            .font(.subheadline.bold())
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 12)
-                            .background(Color.action)
-                            .clipShape(RoundedRectangle(cornerRadius: 32))
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    NavigationLink(destination: DrawingCanvasView()){
+                            Image(systemName: "sportscourt")
                     }
-                    .buttonStyle(.plain)
-                }
+                    .glassEffect()
+                    .popoverTip(createCourtTip)
+                        Button {
+                            showAlert = true
+                        } label: {
+                            Text("Voltar Partida")
+                                .font(.subheadline.bold())
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 12)
+                                .background(Color.action)
+                                .clipShape(RoundedRectangle(cornerRadius: 32))
+                        }
+                        .buttonStyle(.plain)
+                 }
                 .sharedBackgroundVisibility(.hidden)
             }else{
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showAlert = true
-                    } label: {
-                        Text("Voltar Partida")
-                            .font(.subheadline.bold())
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 12)
-                            .background(Color.action)
-                            .clipShape(RoundedRectangle(cornerRadius: 32))
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    NavigationLink(destination: DrawingCanvasView()){
+                            Image(systemName: "sportscourt")
                     }
-                    .buttonStyle(.plain)
-                }
+                    .popoverTip(createCourtTip)
+                        Button {
+                            showAlert = true
+                        } label: {
+                            Text("Voltar Partida")
+                                .font(.subheadline.bold())
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 12)
+                                .background(Color.action)
+                                .clipShape(RoundedRectangle(cornerRadius: 32))
+                        }
+                        .buttonStyle(.plain)
+                 }
                 .sharedBackgroundVisibility(.hidden)
             }
         }
@@ -157,9 +170,3 @@ struct SelectedMatchView: View {
     }
 }
 
-#Preview {
-    NavigationStack {
-        SelectedMatchView(match: PreviewData.matches[0])
-    }
-    .modelContainer(previewContainer)
-}

@@ -86,7 +86,7 @@ struct DivisionView : View {
                         LazyVGrid(columns: columns, spacing: 16) {
                             ForEach(filteredDivisions) { division in
                                 NavigationLink(value: division) {
-                                    SubCard(division: division)
+                                    SubCard(division: division, nameDivision: division.name.rawValue)
                                 }
                                 
                                 .frame(maxWidth: .infinity)

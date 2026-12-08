@@ -43,7 +43,4 @@ struct DivisionServices{
         division.category = category
     }
     
-    func changeWorkoutsStatus(to workouts: Workouts, status: Status){
-        workouts.status = status
-    }
 }

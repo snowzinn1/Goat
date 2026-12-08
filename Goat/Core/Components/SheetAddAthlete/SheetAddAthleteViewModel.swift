@@ -36,7 +36,7 @@ import Observation
 /// - ``athletePosition``
 /// - ``athleteDivision``
 /// - ``athletePhoto``
-///
+/// - ``athleteCategory``
 /// ### Validação e Persistência
 /// - ``canSave``
 /// - ``loadPhoto(from:)``
@@ -56,6 +56,8 @@ final class SheetAddAthleteViewModel {
     var shirtNumber = "0"
     /// Posição em quadra selecionada para o atleta.
     var athletePosition: Positions?
+    /// Categoria do divisão que o atleta pertence (feminino ou masculino)
+    var athleteCategory: CategoryName?
 
     // MARK: - Validation
 
@@ -69,12 +71,15 @@ final class SheetAddAthleteViewModel {
         let hasValidPosition = athletePosition != nil
         let hasValidShirtNumber = parsedShirtNumber != nil
         let hasValidBirthDate = birthDate <= Date()
+        let hasCategory = athleteCategory != nil
         let hasDivision = athleteDivision != nil
+        
         return hasValidName &&
-               hasValidPosition &&
-               hasValidShirtNumber &&
-                hasDivision &&
-               hasValidBirthDate
+        hasValidPosition &&
+        hasValidShirtNumber &&
+        hasCategory &&
+        hasDivision &&
+        hasValidBirthDate
     }
 
     /// Converte ``shirtNumber`` para inteiro caso esteja dentro do intervalo permitido (`0...99`).

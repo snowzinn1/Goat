@@ -40,6 +40,11 @@ struct TeamsScreen: View {
     
     @State private var mostrarAddTeamSheet = false
     
+    @Environment(\.modelContext) private var modelContext
+    @State private var teamToDelete: Team?
+    @State private var showDeleteAlert = false
+    @State private var teamToEdit: Team?
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -116,6 +121,20 @@ struct TeamsScreen: View {
                                 ForEach(viewModel.ordenar(teams)) { team in
                                     NavigationLink(value: team ){
                                         TeamCard(team: team)
+                                            .contextMenu {
+                                                Button {
+                                                    teamToEdit = team
+                                                } label: {
+                                                    Label("Editar time", systemImage: "pencil")
+                                                }
+                                                
+                                                Button(role: .destructive) {
+                                                    teamToDelete = team
+                                                    showDeleteAlert = true
+                                                } label: {
+                                                    Label("Deletar", systemImage: "trash.fill")
+                                                }
+                                            }
                                     }
                                 }
                             }
@@ -130,9 +149,29 @@ struct TeamsScreen: View {
             .sheet(isPresented: $mostrarAddTeamSheet) {
                 AddTeamSheet()
             }
+            .sheet(item: $teamToEdit) { team in
+                EditTeamSheet(team: team)
+            }
+            .alert(
+                "Excluir time",
+                isPresented: $showDeleteAlert,
+                presenting: teamToDelete
+            ) { selectedTeam in
+                Button("Cancelar", role: .cancel) {
+                    teamToDelete = nil
+                }
+                Button("Excluir", role: .destructive) {
+                    modelContext.delete(selectedTeam)
+                    teamToDelete = nil
+                }
+            } message: { selectedTeam in
+                Text("Tem certeza de que deseja excluir \"\(selectedTeam.teamName)\"? Essa ação não pode ser desfeita.")
+            }
         }
     }
 }
+    
+
 
 
 #Preview {

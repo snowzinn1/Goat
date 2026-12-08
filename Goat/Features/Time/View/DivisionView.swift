@@ -71,7 +71,7 @@ struct DivisionView : View {
                     Spacer()
                     
                     CardMatchNotExist(
-                        cardTitle: "Nenhuma divisão criada",
+                        cardTitle: "Nenhuma divisão criada nessa categoria",
                         cardDescription: "As divisões criadas aparecerão aqui. Crie sua divisão.",
                         cardButtonName: "Adicionar divisão",
                         action: {

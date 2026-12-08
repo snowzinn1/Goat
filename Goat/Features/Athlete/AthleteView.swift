@@ -14,73 +14,145 @@ import SwiftData
 /// alternar critérios de ordenação estatística/alfabética, consultar a tabela de médias
 /// (``TableAthlete``) e cadastrar novos jogadores por meio de ``SheetAddAthlete``.
 struct AthleteView: View {
-    
+
     @Query private var teams: [Team]
+
     /// ViewModel responsável pelos filtros e critérios de ordenação ativos na tela.
     @State private var viewModel: AthleteViewModel
+
     /// Controla a exibição do modal de adição de atleta.
     @State private var isShowingAddSheet = false
-    
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// Identifica se a interface está sendo apresentada em um espaço compacto.
+    private var isCompact: Bool {
+        horizontalSizeClass == .compact
+    }
+
     /// Cria a tela de atletas, opcionalmente iniciando com um time pré-selecionado.
     ///
     /// - Parameter initialTeam: Time inicial selecionado. O padrão é `nil`.
     init(initialTeam: Team? = nil) {
         _viewModel = State(initialValue: AthleteViewModel(selectedTeam: initialTeam))
     }
-    
+
     private var selectedTeamBinding: Binding<Team?> {
         Binding(
             get: { viewModel.selectedTeam },
             set: { viewModel.selectTeam($0) }
         )
     }
-    
+
     var body: some View {
-        ZStack {
-            Color(.background)
-                .ignoresSafeArea()
-            VStack(spacing: 20) {
-                
+        ScrollView {
+            VStack(spacing: isCompact ? 20 : 24) {
+
                 if let selectedTeam = viewModel.selectedTeam {
-                    
+
+                    // MARK: - Banner
+
                     BannerTeam(team: selectedTeam)
                         .frame(maxWidth: .infinity)
-                       
-                    
-                    HStack {
-                        SelectTeamButton(teams: teams, selectedTeam: selectedTeamBinding)
-                            .frame(width: 357)
-                        
-                        Spacer()
-                        
-                        filterSection(selectedTeam: selectedTeam)
-                        
-                        ComponentButton(
-                            textButton: "Adicionar atleta",
-                            action: { isShowingAddSheet = true },
-                            iconeButton: "plus")
-                            .frame(width: 200)
+
+                    // MARK: - Controles
+
+                    if isCompact {
+                        compactControls(selectedTeam: selectedTeam)
+                    } else {
+                        regularControls(selectedTeam: selectedTeam)
                     }
-                    .padding(.horizontal, 20)
-                    
-                    TableAthlete(team: selectedTeam, selectedDivision: viewModel.selectedDivision, sortMetrics: viewModel.sortMetrics, sortOrder: viewModel.sortOrder, sortNameAthlete: viewModel.sortNameAthlete)
-                        .padding(.horizontal, 20)
-                    
-                    Spacer()
-                    
+
+                    // MARK: - Tabela
+
+                    TableAthlete(
+                        team: selectedTeam,
+                        selectedDivision: viewModel.selectedDivision,
+                        sortMetrics: viewModel.sortMetrics,
+                        sortOrder: viewModel.sortOrder,
+                        sortNameAthlete: viewModel.sortNameAthlete
+                    )
+                    .padding(.horizontal, isCompact ? 16 : 20)
+
                 } else {
                     emptyCard
+                        .padding(.horizontal, 16)
                 }
             }
+            .padding(.vertical, 20)
         }
+        .background(Color.background)
         .sheet(isPresented: $isShowingAddSheet) {
             if let team = viewModel.selectedTeam {
                 SheetAddAthlete(team: team)
             }
         }
     }
-    
+
+    // MARK: - iPad Controls
+
+    /// Organiza os controles horizontalmente para dispositivos com espaço regular.
+    private func regularControls(selectedTeam: Team) -> some View {
+
+        HStack {
+
+            SelectTeamButton(
+                teams: teams,
+                selectedTeam: selectedTeamBinding
+            )
+            .frame(width: 357)
+
+            Spacer()
+
+            filterSection(selectedTeam: selectedTeam)
+
+            ComponentButton(
+                textButton: "Adicionar atleta",
+                action: {
+                    isShowingAddSheet = true
+                },
+                iconeButton: "plus"
+            )
+            .frame(width: 200)
+        }
+        .padding(.horizontal, 20)
+    }
+
+    // MARK: - iPhone Controls
+
+    /// Organiza os controles verticalmente para dispositivos compactos.
+    private func compactControls(selectedTeam: Team) -> some View {
+
+        VStack(spacing: 12) {
+
+            SelectTeamButton(
+                teams: teams,
+                selectedTeam: selectedTeamBinding
+            )
+            .frame(maxWidth: .infinity)
+
+            HStack(spacing: 12) {
+
+                filterSection(selectedTeam: selectedTeam)
+
+                ComponentButton(
+                    textButton: "Adicionar atleta",
+                    action: {
+                        isShowingAddSheet = true
+                    },
+                    iconeButton: "plus"
+                )
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    // MARK: - Filters
+
+    /// Menu responsável pelos critérios de ordenação e filtragem dos atletas.
     private func filterSection(selectedTeam: Team) -> some View {
+
         Menu {
 
             Section("Ordenar por") {
@@ -129,30 +201,43 @@ struct AthleteView: View {
             Image(systemName: "line.3.horizontal.decrease")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.textPrimary)
-                .frame(width: 40, height: 40)
+                .frame(width: 44, height: 44)
                 .background(.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
         }
     }
-    
+
+    // MARK: - Empty State
+
+    /// Apresenta uma mensagem quando nenhum time está selecionado.
     private var emptyCard: some View {
+
         VStack(spacing: 12) {
+
             Image(systemName: "basketball.fill")
                 .font(.system(size: 28))
-            
+
             Text("Nenhum time selecionado")
                 .font(FontesApp.title1)
-            
+
             Text("Selecione um time no campo abaixo para aparecer os dados dos atletas.")
                 .font(FontesApp.callout)
                 .foregroundStyle(.textPrimary)
-            
-            SelectTeamButton(teams: teams, selectedTeam: selectedTeamBinding)
+                .multilineTextAlignment(.center)
+
+            SelectTeamButton(
+                teams: teams,
+                selectedTeam: selectedTeamBinding
+            )
+            .frame(maxWidth: .infinity)
         }
         .padding(24)
-        .frame(width: 560)
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
         .background(.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+        )
     }
 }
 

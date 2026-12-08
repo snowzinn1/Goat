@@ -65,3 +65,5 @@ struct CustomPicker<T: Hashable & CaseIterable & RawRepresentable>: View where T
         }
     }
 }
+
+

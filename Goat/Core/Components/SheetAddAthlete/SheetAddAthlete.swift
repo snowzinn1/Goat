@@ -64,7 +64,7 @@ struct SheetAddAthlete: View {
                                         .font(.title2)
                                         .foregroundStyle(.black)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .background(Color.selection)
+                                        .background(Color.surfaceSecondary)
                                 }
                             }
                             .frame(width: 90, height: 90)
@@ -100,35 +100,21 @@ struct SheetAddAthlete: View {
                     }
 
                     field("Posição") {
-                        Picker("Posição", selection: $viewModel.athletePosition) {
-                            Text("Selecione uma posição")
-                                .tag(Positions?.none)
-
-                            ForEach(Positions.allCases, id: \.self) { position in
-                                Text(position.rawValue)
-                                    .tag(Positions?.some(position))
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .tint(.primary)
-                        .inputBox()
+                        CustomPicker(
+                            title: "Selecione uma posição",
+                            options: Positions.allCases,
+                            selection: $viewModel.athletePosition
+                        )
                     }
                     
                     field("Categoria") {
-                        Picker("Categoria", selection: $viewModel.athleteCategory) {
-                            Text("Selecione uma categoria")
-                                .tag(CategoryName?.none)
-
-                            ForEach(CategoryName.allCases, id: \.self) { category in
-                                Text(category.rawValue)
-                                    .tag(CategoryName?.some(category))
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .tint(.primary)
-                        .inputBox()
-                        .disabled(preselectedDivision != nil)
-                        .opacity(preselectedDivision != nil ? 0.6 : 1.0)
+                        CustomPicker(
+                            title: "Selecione uma categoria",
+                            options: CategoryName.allCases,
+                            selection: $viewModel.athleteCategory
+                        )
+                        
+                        
                     }
                     
                     field("Divisão") {

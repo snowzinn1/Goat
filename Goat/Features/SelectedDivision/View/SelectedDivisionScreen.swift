@@ -32,6 +32,10 @@ struct SelectedDivisionScreen: View {
         horizontalSizeClass == .regular
     }
     
+    private var atletasExibidos: [Athlete] {
+        viewModel.atletasFiltradosEOrdenados(de: athletes, para: division)
+    }
+    
     @State private var mostrarAddAthleteSheet = false
     
     private var athleteServices = AthleteServices()
@@ -48,7 +52,7 @@ struct SelectedDivisionScreen: View {
             VStack {
                 
                 VStack {
-
+                    
                     BannerTeam(team: team)
                     
                     HStack(alignment: .center) {
@@ -74,96 +78,94 @@ struct SelectedDivisionScreen: View {
                     Text("Atletas")
                         .font(isIPadLayout ? FontesApp.title2 : FontesApp.title3)
                         .foregroundStyle(.textPrimary)
-                    
+
                     Spacer()
-                    
-                    // Menu de Ordenação adaptado para Atletas
-                    Menu {
-                        Menu("Número da camisa") {
-                            Button(action: { viewModel.ordemSelecionada = .camisaMenor }) {
-                                Label("Menor número", systemImage: viewModel.ordemSelecionada == .camisaMenor ? "checkmark" : "")
+
+                    if !atletasExibidos.isEmpty {
+                        // Menu de Ordenação adaptado para Atletas
+                        Menu {
+                            Menu("Número da camisa") {
+                                Button(action: { viewModel.ordemSelecionada = .camisaMenor }) {
+                                    Label("Menor número", systemImage: viewModel.ordemSelecionada == .camisaMenor ? "checkmark" : "")
+                                }
+                                Button(action: { viewModel.ordemSelecionada = .camisaMaior }) {
+                                    Label("Maior número", systemImage: viewModel.ordemSelecionada == .camisaMaior ? "checkmark" : "")
+                                }
                             }
-                            Button(action: { viewModel.ordemSelecionada = .camisaMaior }) {
-                                Label("Maior número", systemImage: viewModel.ordemSelecionada == .camisaMaior ? "checkmark" : "")
+
+                            Menu("Ordem alfabética") {
+                                Button(action: { viewModel.ordemSelecionada = .alfabeticaAZ }) {
+                                    Label("De A a Z", systemImage: viewModel.ordemSelecionada == .alfabeticaAZ ? "checkmark" : "")
+                                }
+                                Button(action: { viewModel.ordemSelecionada = .alfabeticaZA }) {
+                                    Label("De Z a A", systemImage: viewModel.ordemSelecionada == .alfabeticaZA ? "checkmark" : "")
+                                }
                             }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down")
+                                .font(isIPadLayout ? .title3 : .body)
+                                .foregroundColor(.primary)
+                                .frame(
+                                    width: isIPadLayout ? 48 : 40,
+                                    height: isIPadLayout ? 48 : 40
+                                )
+                                .background(.ultraThinMaterial)
+                                .clipShape(Circle())
+                                .overlay(
+                                    Circle()
+                                        .stroke(Color.primary.opacity(0.1), lineWidth: 1)
+                                )
                         }
-                        
-                        Menu("Ordem alfabética") {
-                            Button(action: { viewModel.ordemSelecionada = .alfabeticaAZ }) {
-                                Label("De A a Z", systemImage: viewModel.ordemSelecionada == .alfabeticaAZ ? "checkmark" : "")
-                            }
-                            Button(action: { viewModel.ordemSelecionada = .alfabeticaZA }) {
-                                Label("De Z a A", systemImage: viewModel.ordemSelecionada == .alfabeticaZA ? "checkmark" : "")
-                            }
+                        .accessibilityLabel("Ordenar atletas")
+
+                        ComponentButton(textButton: "Adicionar atleta") {
+                            mostrarAddAthleteSheet = true
                         }
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down")
-                            .font(isIPadLayout ? .title3 : .body)
-                            .foregroundColor(.primary)
-                            .frame(
-                                width: isIPadLayout ? 48 : 40,
-                                height: isIPadLayout ? 48 : 40
-                            )
-                            .background(.ultraThinMaterial)
-                            .clipShape(Circle())
-                            .overlay(
-                                Circle()
-                                    .stroke(Color.primary.opacity(0.1), lineWidth: 1)
-                            )
+                        .frame(
+                            width: isIPadLayout ? 200 : 150,
+                            height: isIPadLayout ? 42 : 36
+                        )
                     }
-                    .accessibilityLabel("Ordenar atletas")
-                    
-                    ComponentButton(textButton: "Adicionar atleta") {
-                        mostrarAddAthleteSheet = true
-                    }
-                    .frame(
-                        width: isIPadLayout ? 200 : 150,
-                        height: isIPadLayout ? 42 : 36
-                    )
                 }
                 .padding(.horizontal, isIPadLayout ? 32 : 16)
                 
-                let atletasExibidos = viewModel.atletasFiltradosEOrdenados(de: athletes, para: division)
-
-                List {
-                    ForEach(atletasExibidos) { atleta in
-                        VStack(alignment: .leading, spacing: 10) {
-                            AthleteCard(athlete: atleta)
-                            Divider()
+                if atletasExibidos.isEmpty {
+                    Spacer()
+                    
+                    CardMatchNotExist(
+                        cardTitle: "Nenhum atleta cadastrado",
+                        cardDescription: "Os atletas cadastrados nesta divisão aparecerão aqui.",
+                        cardButtonName: "Adicionar atleta",
+                        action: {
+                            mostrarAddAthleteSheet = true
                         }
-                        .listRowInsets(EdgeInsets(top: 0, leading: isIPadLayout ? 32 : 16, bottom: 0, trailing: isIPadLayout ? 32 : 16))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) {
-                                athleteServices.deleteAthlete(of: atleta, context: context)
-                            } label: {
-                                Label("Excluir", systemImage: "trash")
+                    )
+                    
+                    Spacer()
+                    
+                } else {
+                    ScrollView {
+                        LazyVStack(alignment: .leading) {
+                            let atletasExibidos = viewModel.atletasFiltradosEOrdenados(de: athletes, para: division)
+                            
+                            ForEach(atletasExibidos) { atleta in
+                                AthleteCard(athlete: atleta)
+                                
+                                Divider()
                             }
-                            Button {
-                                athleteToEdit = atleta
-                            } label: {
-                                Label("Editar", systemImage: "pencil")
-                            }
-                            .tint(.orange)
                         }
+                        .padding(.horizontal, isIPadLayout ? 32 : 16)
                     }
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
             }
-        }
-        .sheet(item: $athleteToEdit) { athlete in
-            SheetAddAthlete(
-                team: team,
-                athleteEditing: athlete
-            )
-        }
-        .sheet(isPresented: $mostrarAddAthleteSheet) {
-            SheetAddAthlete(
-                team: team,
-                preselectedDivision: division
-            )
+            .sheet(isPresented: $mostrarAddAthleteSheet) {
+                SheetAddAthlete(
+                    team: team,
+                    preselectedDivision: division
+                )
+            }
         }
     }
 }

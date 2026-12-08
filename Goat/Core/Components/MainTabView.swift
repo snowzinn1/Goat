@@ -8,17 +8,7 @@
 import SwiftData
 import SwiftUI
 
-/// Identificadores das abas de navegação principal do aplicativo.
-enum AppTab: Hashable {
-    /// Aba de gerenciamento de times e divisões.
-    case teams
-    /// Aba de gerenciamento de treinos.
-    case workouts
-    /// Aba de listagem e criação de partidas.
-    case matches
-    /// Aba de consulta e estatísticas de atletas.
-    case athlete
-}
+
 
 /// Estrutura raiz de navegação por abas (`TabView`) do aplicativo.
 ///
@@ -40,8 +30,6 @@ enum AppTab: Hashable {
 /// }
 /// ```
 struct MainTabView: View {
-    /// Aba atualmente selecionada pelo usuário. O padrão inicial é ``AppTab/teams``.
-    @State private var selectedTab: AppTab = .teams
 
     var body: some View {
         TabView {

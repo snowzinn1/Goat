@@ -9,5 +9,10 @@
 		<string>SpecialGothic-Medium.ttf</string>
 		<string>SpecialGothicCondensedOne-Regular.ttf</string>
 	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>SplashScreen</string>
+	</dict>
 </dict>
 </plist>

@@ -13,6 +13,7 @@ struct SplashView: View {
     @Environment(\.colorScheme) private var colorScheme
     var onFinish: () -> Void
 
+    // Escolhe o vídeo de acordo com o modo claro/escuro
     private var videoName: String {
         colorScheme == .dark ? "goat_modo_escuro" : "goat_modo_claro"
     }
@@ -24,12 +25,13 @@ struct SplashView: View {
             SplashVideoPlayer(videoName: videoName, onFinish: onFinish)
                 .id(videoName)
                 .aspectRatio(4096.0 / 1028.0, contentMode: .fit)
-                .padding(.horizontal, 60)
+                .frame(maxWidth: 700)
+                .padding(.horizontal, 24)
         }
     }
 }
 
-// Ponte entre UIKit (AVPlayerLayer) e SwiftUI
+/// Ponte entre UIKit (AVPlayerLayer) e SwiftUI
 struct SplashVideoPlayer: UIViewRepresentable {
     let videoName: String
     let onFinish: () -> Void
@@ -39,6 +41,7 @@ struct SplashVideoPlayer: UIViewRepresentable {
     func makeUIView(context: Context) -> PlayerUIView {
         let view = PlayerUIView()
 
+        /// Se o vídeo não for encontrado, pula a splash para o app não travar
         guard let url = Bundle.main.url(forResource: videoName, withExtension: "mp4") else {
             DispatchQueue.main.async { onFinish() }
             return view

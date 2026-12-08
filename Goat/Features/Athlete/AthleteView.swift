@@ -82,87 +82,49 @@ struct AthleteView: View {
     
     private func filterSection(selectedTeam: Team) -> some View {
         Menu {
-            
+
             Section("Ordenar por") {
-                
-                Menu {
-                    ForEach(AthleteViewModel.SortMetrics.allCases) { metric in
-                        Button {
-                            viewModel.sortMetrics = metric
-                        } label: {
-                            if viewModel.sortMetrics == metric {
-                                Label(metric.rawValue, systemImage: "checkmark")
-                            } else {
-                                Text(metric.rawValue)
-                            }
+
+                Menu("Métrica") {
+                    Picker("Métrica", selection: $viewModel.sortMetrics) {
+                        ForEach(AthleteViewModel.SortMetrics.allCases) { metric in
+                            Text(metric.rawValue).tag(metric)
                         }
                     }
-                } label: {
-                    Label("Métrica", systemImage: "chart.bar")
                 }
-                
-                Menu {
-                    ForEach(AthleteViewModel.SortNameAthlete.allCases) { order in
-                        Button {
-                            viewModel.sortNameAthlete = order
-                        } label: {
-                            if viewModel.sortNameAthlete == order {
-                                Label(order.rawValue, systemImage: "checkmark")
-                            } else {
-                                Text(order.rawValue)
-                            }
+
+                Menu("Ordem alfabética") {
+                    Picker("Ordem alfabética", selection: $viewModel.sortNameAthlete) {
+                        ForEach(AthleteViewModel.SortNameAthlete.allCases) { order in
+                            Text(order.rawValue).tag(order)
                         }
                     }
-                } label: {
-                    Label("Ordem alfabética", systemImage: "textformat.abc")
                 }
-                
-                Menu {
-                    ForEach(AthleteViewModel.SortOrder.allCases) { order in
-                        Button {
-                            viewModel.sortOrder = order
-                        } label: {
-                            if viewModel.sortOrder == order {
-                                Label(order.rawValue, systemImage: "checkmark")
-                            } else {
-                                Text(order.rawValue)
-                            }
+
+                Menu("Direção") {
+                    Picker("Direção", selection: $viewModel.sortOrder) {
+                        ForEach(AthleteViewModel.SortOrder.allCases) { order in
+                            Text(order.rawValue).tag(order)
                         }
                     }
-                } label: {
-                    Label("Direção", systemImage: "arrow.up.arrow.down")
                 }
             }
-            
+
             Section("Filtrar por") {
-                
-                Menu {
-                    Button {
-                        viewModel.selectedDivision = nil
-                    } label: {
-                        if viewModel.selectedDivision == nil {
-                            Label("Todas as divisões", systemImage: "checkmark")
-                        } else {
-                            Text("Todas as divisões")
+
+                Menu(viewModel.selectedDivision?.name.rawValue ?? "Divisão") {
+                    Picker("Divisão", selection: $viewModel.selectedDivision) {
+                        Text("Todas as divisões")
+                            .tag(Division?.none)
+
+                        ForEach(selectedTeam.teamDivision) { division in
+                            Text(division.name.rawValue)
+                                .tag(Division?.some(division))
                         }
                     }
-                    
-                    ForEach(selectedTeam.teamDivision) { division in
-                        Button {
-                            viewModel.selectedDivision = division
-                        } label: {
-                            if viewModel.selectedDivision?.id == division.id {
-                                Label(division.name.rawValue, systemImage: "checkmark")
-                            } else {
-                                Text(division.name.rawValue)
-                            }
-                        }
-                    }
-                } label: {
-                    Label(viewModel.selectedDivision?.name.rawValue ?? "Divisão", systemImage: "person.3")
                 }
             }
-            
+
         } label: {
             Image(systemName: "line.3.horizontal.decrease")
                 .font(.system(size: 16, weight: .semibold))

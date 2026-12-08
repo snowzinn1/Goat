@@ -8,6 +8,11 @@
 import SwiftUI
 import SwiftData
 
+/// Tela principal de exibição e gerenciamento dos times cadastrados.
+///
+/// Apresenta uma grade responsiva configurada por ``GridScreen`` com cartões ``TeamCard``,
+/// menu de ordenação gerenciado por ``TeamsViewModel``, estado vazio informativo quando não há
+/// equipes, navegação para ``DivisionView`` e abertura do modal ``AddTeamSheet``.
 struct TeamsScreen: View {
     
     //responsividade

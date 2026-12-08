@@ -10,14 +10,36 @@ import SwiftData
 import PhotosUI
 
 
+/// Formulário apresentado em modal (`sheet`) para cadastro de um novo atleta em um time.
+///
+/// `SheetAddAthlete` permite selecionar uma foto da galeria (`PhotosPicker`), preencher nome,
+/// data de nascimento, número da camisa, posição (``Positions``) e divisão (``Division``) vinculada
+/// ao ``Team`` recebido. A validação dos campos e a persistência no `ModelContext` são gerenciadas
+/// por ``SheetAddAthleteViewModel``.
+///
+/// ### Exemplo de uso
+/// ```swift
+/// .sheet(isPresented: $showingAddAthlete) {
+///     SheetAddAthlete(team: selectedTeam)
+/// }
+/// ```
+///
+/// ## Topics
+///
+/// ### Configuração
+/// - ``team``
 struct SheetAddAthlete: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
+    /// Time ao qual o novo atleta será vinculado e de onde as divisões disponíveis são listadas.
     let team: Team
+    var preselectedDivision: Division? = nil
     
+    /// ViewModel responsável pelo estado, validação e salvamento do formulário.
     @State private var viewModel = SheetAddAthleteViewModel()
+    /// Item selecionado no `PhotosPicker` antes de ser convertido para `Data`.
     @State private var selectedPhoto: PhotosPickerItem?
     
 
@@ -145,8 +167,19 @@ struct SheetAddAthlete: View {
             guard let selectedPhoto else { return }
             await viewModel.loadPhoto(from: selectedPhoto)
         }
+        .onAppear {
+                    if let preselectedDivision {
+                        viewModel.athleteDivision = preselectedDivision
+                    }
+                }
     }
 
+    /// Constrói um campo de formulário padronizado com título superior em estilo de legenda.
+    ///
+    /// - Parameters:
+    ///   - title: Rótulo descritivo exibido acima do componente de entrada.
+    ///   - content: Conteúdo visual do campo de entrada construído via `@ViewBuilder`.
+    /// - Returns: Uma visualização vertical alinhada à esquerda contendo o rótulo e o campo.
     private func field<Content: View>(
         _ title: String,
         @ViewBuilder content: () -> Content
@@ -163,6 +196,7 @@ struct SheetAddAthlete: View {
 }
 
 private extension View {
+    /// Aplica o estilo visual padrão de caixa de entrada do formulário.
     func inputBox() -> some View {
         self
             .padding(16)

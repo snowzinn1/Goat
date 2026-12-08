@@ -8,12 +8,28 @@
 import SwiftData
 import SwiftUI
 
-enum AppTab: Hashable {
-    case teams, workouts, matches, athlete
-}
 
+
+/// Estrutura raiz de navegação por abas (`TabView`) do aplicativo.
+///
+/// `MainTabView` organiza o acesso às quatro áreas centrais do sistema:
+/// - **Times** (`TeamsScreen`): gerenciamento de equipes e divisões.
+/// - **Partidas** (`Partida`): acompanhamento de jogos futuros e encerrados.
+/// - **Atletas** (`AthleteView`): visualização de elenco e métricas individuais.
+/// - **Quadro** (`DrawingCanvasView`): prancheta tática interativa.
+///
+/// ### Exemplo de uso
+/// ```swift
+/// @main
+/// struct GoatApp: App {
+///     var body: some Scene {
+///         WindowGroup {
+///             MainTabView()
+///         }
+///     }
+/// }
+/// ```
 struct MainTabView: View {
-    @State private var selectedTab: AppTab = .teams
 
     var body: some View {
         TabView {

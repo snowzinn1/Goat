@@ -6,36 +6,53 @@
 //
 
 import SwiftUI
-///Botão Principal usado  para as ações primarias do app
-///Ocupa toda a largura do frame disponível com uma altura de 44
+
+/// Um botão padronizado para ações principais e seletores do aplicativo.
 ///
-/// Recebe texto, ação, ícone e cor
+/// `ComponentButton` ocupa toda a largura disponível do contêiner com altura mínima
+/// de 44 pontos, garantindo uma boa área de toque. Ele suporta localização automática
+/// via `LocalizedStringKey`, ícone opcional do SF Symbols e variações visuais definidas
+/// por ``ButtonColor``.
 ///
-///Botão padrão sem ação embutida
+/// ### Exemplos de uso
+///
+/// Botão de ação primária com configuração padrão (``ButtonColor/action``):
+/// ```swift
+/// ComponentButton(textButton: "Criar Partida") {
+///     criarPartida()
+/// }
 /// ```
+///
+/// Botão no estilo seletor com ícone:
+/// ```swift
 /// ComponentButton(
-///textButton: "Adicionar",
-///action: {},
-///iconeButton: "plus",
-///buttonColor: .selector
-///)
-///```
-///Botão com ação embutida
-///```
-///ComponentButton(
-///textButton: "Adicionar",
-///action: {print("Item Adicionado")},
-///iconeButton: "plus",
-///buttonColor: .selector
-///)
-///```
+///     textButton: "Adicionar",
+///     action: { print("Item adicionado") },
+///     iconeButton: "plus",
+///     buttonColor: .selector
+/// )
+/// ```
+///
+/// ## Topics
+///
+/// ### Configuração
+/// - ``textButton``
+/// - ``iconeButton``
+/// - ``buttonColor``
+/// - ``action``
+///
+/// ### Estilos
+/// - ``ButtonColor``
 struct ComponentButton: View {
     
     /// Estilos visuais disponíveis para o ``ComponentButton``.
     enum ButtonColor {
+        /// Estilo de destaque para ações primárias da tela (fundo `Color.action` e conteúdo branco).
         case action
+        /// Estilo secundário para ações de seleção ou adição complementar (fundo `Color.selection` e conteúdo `Color.action`).
         case selector
 
+        /// Cor de fundo do botão.
         var color: Color {
             switch self {
             case .action: Color.action
@@ -43,6 +60,7 @@ struct ComponentButton: View {
             }
         }
 
+        /// Cor aplicada ao texto e ao ícone do botão.
         var contentColor: Color {
             switch self {
             case .action: Color.white
@@ -50,16 +68,17 @@ struct ComponentButton: View {
             }
         }
     }
-///Texto exibido dentro do botão. Padrão é "Continuar"
+
+    /// Título exibido dentro do botão (suporta chaves de localização). O padrão é `"Continuar"`.
     var textButton: String = "Continuar"
     
-///Closure executada quando o usuário toca no botão
+    /// Closure executada quando o usuário toca no botão.
     let action: () -> Void
     
-///Icone exibido dentro do botão
+    /// Nome de um SF Symbol exibido à esquerda do texto (ex.: `"plus"`). Quando `nil`, nenhum ícone é exibido.
     var iconeButton: String? = nil
     
-///Cor exibida no background do botão. Padrão é .action
+    /// Estilo de cor aplicado ao fundo e ao conteúdo do botão. O padrão é ``ButtonColor/action``.
     var buttonColor: ButtonColor = .action
 
     var body: some View {

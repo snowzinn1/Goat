@@ -8,12 +8,22 @@
 import SwiftUI
 import SwiftData
 
+/// Tela principal de gerenciamento e análise estatística de atletas de um time.
+///
+/// Permite selecionar uma equipe via ``SelectTeamButton``, filtrar atletas por divisão,
+/// alternar critérios de ordenação estatística/alfabética, consultar a tabela de médias
+/// (``TableAthlete``) e cadastrar novos jogadores por meio de ``SheetAddAthlete``.
 struct AthleteView: View {
     
     @Query private var teams: [Team]
+    /// ViewModel responsável pelos filtros e critérios de ordenação ativos na tela.
     @State private var viewModel: AthleteViewModel
+    /// Controla a exibição do modal de adição de atleta.
     @State private var isShowingAddSheet = false
     
+    /// Cria a tela de atletas, opcionalmente iniciando com um time pré-selecionado.
+    ///
+    /// - Parameter initialTeam: Time inicial selecionado. O padrão é `nil`.
     init(initialTeam: Team? = nil) {
         _viewModel = State(initialValue: AthleteViewModel(selectedTeam: initialTeam))
     }

@@ -8,10 +8,19 @@
 import PencilKit
 import SwiftUI
 
+/// Tela da prancheta tática interativa que combina desenho livre com peças móveis de jogadores.
+///
+/// Renderiza a imagem da quadra adaptada ao esquema de cores claro/escuro, sobrepõe a área de
+/// desenho do PencilKit (``CanvasView``), gerencia peças arrastáveis (``PositionToken``) e oferece
+/// barra inferior para adição (``BarAddToken``) e exclusão animada (``AnimatedTrashIcon``).
 struct DrawingCanvasView: View {
+    /// ViewModel responsável pelos tokens posicionados na quadra e estados da lixeira.
     @State private var viewModel = CanvasViewModel()
+    /// Instância subjacente do `PKCanvasView` para captura dos traços.
     @State private var canvasView = PKCanvasView()
+    /// Controla a visibilidade da paleta de ferramentas do PencilKit.
     @State private var showToolPicker = true
+    /// Esquema de cores atual do sistema para alternar entre quadra clara e escura.
     @Environment(\.colorScheme) var colorScheme
 
     var body: some View {

@@ -1,16 +1,23 @@
-////
-////  SelectedDivionScreen.swift
-////  Goat
-////
-////  Created by Rebeca Emanuela Calmon de Andrade Alves on 07/12/26.
-////
 //
+//  SelectedDivionScreen.swift
+//  Goat
+//
+//  Created by Rebeca Emanuela Calmon de Andrade Alves on 07/12/26.
+//
+
 import SwiftUI
 import SwiftData
 
+/// Tela de detalhes de uma divisão específica de um time, listando os atletas vinculados.
+///
+/// Exibe o cabeçalho ``BannerTeam`` com nome e categoria da ``Division``, menu de ordenação
+/// por número de camisa ou ordem alfabética (gerenciado por ``SelectedDivisionViewModel``)
+/// e a lista de cartões ``AthleteCard``.
 struct SelectedDivisionScreen: View {
     
+    /// Time ao qual a divisão selecionada pertence.
     let team: Team
+    /// Divisão cujos atletas serão filtrados e exibidos na tela.
     let division: Division
     
     //puxando o bd
@@ -25,16 +32,21 @@ struct SelectedDivisionScreen: View {
         horizontalSizeClass == .regular
     }
     
+    @State private var mostrarAddAthleteSheet = false
+    
     var body: some View {
-        
-        ZStack{
+        ZStack {
             Color(.background)
+                .ignoresSafeArea()
             
             //container principal
-            VStack{
-                VStack{
+            VStack {
+                
+                VStack {
+
                     BannerTeam(team: team)
-                    HStack (alignment: .center){
+                    
+                    HStack(alignment: .center) {
                         Text(division.name.rawValue)
                             .font(isIPadLayout ? FontesApp.callout : FontesApp.subheadline)
                             .foregroundStyle(.textSecondary)
@@ -51,7 +63,6 @@ struct SelectedDivisionScreen: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                     }
-                    .padding()
                 }
                 
                 HStack(spacing: 12) {
@@ -97,31 +108,45 @@ struct SelectedDivisionScreen: View {
                     }
                     .accessibilityLabel("Ordenar atletas")
                     
-                    // Botão de Adicionar Atleta
-//                    ComponentButton(textButton: "Adicionar atleta") {
-//                        mostrarAddAthleteSheet = true
-//                    }
-//                    .frame(
-//                        width: isIPadLayout ? 200 : 150,
-//                        height: isIPadLayout ? 42 : 36
-//                    )
+                    ComponentButton(textButton: "Adicionar atleta") {
+                        mostrarAddAthleteSheet = true
+                    }
+                    .frame(
+                        width: isIPadLayout ? 200 : 150,
+                        height: isIPadLayout ? 42 : 36
+                    )
                 }
                 .padding(.horizontal, isIPadLayout ? 32 : 16)
                 
-                // 3. Lista de Atletas Filtrados e Ordenados
                 ScrollView {
-                    LazyVStack(spacing: 0) {
+                    LazyVStack(alignment: .leading) {
                         let atletasExibidos = viewModel.atletasFiltradosEOrdenados(de: athletes, para: division)
                         
                         ForEach(atletasExibidos) { atleta in
                             AthleteCard(athlete: atleta)
                             
                             Divider()
-                                .padding(.horizontal, isIPadLayout ? 32 : 16)
                         }
                     }
+                    .padding(.horizontal, isIPadLayout ? 32 : 16)
                 }
             }
         }
+        .sheet(isPresented: $mostrarAddAthleteSheet) {
+            SheetAddAthlete(
+                team: team,
+                preselectedDivision: division
+            )
+        }
     }
+}
+
+#Preview {
+    NavigationStack {
+        SelectedDivisionScreen(
+            team: PreviewData.team,
+            division: PreviewData.team.teamDivision.first ?? Division(name: .sub12, category: .male)
+        )
+    }
+    .modelContainer(previewContainer)
 }

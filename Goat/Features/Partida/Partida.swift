@@ -1,18 +1,29 @@
 import SwiftData
 import SwiftUI
 
+/// Tela principal de listagem, busca, filtragem e gerenciamento de partidas (``Matches``).
+///
+/// Permite alternar entre partidas futuras e encerradas (``Status``), pesquisar por adversário,
+/// campeonato ou time via ``SearchBarView``, ordenar resultados por ``MatchSortOrder``, criar ou editar
+/// jogos em ``CriarPartida`` e navegar para os detalhes estatísticos em ``SelectedMatchView``.
 struct Partida: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var selection: Status = .future
 
     private var matchesService = MatchesService()
+    /// Lista de partidas carregadas do SwiftData ordenadas por data.
     @Query(sort: \Matches.date) var matches: [Matches]
 
+    /// Critérios de ordenação disponíveis para a listagem de partidas.
     enum MatchSortOrder: String, CaseIterable {
+        /// Ordena da data mais recente para a mais antiga.
         case newest = "Mais recentes"
+        /// Ordena da data mais antiga para a mais recente.
         case oldest = "Mais antigas"
+        /// Ordena pelo nome do adversário em ordem alfabética crescente (`A–Z`).
         case opponentAZ = "Adversário (A–Z)"
+        /// Ordena pelo nome do adversário em ordem alfabética decrescente (`Z–A`).
         case opponentZA = "Adversário (Z–A)"
     }
 
@@ -159,6 +170,7 @@ struct Partida: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                    .frame(width: 370)
                     .padding(.horizontal, 16)
                 }
                 .padding(.horizontal, 16)
@@ -185,8 +197,11 @@ struct Partida: View {
     }
 }
 
+/// Barra de busca em formato de cápsula translúcida com botão rápido para limpar o texto digitado.
 struct SearchBarView: View {
+    /// Texto atualmente digitado pelo usuário na pesquisa.
     @Binding var text: String
+    /// Texto de espaço reservado (*placeholder*) exibido quando o campo está vazio.
     var prompt: String = "Pesquise seus chamados aqui"
 
     var body: some View {

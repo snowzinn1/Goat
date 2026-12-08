@@ -9,13 +9,19 @@ import Foundation
 import SwiftData
 import UIKit
 
+/// Conjunto estático de entidades fictícias para uso em `#Preview` do SwiftUI e sementes iniciais.
+///
+/// Disponibiliza instâncias pré-relacionadas de ``Team``, ``Division``, ``Athlete``,
+/// ``Matches``, ``Workouts`` e ``AthleteMatches``, além de um gerador de avatares em PNG.
 struct PreviewData {
 
+    /// Divisões de exemplo utilizadas nas pré-visualizações.
     static let divisions = [
         Division(name: .sub12, category: .male),
         Division(name: .sub15, category: .female)
     ]
 
+    /// Time de exemplo (`"Kapiva Basquete"`) populado com divisões e atletas.
     static let team: Team = {
         let logoData = UIImage(named: "fotoKapiva")?.jpegData(compressionQuality: 0.8)
         let team = Team(
@@ -91,21 +97,19 @@ struct PreviewData {
         return team
     }()
 
+    /// Lista de todos os atletas pertencentes ao time de exemplo ``team``.
     static var athletes: [Athlete] {
         team.athletes
     }
 
+    /// Partidas de exemplo (futuras e encerradas) utilizadas nas pré-visualizações.
     static let matches = [
         Matches(team: team, opponentTeam: "USPA", championship: "Copinha", date: .now, division: divisions[0], status: .future),
         Matches(team: team, opponentTeam: "Corinthians", championship: "Paulista", date: Calendar.current.date(byAdding: .day, value: 3, to: .now) ?? .now, division: divisions[0], status: .future),
         Matches(team: team, opponentTeam: "Falcões", championship: "Copa Universitária", date: Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now, division: divisions[1], status: .closed)
     ]
 
-    static let workouts = [
-        Workouts(team: team, date: Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now, division: divisions[0], status: .future),
-        Workouts(team: team, date: Calendar.current.date(byAdding: .day, value: -2, to: .now) ?? .now, division: divisions[1], status: .closed)
-    ]
-
+    /// Registros estatísticos individuais por partida associados aos atletas de exemplo.
     static let athleteMatches: [AthleteMatches] = [
         AthleteMatches(athlete: athletes[0], matches: matches[0], skills: [.points: 30, .rebounds: 12, .assists: 8, .block: 3, .steal: 4, .turnovers: 2]),
         AthleteMatches(athlete: athletes[0], matches: matches[1], skills: [.points: 20, .rebounds: 10, .assists: 6, .block: 2, .steal: 3, .turnovers: 4]),
@@ -123,6 +127,13 @@ struct PreviewData {
         AthleteMatches(athlete: athletes[5], matches: matches[2], skills: [.points: 14, .rebounds: 11, .assists: 5, .block: 4, .steal: 2, .turnovers: 1])
     ]
 
+    /// Gera uma imagem circular em formato PNG contendo as iniciais e o número da camisa de um atleta.
+    ///
+    /// - Parameters:
+    ///   - initials: Iniciais exibidas no centro do avatar (ex.: `"AC"`).
+    ///   - shirtNumber: Número da camisa renderizado abaixo das iniciais.
+    ///   - color: Cor sólida de preenchimento do fundo circular.
+    /// - Returns: Dados PNG (`Data`) da imagem renderizada, ou `nil` em caso de falha.
     static func makeAvatarData(
         initials: String,
         shirtNumber: Int,
@@ -166,6 +177,7 @@ struct PreviewData {
     }
 }
 
+/// Contêiner do SwiftData configurado exclusivamente em memória e populado com ``PreviewData`` para uso em `#Preview`.
 @MainActor
 let previewContainer: ModelContainer = {
     let schema = Schema([
@@ -174,7 +186,6 @@ let previewContainer: ModelContainer = {
         Division.self,
         AthleteMatches.self,
         Matches.self,
-        Workouts.self
     ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
@@ -195,9 +206,7 @@ let previewContainer: ModelContainer = {
         context.insert(match)
     }
 
-    for workout in PreviewData.workouts {
-        context.insert(workout)
-    }
+    
 
     for athleteMatch in PreviewData.athleteMatches {
         context.insert(athleteMatch)

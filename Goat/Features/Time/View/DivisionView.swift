@@ -8,7 +8,12 @@
 import SwiftUI
 import SwiftData
 
-struct DivisionView: View {
+
+/// Tela de visualização das divisões vinculadas a um ``Team`` selecionado.
+///
+/// Exibe o cabeçalho ``BannerTeam`` com a identificação visual da equipe no topo da tela.
+struct DivisionView : View {
+    /// Time cujas divisões estão sendo visualizadas.
     let team: Team
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass

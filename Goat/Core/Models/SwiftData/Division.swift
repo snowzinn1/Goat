@@ -21,10 +21,7 @@ class Division{
     var name: DivisionsName
     /// Lista de atletas pertencentes à divisão (removidos em cascata junto com a divisão).
     @Relationship(deleteRule: .cascade, inverse: \Athlete.division)
-    var athlete: [Athlete]?
-    /// Lista de treinos agendados ou encerrados para esta divisão.
-    @Relationship(deleteRule: .cascade, inverse: \Workouts.division)
-    var workouts: [Workouts]?
+    var athlete: [Athlete]?  
     /// Lista de partidas disputadas ou agendadas por esta divisão.
     @Relationship(deleteRule: .cascade, inverse: \Matches.division)
     var matches: [Matches]?

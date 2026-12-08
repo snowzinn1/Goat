@@ -36,7 +36,7 @@ struct CardMatchNotExist: View{
                 ComponentButton(textButton: cardButtonName,action: action,iconeButton: "plus")
             }
             .padding(12)
-            .frame(width: isIpadLayout ? geometry.size.width * 0.8 : geometry.size.width * 0.9, height: isIpadLayout ? geometry.size.height * 0.4 : geometry.size.height * 0.5)
+            .frame(width: isIpadLayout ? geometry.size.width * 0.8 : geometry.size.width * 0.9, height: isIpadLayout ? geometry.size.height * 0.8 : geometry.size.height * 0.5)
             .background(Color.cardBackground)
             .clipShape(RoundedRectangle(cornerRadius: 20))
             .frame(maxWidth: .infinity, maxHeight: .infinity)

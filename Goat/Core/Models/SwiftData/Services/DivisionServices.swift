@@ -21,6 +21,8 @@ import Foundation
 /// ### Operações
 /// - ``addAthlete(athlete:in:)``
 /// - ``updateDivision(division:to:)``
+/// - ``changeDivisionStatus(to:category:)``
+/// - ``deleteDivision(_:from:in:)``
 struct DivisionServices{
     /// Insere um atleta associado a uma divisão no contexto do SwiftData.
     ///
@@ -39,8 +41,33 @@ struct DivisionServices{
     func updateDivision(division: Division,to newDivision: Division){
         division.name = newDivision.name
     }
+
+    /// Altera a categoria (masculino ou feminino) de uma divisão existente.
+    ///
+    /// - Parameters:
+    ///   - division: Divisão que terá a categoria modificada.
+    ///   - category: Nova ``CategoryName`` atribuída à divisão.
     func changeDivisionStatus(to division: Division, category: CategoryName){
         division.category = category
+    }
+
+    /// Remove uma divisão de um time, limpa seus registros associados em ``AthleteMatches`` e salva imediatamente no SwiftData.
+    ///
+    /// - Parameters:
+    ///   - division: Divisão a ser excluída.
+    ///   - team: Time cujo array `teamDivision` será atualizado imediatamente.
+    ///   - context: Contexto do SwiftData onde a exclusão será persistida.
+    func deleteDivision(_ division: Division, from team: Team, in context: ModelContext) {
+        team.teamDivision.removeAll { $0.id == division.id }
+
+        if let relatedRecords = try? context.fetch(FetchDescriptor<AthleteMatches>()) {
+            for record in relatedRecords where record.athlete.division.id == division.id || record.matches.division.id == division.id {
+                context.delete(record)
+            }
+        }
+
+        context.delete(division)
+        try? context.save()
     }
     
 }

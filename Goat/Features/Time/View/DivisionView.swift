@@ -17,9 +17,11 @@ struct DivisionView : View {
     let team: Team
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    
+    @Environment(\.modelContext) private var context
     @State private var sheetOpen = false
     @State private var viewModel = DivisionViewModel()
+    @State private var divisionToDelete: Division? = nil
+    @State private var openAlert = false
     
     private var isIpadLayout: Bool {
         horizontalSizeClass == .regular
@@ -37,6 +39,8 @@ struct DivisionView : View {
             $0.category.rawValue == viewModel.selectedStatus.rawValue
         }
     }
+    
+    private var divisionServices = DivisionServices()
     
     var body: some View {
         ZStack {
@@ -87,6 +91,15 @@ struct DivisionView : View {
                             ForEach(filteredDivisions) { division in
                                 NavigationLink(value: division) {
                                     SubCard(division: division, nameDivision: division.name.rawValue)
+                                        .contextMenu{
+                                            Button(role: .destructive) {
+                                                divisionToDelete = division
+                                                openAlert.toggle()
+                                               
+                                            } label: {
+                                                Label("Deletar", systemImage: "trash.fill")
+                                            }
+                                        }
                                 }
                                 
                                 .frame(maxWidth: .infinity)
@@ -106,6 +119,21 @@ struct DivisionView : View {
                 statusPicker
                     .padding(.bottom, isIpadLayout ? 16 : 12)
             }
+        }
+        .alert(
+            "Apagar Divisão?",
+            isPresented: $openAlert,
+            presenting: divisionToDelete
+        ) { division in
+            Button("Voltar", role: .cancel) {}
+            Button("Apagar", role: .destructive) {
+                withAnimation {
+                    divisionServices.deleteDivision(division, from: team, in: context)
+                }
+                divisionToDelete = nil
+            }
+        } message: { partida in
+            Text("Tem certeza que deseja apagar a divisão?")
         }
         .sheet(isPresented: $sheetOpen) {
             SheetDivision(team: team)

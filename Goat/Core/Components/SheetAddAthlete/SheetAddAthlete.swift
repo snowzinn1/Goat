@@ -144,7 +144,7 @@ struct SheetAddAthlete: View {
                             Text("Selecione uma divisão")
                                 .tag(Division?.none)
 
-                            ForEach(team.teamDivision) { division in
+                            ForEach(divisoesFiltradas) { division in
                                 Text(division.name.rawValue)
                                     .tag(Division?.some(division))
                             }

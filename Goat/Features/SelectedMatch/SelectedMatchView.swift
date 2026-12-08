@@ -82,10 +82,11 @@ struct SelectedMatchView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }else{
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showAlertBack = true
+                        showAlert = true
                     } label: {
                         Text("Voltar Partida")
                             .font(.subheadline.bold())
@@ -97,6 +98,7 @@ struct SelectedMatchView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert(

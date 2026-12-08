@@ -39,4 +39,11 @@ struct DivisionServices{
     func updateDivision(division: Division,to newDivision: Division){
         division.name = newDivision.name
     }
+    func changeDivisionStatus(to division: Division, category: CategoryName){
+        division.category = category
+    }
+    
+    func changeWorkoutsStatus(to workouts: Workouts, status: Status){
+        workouts.status = status
+    }
 }

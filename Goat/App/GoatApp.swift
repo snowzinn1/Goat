@@ -1,7 +1,8 @@
 import Foundation
 import SwiftData
 import SwiftUI
-import UIKit
+
+/// Ponto de entrada principal da aplicação Goat.
 
 /// Ponto de entrada principal da aplicação Goat.
 

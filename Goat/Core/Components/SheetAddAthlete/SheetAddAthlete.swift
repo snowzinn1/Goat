@@ -114,7 +114,32 @@ struct SheetAddAthlete: View {
                         .inputBox()
                     }
                     
+                    field("Categoria") {
+                        Picker("Categoria", selection: $viewModel.athleteCategory) {
+                            Text("Selecione uma categoria")
+                                .tag(CategoryName?.none)
+
+                            ForEach(CategoryName.allCases, id: \.self) { category in
+                                Text(category.rawValue)
+                                    .tag(CategoryName?.some(category))
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .tint(.primary)
+                        .inputBox()
+                        .disabled(preselectedDivision != nil)
+                        .opacity(preselectedDivision != nil ? 0.6 : 1.0)
+                    }
+                    
                     field("Divisão") {
+                        //filtra as divisões de acordo com a categoria selecionada
+                        let divisoesFiltradas = team.teamDivision.filter { division in
+                                guard let selectedCategory = viewModel.athleteCategory else {
+                                    return false
+                                }
+                                return division.category == selectedCategory
+                            }
+                        
                         Picker("Divisão", selection: $viewModel.athleteDivision) {
                             Text("Selecione uma divisão")
                                 .tag(Division?.none)
@@ -125,8 +150,10 @@ struct SheetAddAthlete: View {
                             }
                         }
                         .pickerStyle(.menu)
-                        .tint(.primary)
-                        .inputBox()
+                            .tint(.primary)
+                            .inputBox()
+                            .disabled(preselectedDivision != nil)
+                            .opacity(preselectedDivision != nil ? 0.6 : 1.0)
                     }
                 }
                 .padding(24)
@@ -163,16 +190,22 @@ struct SheetAddAthlete: View {
             }
         }
         .presentationBackground(Color.background)
-        .task(id: selectedPhoto) {
-            guard let selectedPhoto else { return }
-            await viewModel.loadPhoto(from: selectedPhoto)
-        }
-        .onAppear {
+                .task(id: selectedPhoto) {
+                    guard let selectedPhoto else { return }
+                    await viewModel.loadPhoto(from: selectedPhoto)
+                }
+                .onChange(of: viewModel.athleteCategory) { oldValue, newValue in
+                    if preselectedDivision == nil && oldValue != newValue {
+                        viewModel.athleteDivision = nil
+                    }
+                }
+                .onAppear {
                     if let preselectedDivision {
+                        viewModel.athleteCategory = preselectedDivision.category
                         viewModel.athleteDivision = preselectedDivision
                     }
                 }
-    }
+            }
 
     /// Constrói um campo de formulário padronizado com título superior em estilo de legenda.
     ///

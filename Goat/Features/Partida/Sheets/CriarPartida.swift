@@ -22,96 +22,154 @@ struct CriarPartida: View {
     /// Partida em edição. Quando `nil`, o formulário cria uma nova partida.
     var match: Matches? = nil
     @State private var selectedTeam: Team?
+    @State private var selectedCategory: CategoryName?
     @State private var selectedDivision: Division?
     @State private var opponent = ""
     @State private var championsShip = ""
     @State private var selectedDate = Date.now
-    
+
+    /// Divisões do time selecionado filtradas pela categoria escolhida.
+    private var filteredDivisions: [Division] {
+        guard let selectedTeam, let selectedCategory else {
+            return []
+        }
+        return selectedTeam.teamDivision.filter { $0.category == selectedCategory }
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(alignment:.leading,spacing: 16) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Nome do time")
-                        .font(FontesApp.footnote)
-                        .foregroundStyle(Color.textSecondary)
-                    
-                    CustomPickerOptional(
-                        title: "Selecione o time",
-                        options: teams,
-                        selection: $selectedTeam,
-                        label: { $0.teamName }
-                    )
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Divisão")
-                        .font(FontesApp.footnote)
-                        .foregroundStyle(Color.textSecondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Nome do time")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
+                        
+                        CustomPickerOptional(
+                            title: "Selecione o time",
+                            options: teams,
+                            selection: $selectedTeam,
+                            label: { $0.teamName }
+                        )
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Categoria")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
 
-                    CustomPickerOptional(
-                        title: "Selecione uma divisão",
-                        options: selectedTeam?.teamDivision ?? [],
-                        selection: $selectedDivision,
-                        label: { $0.name.rawValue }
-                    )
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Nome do adversário")
-                        .font(FontesApp.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        CustomPicker(
+                            title: "Selecione uma categoria",
+                            options: CategoryName.allCases,
+                            selection: $selectedCategory
+                        )
+                        .disabled(selectedTeam == nil)
+                        .opacity(selectedTeam == nil ? 0.6 : 1.0)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Divisão")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
 
-                    TextField("Digite aqui o adversário", text: $opponent)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 60)
-                        .background(Color.surfaceSecondary)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Nome do campeonato")
-                        .font(FontesApp.footnote)
-                        .foregroundStyle(Color.textSecondary)
+                        CustomPickerOptional(
+                            title: (selectedCategory != nil && filteredDivisions.isEmpty)
+                                ? "Nenhuma divisão nesta categoria"
+                                : "Selecione uma divisão",
+                            options: filteredDivisions,
+                            selection: $selectedDivision,
+                            label: { $0.name.rawValue }
+                        )
+                        .disabled(selectedCategory == nil || filteredDivisions.isEmpty)
+                        .opacity(selectedCategory == nil || filteredDivisions.isEmpty ? 0.6 : 1.0)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Nome do adversário")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
 
-                    TextField("Digite aqui o campeonato", text: $championsShip)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 60)
-                        .background(Color.surfaceSecondary)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                VStack(alignment: .leading,spacing: 8){
-                    Text("Data")
-                        .font(FontesApp.footnote)
-                        .foregroundStyle(Color.textSecondary)
-                    HStack {
-                        DatePicker("Data", selection: $selectedDate, displayedComponents: .date)
-                            .labelsHidden()
-                        Spacer()
+                        TextField("Digite aqui o adversário", text: $opponent)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 60)
+                            .background(Color.surfaceSecondary)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Nome do campeonato")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
+
+                        TextField("Digite aqui o campeonato", text: $championsShip)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 60)
+                            .background(Color.surfaceSecondary)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Data")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
+                        HStack {
+                            DatePicker("Data", selection: $selectedDate, displayedComponents: .date)
+                                .labelsHidden()
+                            Spacer()
+                        }
                     }
                 }
-                
+                .padding(16)
             }
-            .padding(.leading, 16)
-            .padding(.top, 16)
-            
-            .navigationTitle(match == nil ? "Nova Partida" : "Editar Partida    " )
+            .navigationTitle(match == nil ? "Nova Partida" : "Editar Partida")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
-                if match != nil{
-                    selectedTeam = match?.team
-                    selectedDivision = match?.division
-                    opponent = match?.opponentTeam ?? ""
-                    championsShip = match?.championship ?? ""
+                if let match {
+                    selectedTeam = match.team
+                    selectedCategory = match.division.category
+                    selectedDivision = match.division
+                    opponent = match.opponentTeam
+                    championsShip = match.championship
+                    selectedDate = match.date
                 }
                 if selectedTeam == nil {
                     selectedTeam = teams.first
                 }
-                if selectedDivision == nil {
-                    selectedDivision = selectedTeam?.teamDivision.first
+                if selectedCategory == nil {
+                    selectedCategory = selectedTeam?.teamDivision.first?.category
+                }
+                if selectedDivision == nil, let selectedTeam, let selectedCategory {
+                    selectedDivision = selectedTeam.teamDivision.first { $0.category == selectedCategory }
                 }
             }
             .onChange(of: selectedTeam) { _, newTeam in
-                selectedDivision = newTeam?.teamDivision.first
+                guard let newTeam else {
+                    selectedCategory = nil
+                    selectedDivision = nil
+                    return
+                }
+
+                if let currentDivision = selectedDivision,
+                   newTeam.teamDivision.contains(where: { $0.id == currentDivision.id }),
+                   currentDivision.category == selectedCategory {
+                    return
+                }
+
+                if let currentCategory = selectedCategory,
+                   let matchingDivision = newTeam.teamDivision.first(where: { $0.category == currentCategory }) {
+                    selectedDivision = matchingDivision
+                } else {
+                    let firstDivision = newTeam.teamDivision.first
+                    selectedCategory = firstDivision?.category
+                    selectedDivision = firstDivision
+                }
+            }
+            .onChange(of: selectedCategory) { _, newCategory in
+                guard let newCategory else {
+                    selectedDivision = nil
+                    return
+                }
+
+                if selectedDivision?.category != newCategory {
+                    selectedDivision = selectedTeam?.teamDivision.first { $0.category == newCategory }
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -142,7 +200,7 @@ struct CriarPartida: View {
                         try? context.save()
                         dismiss()
                     }
-                    .disabled(selectedTeam == nil || selectedDivision == nil || opponent.isEmpty || championsShip.isEmpty)
+                    .disabled(selectedTeam == nil || selectedCategory == nil || selectedDivision == nil || opponent.isEmpty || championsShip.isEmpty)
                 }
             }
         }

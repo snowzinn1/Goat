@@ -109,12 +109,6 @@ struct PreviewData {
         Matches(team: team, opponentTeam: "Falcões", championship: "Copa Universitária", date: Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now, division: divisions[1], status: .closed)
     ]
 
-    /// Sessões de treino de exemplo (futura e encerrada) para pré-visualização.
-    static let workouts = [
-        Workouts(team: team, date: Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now, division: divisions[0], status: .future),
-        Workouts(team: team, date: Calendar.current.date(byAdding: .day, value: -2, to: .now) ?? .now, division: divisions[1], status: .closed)
-    ]
-
     /// Registros estatísticos individuais por partida associados aos atletas de exemplo.
     static let athleteMatches: [AthleteMatches] = [
         AthleteMatches(athlete: athletes[0], matches: matches[0], skills: [.points: 30, .rebounds: 12, .assists: 8, .block: 3, .steal: 4, .turnovers: 2]),
@@ -192,7 +186,6 @@ let previewContainer: ModelContainer = {
         Division.self,
         AthleteMatches.self,
         Matches.self,
-        Workouts.self
     ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
@@ -213,9 +206,7 @@ let previewContainer: ModelContainer = {
         context.insert(match)
     }
 
-    for workout in PreviewData.workouts {
-        context.insert(workout)
-    }
+    
 
     for athleteMatch in PreviewData.athleteMatches {
         context.insert(athleteMatch)

@@ -102,15 +102,34 @@ final class SheetAddAthleteViewModel {
         athletePhoto = try? await item.loadTransferable(type: Data.self)
     }
 
-    // MARK: - Save
+    // MARK: - Edit Configuration
 
-    /// Valida os dados preenchidos, cria uma instância de ``Athlete`` e a insere no contexto do SwiftData.
+    /// Preenche os campos do formulário com os dados atuais de um atleta para edição.
     ///
     /// - Parameters:
-    ///   - context: Contexto do SwiftData onde o novo atleta será inserido.
+    ///   - athlete: Atleta existente cujos dados serão carregados no formulário.
+    ///   - team: Time atual para sincronizar a instância correspondente de ``Division``.
+    func configure(with athlete: Athlete, in team: Team) {
+        let matchingDivision = team.teamDivision.first { $0.id == athlete.division.id } ?? athlete.division
+        athletePhoto = athlete.athletePhoto
+        athleteName = athlete.athleteName
+        birthDate = athlete.birthDate
+        shirtNumber = String(athlete.shirtNumber)
+        athletePosition = athlete.athletePosition
+        athleteCategory = matchingDivision.category
+        athleteDivision = matchingDivision
+    }
+
+    // MARK: - Save
+
+    /// Valida os dados preenchidos e insere um novo ``Athlete`` ou atualiza o atleta em edição no SwiftData.
+    ///
+    /// - Parameters:
+    ///   - context: Contexto do SwiftData onde o atleta será inserido ou salvo.
     ///   - team: Time ao qual o atleta pertencerá.
-    /// - Returns: `true` se os dados forem válidos e o atleta for inserido com sucesso; caso contrário, `false`.
-    func save(context: ModelContext,team: Team) -> Bool {
+    ///   - athleteEditing: Atleta existente a ser atualizado; quando `nil`, cria um novo registro.
+    /// - Returns: `true` se os dados forem válidos e salvos com sucesso; caso contrário, `false`.
+    func save(context: ModelContext, team: Team, editing athleteEditing: Athlete? = nil) -> Bool {
         guard canSave,
               let division = athleteDivision,
               let athletePosition,
@@ -118,18 +137,30 @@ final class SheetAddAthleteViewModel {
             return false
         }
 
-        let athlete = Athlete(
-            athletePhoto: athletePhoto,
-            athleteName: athleteName.trimmingCharacters(in: .whitespaces),
-            birthDate: birthDate,
-            shirtNumber: number,
-            athletePosition: athletePosition,
-            division: division,
-            team: team
-        )
+        let trimmedName = athleteName.trimmingCharacters(in: .whitespaces)
 
-        context.insert(athlete)
+        if let athleteEditing {
+            athleteEditing.athletePhoto = athletePhoto
+            athleteEditing.athleteName = trimmedName
+            athleteEditing.birthDate = birthDate
+            athleteEditing.shirtNumber = number
+            athleteEditing.athletePosition = athletePosition
+            athleteEditing.division = division
+            athleteEditing.team = team
+        } else {
+            let athlete = Athlete(
+                athletePhoto: athletePhoto,
+                athleteName: trimmedName,
+                birthDate: birthDate,
+                shirtNumber: number,
+                athletePosition: athletePosition,
+                division: division,
+                team: team
+            )
+            context.insert(athlete)
+        }
 
+        try? context.save()
         return true
     }
 }

@@ -35,7 +35,10 @@ struct SheetAddAthlete: View {
 
     /// Time ao qual o novo atleta será vinculado e de onde as divisões disponíveis são listadas.
     let team: Team
+    /// Divisão pré-selecionada quando o formulário é aberto a partir de uma divisão específica.
     var preselectedDivision: Division? = nil
+    /// Atleta existente em edição. Quando `nil`, o formulário opera em modo de criação.
+    var athleteEditing: Athlete? = nil
     
     /// ViewModel responsável pelo estado, validação e salvamento do formulário.
     @State private var viewModel = SheetAddAthleteViewModel()
@@ -71,7 +74,7 @@ struct SheetAddAthlete: View {
                             .clipShape(Circle())
                         }
 
-                        Text("Selecionar foto do atleta")
+                        Text(viewModel.athletePhoto == nil ? "Selecionar foto do atleta" : "Alterar foto do atleta")
                             .font(FontesApp.callout)
                             .foregroundStyle(.action)
                     }
@@ -161,7 +164,7 @@ struct SheetAddAthlete: View {
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .background(Color.background)
-            .navigationTitle("Adicionar atleta")
+            .navigationTitle(athleteEditing == nil ? "Adicionar atleta" : "Editar atleta")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
 
@@ -176,7 +179,7 @@ struct SheetAddAthlete: View {
 
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        if viewModel.save(context: modelContext, team: team) {
+                        if viewModel.save(context: modelContext, team: team, editing: athleteEditing) {
                             dismiss()
                         }
                     } label: {
@@ -190,21 +193,25 @@ struct SheetAddAthlete: View {
             }
         }
         .presentationBackground(Color.background)
-                .task(id: selectedPhoto) {
-                    guard let selectedPhoto else { return }
-                    await viewModel.loadPhoto(from: selectedPhoto)
-                }
-                .onChange(of: viewModel.athleteCategory) { oldValue, newValue in
-                    if preselectedDivision == nil && oldValue != newValue {
-                        viewModel.athleteDivision = nil
-                    }
-                }
-                .onAppear {
-                    if let preselectedDivision {
-                        viewModel.athleteCategory = preselectedDivision.category
-                        viewModel.athleteDivision = preselectedDivision
-                    }
-                }
+        .task(id: selectedPhoto) {
+            guard let selectedPhoto else { return }
+            await viewModel.loadPhoto(from: selectedPhoto)
+        }
+        .onChange(of: viewModel.athleteCategory) { oldValue, newValue in
+            if preselectedDivision == nil,
+               oldValue != newValue,
+               viewModel.athleteDivision?.category != newValue {
+                viewModel.athleteDivision = nil
+            }
+        }
+        .onAppear {
+            if let athleteEditing {
+                viewModel.configure(with: athleteEditing, in: team)
+            } else if let preselectedDivision {
+                viewModel.athleteCategory = preselectedDivision.category
+                viewModel.athleteDivision = preselectedDivision
+            }
+        }
             }
 
     /// Constrói um campo de formulário padronizado com título superior em estilo de legenda.

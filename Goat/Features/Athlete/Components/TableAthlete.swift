@@ -24,8 +24,10 @@ struct TableAthlete: View {
     let sortOrder: AthleteViewModel.SortOrder
     /// Critério de ordenação alfabética utilizado em caso de empate numérico.
     let sortNameAthlete: AthleteViewModel.SortNameAthlete
-    
+    let athleteServices = AthleteServices()
     @Query private var athleteMatches: [AthleteMatches]
+    @Environment(\.modelContext) private var context
+    @State private var athleteToEdit: Athlete?
     
     private let viewModel = TableAthleteViewModel()
     
@@ -72,20 +74,43 @@ struct TableAthlete: View {
                 .background(.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         } else {
-            ScrollView {
-                LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                    Section {
-                        ForEach(sortedAthletes) { athlete in
-                            row(for: athlete, statistics: statistics)
-                        }
-                    } header: {
-                        headerRow
+            VStack(spacing: 0) {
+                headerRow
+
+                List {
+                    ForEach(sortedAthletes) { athlete in
+                        row(for: athlete, statistics: statistics)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.surface)
+                            .listRowSeparator(.hidden)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(role: .destructive) {
+                                    athleteServices.deleteAthlete(of: athlete, context: context)
+                                } label: {
+                                    Label("Excluir", systemImage: "trash")
+                                }
+
+                                Button {
+                                    athleteToEdit = athlete
+                                } label: {
+                                    Label("Editar", systemImage: "pencil")
+                                }
+                                .tint(.orange)
+                            }
                     }
                 }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
             .frame(height: tableHeight)
             .background(.surface)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .sheet(item: $athleteToEdit) { athlete in
+                SheetAddAthlete(
+                    team: team,
+                    athleteEditing: athlete
+                )
+            }
         }
     }
     

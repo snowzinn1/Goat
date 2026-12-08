@@ -107,23 +107,35 @@ struct Partida: View {
                                 .padding(10)
                                 .glassEffect()
                         }
-                        ComponentButton(textButton: "Criar Partida") {
-                            sheetOpen.toggle()
-                        }
+                        ComponentButton(textButton:"Adicionar Partida",action: {sheetOpen.toggle()},iconeButton: "plus") 
                         .frame(width: 200)
                     }
                     SearchBarView(text: $searchText, prompt: "Buscar Partidas")
                     Spacer()
-                    if matches.isEmpty {
-                        CardMatchNotExist(
-                            cardTitle: "Nenhuma partida Ativa",
-                            cardDescription: "As partidas em andamento aparecerão aqui. Crie uma partida para começar",
-                            cardButtonName: "Adicionar Partida",
-                            action: {
-                                sheetOpen = true
-                            }
-                        )
-                    } else {
+                    if partidasFilter.isEmpty {
+                        if selection == .future {
+                            CardMatchNotExist(
+                                cardTitle: "Nenhuma partida futura",
+                                cardDescription: "As partidas agendadas aparecerão aqui. Crie uma partida para começar.",
+                                cardButtonName: "Adicionar Partida",
+                                action: {
+                                    sheetOpen = true
+                                }
+                            )
+                            .frame(width: 700,height: 350)
+                        } else {
+                            CardMatchNotExist(
+                                cardTitle: "Nenhuma partida encerrada",
+                                cardDescription: "As partidas finalizadas aparecerão aqui.",
+                                cardButtonName: "Adicionar Partida",
+                                action: {
+                                    sheetOpen = true
+                                }
+                            )
+                            .frame(width: 700,height: 350)
+                        }
+                    }
+                            else {
                         ScrollView {
                             LazyVGrid(columns: isIpadLayout ? columns : columnsIphone, spacing: 16) {
                                 ForEach(partidasFilter) { partida in

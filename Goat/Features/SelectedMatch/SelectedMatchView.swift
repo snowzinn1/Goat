@@ -81,7 +81,7 @@ struct SelectedMatchView: View {
                         Button {
                             showAlert = true
                         } label: {
-                            Text("Voltar Partida")
+                            Text("Encerrar Partida")
                                 .font(.subheadline.bold())
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 14)

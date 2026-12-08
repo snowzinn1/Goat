@@ -8,10 +8,15 @@
 import SwiftUI
 import SwiftData
 
+/// Formulário modal (`sheet`) para adicionar uma nova ``Division`` a um ``Team`` existente.
+///
+/// Utiliza seletores ``CustomPicker`` para escolha da faixa etária (``DivisionsName``) e da
+/// categoria (``CategoryName``), persistindo a divisão por meio de ``SheetDivisionViewModel``.
 struct SheetDivision: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     
+    /// Time ao qual a nova divisão será adicionada.
     let team: Team
     
     @State private var viewModel = SheetDivisionViewModel()
@@ -48,9 +53,35 @@ struct SheetDivision: View {
             .padding()
             .navigationTitle("Adicionar divisão")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .foregroundStyle(.primary)
+                    }
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        if viewModel.save(context: modelContext, team: team) {
+                            dismiss()
+                        }
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.circle)
+                    .tint(.action)
+                    .disabled(!viewModel.canSave)
+                }
+            }
+        }
+        .presentationBackground(Color.background)
         }
     }
-}
 
 #Preview {
 SheetDivision(team: PreviewData.team)

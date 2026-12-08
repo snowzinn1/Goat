@@ -10,6 +10,11 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
+/// Formulário modal (`sheet`) responsivo para criação de um novo ``Team``.
+///
+/// Permite escolher uma imagem na fototeca via `PhotosPicker` e informar o nome da equipe,
+/// delegando o carregamento assíncrono da foto, a validação e o salvamento no SwiftData
+/// para ``AddTeamViewModel``.
 struct AddTeamSheet: View {
 
     @Environment(\.dismiss) private var dismiss

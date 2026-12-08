@@ -9,9 +9,15 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Seletor rolável em formato de cápsula com os avatares dos atletas da divisão da partida.
-struct AthletePicker: View {
+/// Seletor rolável de avatares dos atletas participantes da divisão de uma partida (``Matches``).
+///
+/// Adapta sua orientação automaticamente entre lista vertical em layouts `.regular` (iPad)
+/// e carrossel horizontal em layouts `.compact` (iPhone), destacando o ``selectedAthlete`` ativo
+/// com borda na cor de ação e selo com o número da camisa.
+struct AthletePicker: View{
+    /// Partida de cuja divisão os atletas serão listados.
     var match: Matches
+    /// Vínculo reativo com o atleta atualmente selecionado para edição/consulta de estatísticas.
     @Binding var selectedAthlete: Athlete?
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
 

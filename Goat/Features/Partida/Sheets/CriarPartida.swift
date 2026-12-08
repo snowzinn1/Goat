@@ -8,13 +8,19 @@
 import SwiftUI
 import SwiftData
 
+/// Formulário modal (`sheet`) utilizado tanto para criar uma nova partida quanto para editar uma existente.
+///
+/// Quando ``match`` é `nil`, opera em modo de criação (`"Nova Partida"`) inserindo um novo registro
+/// com status ``Status/future`` via ``MatchesService``. Quando ``match`` recebe uma instância existente,
+/// preenche os campos atuais e atualiza o confronto correspondente.
 struct CriarPartida: View {
     private var matchService = MatchesService()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query(sort: \Team.teamName) private var teams: [Team]
     
-      var match: Matches? = nil
+    /// Partida em edição. Quando `nil`, o formulário cria uma nova partida.
+    var match: Matches? = nil
     @State private var selectedTeam: Team?
     @State private var selectedDivision: Division?
     @State private var opponent = ""

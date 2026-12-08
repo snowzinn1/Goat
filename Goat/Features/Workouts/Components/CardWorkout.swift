@@ -8,7 +8,9 @@
 import SwiftData
 import SwiftUI
 
+/// Cartão visual que resume uma sessão de treino (``Workouts``) com ícone, nome do time, data e horário.
 struct CardWorkout: View {
+    /// Sessão de treino exibida no cartão.
     let workout: Workouts
 
     private var dateText: String {

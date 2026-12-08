@@ -8,7 +8,13 @@
 import SwiftUI
 import SwiftData
 
+/// Tela de acompanhamento detalhado e marcação de estatísticas por atleta em uma partida selecionada.
+///
+/// Combina o seletor de jogadores da divisão (``AthletePicker``) com o painel de incremento/decremento
+/// de fundamentos (``SkillSelector``), sincronizando automaticamente os registros de ``AthleteMatches``
+/// no SwiftData e permitindo encerrar ou reabrir a partida pela barra superior.
 struct SelectedMatchView: View {
+    /// Partida atualmente aberta para visualização ou coleta de estatísticas.
     var match: Matches
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss

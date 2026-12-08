@@ -8,7 +8,12 @@
 import SwiftData
 import SwiftUI
 
+/// Cartão visual que resume as informações principais de uma partida (``Matches``).
+///
+/// Apresenta a data formatada, o confronto entre o time principal e o adversário,
+/// o nome do campeonato e etiquetas de categoria e divisão com efeito translúcido.
 struct CardMatch: View{
+    /// Partida cujos dados serão exibidos no cartão.
     var match : Matches
     
     var body: some View{
@@ -64,6 +69,10 @@ struct CardMatch: View{
     }
 }
 
+/// Formata a data de uma partida no padrão `"dd/MM/yyyy"`.
+///
+/// - Parameter match: Instância de ``Matches`` cuja data será formatada.
+/// - Returns: String representando a data no formato dia/mês/ano.
 func returnDate(in match: Matches) -> String{
     let dateFormatter = DateFormatter()
        dateFormatter.dateFormat = "dd/MM/yyyy"

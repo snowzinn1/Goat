@@ -98,8 +98,18 @@ struct SheetAddAthlete: View {
 
                     field("Número da camisa") {
                         TextField("0", text: $viewModel.shirtNumber)
-                            .keyboardType(.numberPad)
-                            .inputBox()
+                            .keyboardType(.asciiCapableNumberPad)
+                            .autocorrectionDisabled()
+                            .onChange(of: viewModel.shirtNumber) { _, newValue in
+                                viewModel.sanitizeShirtNumber(newValue)
+                            }
+                            .inputBox(isInvalid: viewModel.shirtNumberError != nil)
+
+                        if let shirtNumberError = viewModel.shirtNumberError {
+                            Text(shirtNumberError)
+                                .font(FontesApp.caption)
+                                .foregroundStyle(.red)
+                        }
                     }
 
                     field("Posição") {
@@ -223,13 +233,17 @@ struct SheetAddAthlete: View {
 
 private extension View {
     /// Aplica o estilo visual padrão de caixa de entrada do formulário.
-    func inputBox() -> some View {
+    func inputBox(isInvalid: Bool = false) -> some View {
         self
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.separator)
             .clipShape(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(isInvalid ? Color.red : Color.clear, lineWidth: 1)
             )
     }
 }

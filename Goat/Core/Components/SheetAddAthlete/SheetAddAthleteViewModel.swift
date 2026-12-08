@@ -39,8 +39,10 @@ import Observation
 /// - ``athleteCategory``
 /// ### Validação e Persistência
 /// - ``canSave``
+/// - ``shirtNumberError``
+/// - ``sanitizeShirtNumber(_:)``
 /// - ``loadPhoto(from:)``
-/// - ``save(context:team:)``
+/// - ``save(context:team:editing:)``
 @Observable
 final class SheetAddAthleteViewModel {
     
@@ -58,6 +60,11 @@ final class SheetAddAthleteViewModel {
     var athletePosition: Positions?
     /// Categoria do divisão que o atleta pertence (feminino ou masculino)
     var athleteCategory: CategoryName?
+
+    /// Indica se o usuário tentou inserir mais de 2 dígitos ou caracteres inválidos no número da camisa.
+    private var shirtNumberOutOfRange = false
+    /// Guarda o último valor sanitizado após rejeição para evitar que a reatribuição no `.onChange` limpe o aviso imediatamente.
+    @ObservationIgnored private var lastRejectedSanitizedShirtNumber: String?
 
     // MARK: - Validation
 
@@ -80,6 +87,38 @@ final class SheetAddAthleteViewModel {
         hasCategory &&
         hasDivision &&
         hasValidBirthDate
+    }
+
+    /// Mensagem de aviso exibida abaixo do campo de número da camisa quando o valor informado está fora do intervalo permitido (`0...99`).
+    var shirtNumberError: String? {
+        if shirtNumberOutOfRange {
+            return "Coloque um número entre 0 e 99"
+        }
+        guard !shirtNumber.isEmpty else { return nil }
+        return parsedShirtNumber == nil ? "Coloque um número entre 0 e 99" : nil
+    }
+
+    /// Garante que ``shirtNumber`` contenha apenas dígitos ASCII (`0...9`) com no máximo 2 caracteres.
+    ///
+    /// Quando caracteres inválidos ou mais de 2 dígitos são informados, o valor é limitado a
+    /// no máximo 2 dígitos e o aviso ``shirtNumberError`` é exibido até a próxima edição válida.
+    func sanitizeShirtNumber(_ newValue: String) {
+        let digitsOnly = newValue.filter { $0.isASCII && $0.isNumber }
+        let limited = String(digitsOnly.prefix(2))
+
+        if limited != newValue {
+            shirtNumberOutOfRange = true
+            lastRejectedSanitizedShirtNumber = limited
+            shirtNumber = limited
+            return
+        }
+
+        if lastRejectedSanitizedShirtNumber == limited {
+            lastRejectedSanitizedShirtNumber = nil
+            return
+        }
+
+        shirtNumberOutOfRange = false
     }
 
     /// Converte ``shirtNumber`` para inteiro caso esteja dentro do intervalo permitido (`0...99`).
@@ -111,6 +150,8 @@ final class SheetAddAthleteViewModel {
     ///   - team: Time atual para sincronizar a instância correspondente de ``Division``.
     func configure(with athlete: Athlete, in team: Team) {
         let matchingDivision = team.teamDivision.first { $0.id == athlete.division.id } ?? athlete.division
+        shirtNumberOutOfRange = false
+        lastRejectedSanitizedShirtNumber = nil
         athletePhoto = athlete.athletePhoto
         athleteName = athlete.athleteName
         birthDate = athlete.birthDate

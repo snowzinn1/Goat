@@ -4,6 +4,8 @@ import SwiftUI
 
 /// Ponto de entrada principal da aplicação Goat.
 
+/// Ponto de entrada principal da aplicação Goat.
+
 @main
 struct MyApp: App {
 

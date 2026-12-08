@@ -9,8 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct SubCard: View {
-    let team: Team
-    let nameDivision: String
+    let division: Division
     
     //p responsividade - regular é ipad e compact é iphone
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -22,7 +21,7 @@ struct SubCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: isIPadLayout ? 12 : 8) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(nameDivision)
+                    Text(division.name.rawValue)
                         .font(isIPadLayout ? FontesApp.title2 : FontesApp.title3)
                         .foregroundStyle(.textPrimary)
                         .lineLimit(1)
@@ -44,8 +43,9 @@ struct SubCard: View {
 
 
 #Preview {
-    SubCard(team: PreviewData.team, nameDivision: "sub-12")
-        .modelContainer(previewContainer)
+    SubCard(division: Division(name: .sub12, category: .male))
+        .frame(width: 320)
+        .padding()
 }
 
     

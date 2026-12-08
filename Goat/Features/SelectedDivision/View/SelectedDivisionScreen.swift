@@ -34,6 +34,11 @@ struct SelectedDivisionScreen: View {
     
     @State private var mostrarAddAthleteSheet = false
     
+    private var athleteServices = AthleteServices()
+    
+    @Environment(\.modelContext) private var context
+    
+    @State private var athleteToEdit: Athlete?
     var body: some View {
         ZStack {
             Color(.background)
@@ -118,19 +123,41 @@ struct SelectedDivisionScreen: View {
                 }
                 .padding(.horizontal, isIPadLayout ? 32 : 16)
                 
-                ScrollView {
-                    LazyVStack(alignment: .leading) {
-                        let atletasExibidos = viewModel.atletasFiltradosEOrdenados(de: athletes, para: division)
-                        
-                        ForEach(atletasExibidos) { atleta in
+                let atletasExibidos = viewModel.atletasFiltradosEOrdenados(de: athletes, para: division)
+
+                List {
+                    ForEach(atletasExibidos) { atleta in
+                        VStack(alignment: .leading, spacing: 10) {
                             AthleteCard(athlete: atleta)
-                            
                             Divider()
                         }
+                        .listRowInsets(EdgeInsets(top: 0, leading: isIPadLayout ? 32 : 16, bottom: 0, trailing: isIPadLayout ? 32 : 16))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                athleteServices.deleteAthlete(of: atleta, context: context)
+                            } label: {
+                                Label("Excluir", systemImage: "trash")
+                            }
+                            Button {
+                                athleteToEdit = atleta
+                            } label: {
+                                Label("Editar", systemImage: "pencil")
+                            }
+                            .tint(.orange)
+                        }
                     }
-                    .padding(.horizontal, isIPadLayout ? 32 : 16)
                 }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
+        }
+        .sheet(item: $athleteToEdit) { athlete in
+            SheetAddAthlete(
+                team: team,
+                athleteEditing: athlete
+            )
         }
         .sheet(isPresented: $mostrarAddAthleteSheet) {
             SheetAddAthlete(

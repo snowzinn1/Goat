@@ -38,6 +38,11 @@ struct SelectedDivisionScreen: View {
     
     @State private var mostrarAddAthleteSheet = false
     
+    private var athleteServices = AthleteServices()
+    
+    @Environment(\.modelContext) private var context
+    
+    @State private var athleteToEdit: Athlete?
     var body: some View {
         ZStack {
             Color(.background)
@@ -152,6 +157,8 @@ struct SelectedDivisionScreen: View {
                         .padding(.horizontal, isIPadLayout ? 32 : 16)
                     }
                 }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
             .sheet(isPresented: $mostrarAddAthleteSheet) {
                 SheetAddAthlete(

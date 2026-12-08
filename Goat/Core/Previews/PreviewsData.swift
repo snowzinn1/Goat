@@ -9,6 +9,7 @@ import Foundation
 import SwiftData
 import UIKit
 
+
 /// Conjunto estático de entidades fictícias para uso em `#Preview` do SwiftUI e sementes iniciais.
 ///
 /// Disponibiliza instâncias pré-relacionadas de ``Team``, ``Division``, ``Athlete``,

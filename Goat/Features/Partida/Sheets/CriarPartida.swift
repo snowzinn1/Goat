@@ -33,72 +33,67 @@ struct CriarPartida: View {
             VStack(alignment:.leading,spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Nome do time")
-                        .font(FontesApp.headline)
-                        .foregroundStyle(Color.textPrimary)
-                    Picker("Nome do time", selection: $selectedTeam) {
-                        ForEach(teams) { team in
-                            Text(team.teamName)
-                                .tag(Team?.some(team))
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 60)
-                    .background(Color.cardBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .font(FontesApp.footnote)
+                        .foregroundStyle(Color.textSecondary)
+                    
+                    CustomPickerOptional(
+                        title: "Selecione o time",
+                        options: teams,
+                        selection: $selectedTeam,
+                        label: { $0.teamName }
+                    )
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Divisão")
-                        .font(FontesApp.headline)
-                        .foregroundStyle(Color.textPrimary)
+                        .font(FontesApp.footnote)
+                        .foregroundStyle(Color.textSecondary)
 
-                    Picker("Divisão", selection: $selectedDivision) {
-                        ForEach(selectedTeam?.teamDivision ?? []) { division in
-                            Text(division.name.rawValue)
-                                .tag(Division?.some(division))
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 60)
-                    .background(Color.cardBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    CustomPickerOptional(
+                        title: "Selecione uma divisão",
+                        options: selectedTeam?.teamDivision ?? [],
+                        selection: $selectedDivision,
+                        label: { $0.name.rawValue }
+                    )
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Nome do adversário")
-                        .font(FontesApp.headline)
-                        .foregroundStyle(Color.textPrimary)
+                        .font(FontesApp.footnote)
+                        .foregroundStyle(Color.textSecondary)
 
                     TextField("Digite aqui o adversário", text: $opponent)
                         .padding()
                         .frame(maxWidth: .infinity)
                         .frame(height: 60)
-                        .background(Color.cardBackground)
+                        .background(Color.surfaceSecondary)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Nome do campeonato")
-                        .font(FontesApp.headline)
-                        .foregroundStyle(Color.textPrimary)
+                        .font(FontesApp.footnote)
+                        .foregroundStyle(Color.textSecondary)
 
                     TextField("Digite aqui o campeonato", text: $championsShip)
                         .padding()
                         .frame(maxWidth: .infinity)
                         .frame(height: 60)
-                        .background(Color.cardBackground)
+                        .background(Color.surfaceSecondary)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 VStack(alignment: .leading,spacing: 8){
                     Text("Data")
-                        .font(FontesApp.headline)
-                        .foregroundStyle(Color.textPrimary)
-                    DatePicker(selection: $selectedDate, in: ...Date.distantFuture, displayedComponents: .date){}
+                        .font(FontesApp.footnote)
+                        .foregroundStyle(Color.textSecondary)
+                    HStack {
+                        DatePicker("Data", selection: $selectedDate, displayedComponents: .date)
+                            .labelsHidden()
+                        Spacer()
+                    }
                 }
+                
             }
-            .padding(.horizontal, 16)
+            .padding(.leading, 16)
             .padding(.top, 16)
+            
             .navigationTitle(match == nil ? "Nova Partida" : "Editar Partida    " )
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {

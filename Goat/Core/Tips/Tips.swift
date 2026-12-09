@@ -79,22 +79,23 @@ struct AtletasButtonTip: Tip{
         Tip.MaxDisplayCount(1)
     }
 }
-    struct CanvasQuadraTip: Tip{
-        var title: Text = Text("Adicionar atletas a quadra")
-        var message: Text? = Text("Toque no botão para adicionar atletas a quadra")
-        var image: Image? = Image(systemName: "person.fill")
 
-        var options: [any TipOption] {
-            Tip.MaxDisplayCount(1)
-        }
-    }
-    struct CanvasQuadraRemoverTip: Tip{
-        var title: Text = Text("Deletar atletas")
-        var message: Text? = Text("Toque no botão para remover atletas da quadra")
-        var image: Image? = Image(systemName: "trash.fill")
+struct CanvasQuadraTip: Tip {
+    var title: Text = Text("Adicionar atletas à quadra")
+    var message: Text? = Text("Toque em uma posição para adicionar um atleta à quadra.")
+    var image: Image? = Image(systemName: "person.fill")
 
-        var options: [any TipOption] {
-            Tip.MaxDisplayCount(1)
+    var options: [any TipOption] {
+        Tip.MaxDisplayCount(1)
     }
 }
 
+struct CanvasQuadraRemoverTip: Tip {
+    var title: Text = Text("Remover atletas")
+    var message: Text? = Text("Arraste um atleta até a lixeira para removê-lo ou toque nela para remover todos.")
+    var image: Image? = Image(systemName: "trash.fill")
+
+    var options: [any TipOption] {
+        Tip.MaxDisplayCount(1)
+    }
+}

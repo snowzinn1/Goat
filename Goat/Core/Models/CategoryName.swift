@@ -13,3 +13,4 @@ enum CategoryName: String,Codable, Hashable, CaseIterable{
     case female = "Feminino"
     
 }
+

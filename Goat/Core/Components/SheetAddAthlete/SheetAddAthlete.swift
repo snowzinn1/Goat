@@ -67,18 +67,19 @@ struct SheetAddAthlete: View {
                                 } else {
                                     Image(systemName: "camera.fill")
                                         .font(.title2)
-                                        .foregroundStyle(.black)
+                                        .foregroundStyle(.gray)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .background(Color.surfaceSecondary)
+                                        .background(Color.secondary.opacity(0.15))
                                 }
                             }
                             .frame(width: 90, height: 90)
                             .clipShape(Circle())
+                            
                         }
 
                         Text(viewModel.athletePhoto == nil ? "Selecionar foto do atleta" : "Alterar foto do atleta")
                             .font(FontesApp.callout)
-                            .foregroundStyle(.action)
+                            
                     }
 
                     field("Nome do atleta") {

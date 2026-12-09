@@ -19,6 +19,7 @@ struct SelectedMatchView: View {
     var match: Matches
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     var matchService = MatchesService()
     @Query private var athleteMatches: [AthleteMatches]
     @State private var showAlert = false
@@ -89,7 +90,9 @@ struct SelectedMatchView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     NavigationLink(destination: DrawingCanvasView()) {
                         Image(systemName: "sportscourt")
+                            .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                     }
+                    .frame(width: 44,height: 44)
                     .glassEffect()
                     .popoverTip(createCourtTip)
                     Button {
@@ -110,7 +113,10 @@ struct SelectedMatchView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     NavigationLink(destination: DrawingCanvasView()) {
                         Image(systemName: "sportscourt")
+                            .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                     }
+                    .frame(width: 44,height: 44)
+                    .glassEffect()
                     .popoverTip(createCourtTip)
                     Button {
                         showAlertBack = true

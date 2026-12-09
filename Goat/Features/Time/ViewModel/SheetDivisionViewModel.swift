@@ -39,6 +39,43 @@ final class SheetDivisionViewModel {
         division != nil && category != nil
     }
     
+    /// Verifica se já existe uma divisão com o mesmo nome e categoria no time informado.
+    func divisionAlreadyExists(_ division: DivisionsName, category: CategoryName, in team: Team) -> Bool {
+        team.teamDivision.contains { existing in
+            existing.name == division && existing.category == category
+        }
+    }
+    
+    /// Retorna as divisões ainda disponíveis para criação no time, filtrando conforme a categoria selecionada.
+    func availableDivisions(for team: Team) -> [DivisionsName] {
+        DivisionsName.allCases.filter { divisionName in
+            if let category {
+                return !divisionAlreadyExists(divisionName, category: category, in: team)
+            }
+            return CategoryName.allCases.contains { cat in
+                !divisionAlreadyExists(divisionName, category: cat, in: team)
+            }
+        }
+    }
+    
+    /// Retorna as categorias ainda disponíveis para criação no time, filtrando conforme a divisão selecionada.
+    func availableCategories(for team: Team) -> [CategoryName] {
+        CategoryName.allCases.filter { categoryName in
+            if let division {
+                return !divisionAlreadyExists(division, category: categoryName, in: team)
+            }
+            return DivisionsName.allCases.contains { div in
+                !divisionAlreadyExists(div, category: categoryName, in: team)
+            }
+        }
+    }
+    
+    /// Indica se a faixa etária e a categoria foram preenchidas e ainda não existem no time.
+    func canSave(for team: Team) -> Bool {
+        guard let division, let category else { return false }
+        return !divisionAlreadyExists(division, category: category, in: team)
+    }
+    
     /// Cria uma nova instância de ``Division``, anexa à lista de divisões do ``Team`` e salva no SwiftData.
     ///
     /// - Parameters:
@@ -46,16 +83,15 @@ final class SheetDivisionViewModel {
     ///   - team: Time que receberá a nova divisão.
     /// - Returns: `true` se a divisão foi criada e salva sem erros; caso contrário, `false`.
     func save(context: ModelContext, team: Team) -> Bool {
-        guard let division = division,
-              let category = category,
-              let divisionName = DivisionsName(rawValue: division.rawValue),
-              let divisionCategory = CategoryName(rawValue: category.rawValue) else {
+        guard let division,
+              let category,
+              !divisionAlreadyExists(division, category: category, in: team) else {
             return false
         }
         
         let newDivision = Division(
-            name: divisionName,
-            category: divisionCategory
+            name: division,
+            category: category
         )
         
         team.teamDivision.append(newDivision)

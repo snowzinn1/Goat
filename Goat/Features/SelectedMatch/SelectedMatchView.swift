@@ -134,28 +134,30 @@ struct SelectedMatchView: View {
                 .sharedBackgroundVisibility(.hidden)
             }
         }
-        .alert(
+        .appAlert(
             "Encerrar Partida?",
-            isPresented: $showAlert
-        ) {
+            isPresented: $showAlert,
+            presenting: match
+        ) { match in
             Button("Voltar", role: .cancel) {}
             Button("Encerrar", role: .destructive) {
                 matchService.changeMatchStatus(to: match, status: .closed)
                 dismiss()
             }
-        } message: {
+        } message: { _ in
             Text("Tem certeza que deseja encerrar a partida?")
         }
-        .alert(
+        .appAlert(
             "Voltar Partida?",
-            isPresented: $showAlertBack
-        ) {
+            isPresented: $showAlertBack,
+            presenting: match
+        ) { match in
             Button("Não", role: .cancel) {}
             Button("Sim", role: .confirm) {
                 matchService.changeMatchStatus(to: match, status: .future)
                 dismiss()
             }
-        } message: {
+        } message: { _ in
             Text("Tem certeza que deseja voltar a partida?")
         }
         .onAppear {

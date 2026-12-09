@@ -155,7 +155,7 @@ struct DivisionView : View {
                     .padding(.bottom, isIpadLayout ? 16 : 12)
             }
         }
-        .alert(
+        .appAlert(
             "Apagar Divisão?",
             isPresented: $openAlert,
             presenting: divisionToDelete

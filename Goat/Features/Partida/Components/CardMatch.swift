@@ -23,7 +23,7 @@ struct CardMatch: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isIpadLayout ? 8 : 6) {
+        VStack(alignment: .leading, spacing: isIpadLayout ? 14 : 10) {
             Text("\(returnDate(in: match))")
                 .foregroundStyle(.action)
                 .font(isIpadLayout ? FontesApp.caption : FontesApp.subheadline)

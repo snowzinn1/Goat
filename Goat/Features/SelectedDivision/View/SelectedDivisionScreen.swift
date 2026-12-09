@@ -123,7 +123,7 @@ struct SelectedDivisionScreen: View {
                     
                     CardMatchNotExist(
                         cardTitle: "Nenhum atleta cadastrado",
-                        cardDescription: "Os atletas cadastrados nesta divisão aparecerão aqui.",
+                        cardDescription: "Clique no botão abaixo para adicionar um atleta a essa divisão",
                         cardButtonName: "Adicionar atleta",
                         action: {
                             mostrarAddAthleteSheet = true

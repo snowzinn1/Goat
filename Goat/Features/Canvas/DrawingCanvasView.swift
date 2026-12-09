@@ -64,18 +64,9 @@ struct DrawingCanvasView: View {
                                 trashLocation: viewModel.trashMouthLocation,
                                 onHoverTrashChanged: viewModel.setTrashOpen,
                                 onDelete: {
-                                    
                                     (tips.currentTip as? CanvasQuadraRemoverTip)?.invalidate(reason: .actionPerformed)
                                     viewModel.deleteToken(token)
                                 }
-                            )
-                            // balão em cima do token. Só o primeiro token mostra a tip,
-                            // senão apareceria um balão por token.
-                            .popoverTip(
-                                token.id == viewModel.tokens.first?.id
-                                    ? tips.currentTip as? CanvasQuadraTip
-                                    : nil,
-                                arrowEdge: .top
                             )
                         }
                     }
@@ -94,13 +85,20 @@ struct DrawingCanvasView: View {
                     if isIpadLayout {
                         Spacer()
                     }
-                    BarAddToken(onAddToken: viewModel.addToken)
+                    BarAddToken { position in
+                        viewModel.addToken(position)
+                        (tips.currentTip as? CanvasQuadraTip)?.invalidate(reason: .actionPerformed)
+                    }
+                    .popoverTip(tips.currentTip as? CanvasQuadraTip, arrowEdge: .bottom)
+
                     if isIpadLayout {
                         Spacer()
                     }
                     
                     Button {
-                        (tips.currentTip as? CanvasQuadraRemoverTip)?.invalidate(reason: .actionPerformed)
+                        if !viewModel.tokens.isEmpty {
+                            (tips.currentTip as? CanvasQuadraRemoverTip)?.invalidate(reason: .actionPerformed)
+                        }
                         viewModel.clearTokens()
                     } label: {
                         AnimatedTrashIcon(
@@ -113,8 +111,10 @@ struct DrawingCanvasView: View {
                         )
                     }
                     .glassEffect()
-                    
-                    .popoverTip(tips.currentTip as? CanvasQuadraRemoverTip, arrowEdge: .top)
+                    .popoverTip(
+                        viewModel.tokens.isEmpty ? nil : tips.currentTip as? CanvasQuadraRemoverTip,
+                        arrowEdge: .bottom
+                    )
                     .onGeometryChange(for: CGPoint.self) { proxy in
                         let frame = proxy.frame(in: .named("canvasSpace"))
                         return CGPoint(x: frame.midX, y: frame.midY)

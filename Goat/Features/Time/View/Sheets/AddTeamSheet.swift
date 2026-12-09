@@ -109,7 +109,7 @@ struct AddTeamSheet: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary)
                     }
                     .tint(.primary)
                 }

@@ -17,6 +17,7 @@ struct SelectTeamButton : View {
     let teams: [Team]
     /// Vínculo reativo com o time atualmente selecionado.
     @Binding var selectedTeam: Team?
+    @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
         Menu {
@@ -32,6 +33,7 @@ struct SelectTeamButton : View {
                             if selectedTeam?.id == team.id {
                                 Spacer()
                                 Image(systemName: "checkmark")
+                                    .foregroundStyle(Color.textPrimary)
                             }
                         }
                     }
@@ -52,11 +54,11 @@ struct SelectTeamButton : View {
                     } else {
                         Image(systemName: "shield.fill")
                             .font(.title2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     Text(team.teamName)
                         .font(FontesApp.body)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Color.textPrimary)
                         .lineLimit(1)
                 } else {
                     Text("Selecione o time")

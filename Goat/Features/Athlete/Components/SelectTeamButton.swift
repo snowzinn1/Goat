@@ -20,11 +20,21 @@ struct SelectTeamButton : View {
     
     var body: some View {
         Menu {
-            ForEach(teams) { team in
-                Button {
-                    selectedTeam = team
-                } label: {
-                    Text(team.teamName)
+            if teams.isEmpty {
+                Text("Nenhum time cadastrado")
+            } else {
+                ForEach(teams) { team in
+                    Button {
+                        selectedTeam = team
+                    } label: {
+                        HStack {
+                            Text(team.teamName)
+                            if selectedTeam?.id == team.id {
+                                Spacer()
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
                 }
             }
         } label: {
@@ -36,7 +46,9 @@ struct SelectTeamButton : View {
                             .resizable()
                             .scaledToFill()
                             .frame(width: 36, height: 36)
+                            .clipped()
                             .clipShape(Circle())
+                            .contentShape(Circle())
                     } else {
                         Image(systemName: "shield.fill")
                             .font(.title2)
@@ -45,10 +57,12 @@ struct SelectTeamButton : View {
                     Text(team.teamName)
                         .font(FontesApp.body)
                         .foregroundStyle(.primary)
+                        .lineLimit(1)
                 } else {
                     Text("Selecione o time")
                         .font(FontesApp.body)
                         .foregroundStyle(.textTertiary)
+                        .lineLimit(1)
                 }
                 Spacer()
                 
@@ -60,7 +74,9 @@ struct SelectTeamButton : View {
             .frame(minHeight: 59)
             .background(Color.separator)
             .clipShape(RoundedRectangle(cornerRadius: 12))
+            .contentShape(RoundedRectangle(cornerRadius: 12))
         }
+        .contentShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 

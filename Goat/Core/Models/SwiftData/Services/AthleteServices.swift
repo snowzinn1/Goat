@@ -155,11 +155,17 @@ struct AthleteServices {
         of athlete: Athlete,
         context: ModelContext
     ) {
+        let targetID = athlete.athleteid
+
         if let relatedRecords = try? context.fetch(FetchDescriptor<AthleteMatches>()) {
-            for record in relatedRecords where record.athlete.athleteid == athlete.athleteid {
+            for record in relatedRecords where record.athlete.athleteid == targetID {
                 context.delete(record)
             }
         }
+
+        athlete.team?.athletes.removeAll { $0.athleteid == targetID }
+        athlete.division.athlete?.removeAll { $0.athleteid == targetID }
         context.delete(athlete)
+        try? context.save()
     }
 }

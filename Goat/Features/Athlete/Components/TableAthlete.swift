@@ -112,6 +112,13 @@ struct TableAthlete: View {
         )
     }
 
+    /// Altura calculada para a tabela compacta (iPhone) considerando cada bloco de atleta.
+    private var compactTableHeight: CGFloat {
+        guard !sortedAthletes.isEmpty else { return 0 }
+        let compactRowHeight: CGFloat = 158
+        return min(CGFloat(sortedAthletes.count) * compactRowHeight, Layout.maximumHeight)
+    }
+
     
 
     var body: some View {
@@ -185,25 +192,30 @@ struct TableAthlete: View {
 
     /// Layout compacto para iPhone.
     ///
-    /// Organiza as informações de cada atleta em duas linhas:
-    /// informações pessoais e estatísticas.
-    /// Utiliza divisores para separar os atletas visualmente.
+    /// Organiza cada atleta dentro de um cartão único arredondado com cabeçalho destacado
+    /// (nome, camisa, posição e divisão) e faixa inferior com as seis métricas estatísticas.
     private var compactLayout: some View {
         List {
             ForEach(sortedAthletes) { athlete in
-                compactRow(for: athlete)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        athleteActions(for: athlete)
-                    }
+                compactRow(
+                    for: athlete,
+                    isLast: athlete.athleteid == sortedAthletes.last?.athleteid
+                )
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.surface)
+                .listRowSeparator(.hidden)
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    athleteActions(for: athlete)
+                }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .frame(maxHeight: Layout.maximumHeight)
-        .background(Color.clear)
+        .frame(height: compactTableHeight)
+        .background(.surface)
+        .clipShape(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+        )
     }
 
     
@@ -276,52 +288,51 @@ struct TableAthlete: View {
 
     /// Constrói uma linha compacta para apresentação no iPhone.
     ///
-    /// Organiza as informações do atleta na primeira linha e as seis
-    /// métricas estatísticas na segunda linha.
+    /// Organiza as informações do atleta na faixa superior destacada e as seis
+    /// métricas estatísticas na faixa inferior.
     ///
-    /// - Parameter athlete: Atleta cujas informações serão apresentadas.
-    /// - Returns: Uma visualização vertical contendo informações e estatísticas.
-    private func compactRow(for athlete: Athlete) -> some View {
+    /// - Parameters:
+    ///   - athlete: Atleta cujas informações serão apresentadas.
+    ///   - isLast: Indica se o item é o último da lista para omitir o divisor final.
+    /// - Returns: Uma visualização vertical contendo cabeçalho destacado e estatísticas.
+    private func compactRow(for athlete: Athlete, isLast: Bool) -> some View {
 
         VStack(spacing: 0) {
 
             // MARK: Informações do atleta
 
-            HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 6) {
 
-                VStack(alignment: .leading, spacing: 4) {
+                Text(athlete.athleteName)
+                    .font(FontesApp.headline)
+                    .foregroundStyle(.textPrimary)
+                    .fontWeight(.bold)
+                    .lineLimit(1)
 
-                    Text(athlete.athleteName)
-                        .font(FontesApp.subheadline)
-                        .foregroundStyle(.textPrimary)
-                        .fontWeight(.semibold)
-
-                    Text("#\(athlete.shirtNumber) · \(athlete.athletePosition.rawValue)")
-                        .font(FontesApp.caption)
-                        .foregroundStyle(.textSecondary)
-                }
-
-                Spacer()
-
-                Text(athlete.division.name.rawValue)
-                    .font(FontesApp.caption)
+                Text("#\(athlete.shirtNumber) - \(athlete.athletePosition.rawValue)  ·  \(athlete.division.name.rawValue)")
+                    .font(FontesApp.subheadline)
                     .foregroundStyle(.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(Color.separator)
 
             // MARK: Estatísticas
 
-            HStack(spacing: 0) {
+            HStack(spacing: 4) {
 
                 ForEach(statColumns, id: \.title) { column in
 
-                    VStack(spacing: 8) {
+                    VStack(spacing: 10) {
 
                         Text(column.title)
                             .font(FontesApp.caption)
-                            .foregroundStyle(.textSecondary)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.textTertiary)
+                            .lineLimit(1)
 
                         Text(
                             viewModel.formattedValue(
@@ -330,22 +341,25 @@ struct TableAthlete: View {
                                 in: statistics
                             )
                         )
-                        .font(FontesApp.subheadline)
-                        .fontWeight(.semibold)
+                        .font(FontesApp.headline)
+                        .fontWeight(.bold)
                         .foregroundStyle(.textPrimary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.75)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 16)
+            .background(Color.surface)
 
             // MARK: Divisor
 
-            Divider()
-                .overlay(Color.separator)
+            if !isLast {
+                Divider()
+                    .overlay(Color.separator)
+            }
         }
     }
 
@@ -380,10 +394,12 @@ struct TableAthlete: View {
     private func athleteActions(for athlete: Athlete) -> some View {
 
         Button(role: .destructive) {
-            athleteServices.deleteAthlete(
-                of: athlete,
-                context: context
-            )
+            withAnimation {
+                athleteServices.deleteAthlete(
+                    of: athlete,
+                    context: context
+                )
+            }
         } label: {
             Label("Excluir", systemImage: "trash")
         }

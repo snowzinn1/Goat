@@ -83,14 +83,17 @@ struct ComponentButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack {
+            HStack(spacing: 6) {
                 if let iconeButton {
                     Image(systemName: iconeButton)
                 }
                 Text(LocalizedStringKey(textButton))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .font(FontesApp.headline)
             .fontWeight(.medium)
+            .padding(.horizontal, 12)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 44)
             .foregroundStyle(buttonColor.contentColor)

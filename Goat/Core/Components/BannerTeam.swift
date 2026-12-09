@@ -31,7 +31,7 @@ struct BannerTeam: View {
     let team: Team
     
     var body: some View {
-        VStack{
+        VStack(spacing: 8) {
             Group {
                 if let photoData = team.teamPhoto, let uiImage = UIImage(data: photoData) {
                     Image(uiImage: uiImage)
@@ -46,11 +46,14 @@ struct BannerTeam: View {
                     }
                 }
             }
-            .frame(width:100,height:100)
+            .frame(width: 100, height: 100)
+            .clipped()
             .clipShape(Circle())
+            .contentShape(Circle())
+
+            Text(team.teamName)
+                .font(FontesApp.title1)
         }
-        Text(team.teamName)
-            .font(FontesApp.title1)
     }
 }
 

@@ -131,28 +131,26 @@ struct SheetAddAthlete: View {
                     }
                     
                     field("Divisão") {
-                        //filtra as divisões de acordo com a categoria selecionada
+                        // filtra as divisões de acordo com a categoria selecionada
                         let divisoesFiltradas = team.teamDivision.filter { division in
-                                guard let selectedCategory = viewModel.athleteCategory else {
-                                    return false
-                                }
-                                return division.category == selectedCategory
+                            guard let selectedCategory = viewModel.athleteCategory else {
+                                return false
                             }
-                        
-                        Picker("Divisão", selection: $viewModel.athleteDivision) {
-                            Text("Selecione uma divisão")
-                                .tag(Division?.none)
-
-                            ForEach(divisoesFiltradas) { division in
-                                Text(division.name.rawValue)
-                                    .tag(Division?.some(division))
-                            }
+                            return division.category == selectedCategory
                         }
-                        .pickerStyle(.menu)
-                            .tint(.primary)
-                            .inputBox()
-                            .disabled(preselectedDivision != nil)
-                            .opacity(preselectedDivision != nil ? 0.6 : 1.0)
+
+                        let isDivisionDisabled = preselectedDivision != nil || viewModel.athleteCategory == nil || divisoesFiltradas.isEmpty
+
+                        CustomPickerOptional(
+                            title: (viewModel.athleteCategory != nil && divisoesFiltradas.isEmpty)
+                                ? "Nenhuma divisão nesta categoria"
+                                : "Selecione uma divisão",
+                            options: divisoesFiltradas,
+                            selection: $viewModel.athleteDivision,
+                            label: { $0.name.rawValue }
+                        )
+                        .disabled(isDivisionDisabled)
+                        .opacity(isDivisionDisabled ? 0.6 : 1.0)
                     }
                 }
                 .padding(24)

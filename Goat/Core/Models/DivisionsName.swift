@@ -19,4 +19,6 @@ enum DivisionsName: String,Codable,Hashable,CaseIterable{
     case sub20 = "Sub-20"
     /// Categoria para atletas com até 21 anos.
     case sub21 = "Sub-21"
+    /// Categoria para atletas com até 21 anos.
+    case universitario = "Universitário"
 }

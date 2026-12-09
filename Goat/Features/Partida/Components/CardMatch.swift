@@ -26,16 +26,16 @@ struct CardMatch: View {
         VStack(alignment: .leading, spacing: isIpadLayout ? 8 : 6) {
             Text("\(returnDate(in: match))")
                 .foregroundStyle(.action)
-                .font(isIpadLayout ? FontesApp.title2 : FontesApp.subheadline)
+                .font(isIpadLayout ? FontesApp.caption : FontesApp.subheadline)
 
             Text("\(match.team.teamName) × \(match.opponentTeam)")
-                .font(isIpadLayout ? FontesApp.largeTitle : FontesApp.title2)
+                .font(isIpadLayout ? FontesApp.title1 : FontesApp.title2)
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
             Text("Campeonato: \(match.championship)")
-                .font(isIpadLayout ? FontesApp.title2 : FontesApp.subheadline)
+                .font(isIpadLayout ? FontesApp.footnote : FontesApp.subheadline)
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

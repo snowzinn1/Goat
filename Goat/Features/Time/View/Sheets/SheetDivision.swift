@@ -25,6 +25,9 @@ struct SheetDivision: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    let availableDivisions = viewModel.availableDivisions(for: team)
+                    let availableCategories = viewModel.availableCategories(for: team)
+                    
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Divisão")
                             .font(FontesApp.footnote)
@@ -32,9 +35,10 @@ struct SheetDivision: View {
 
                         CustomPicker(
                             title: "Selecione uma divisão",
-                            options: DivisionsName.allCases,
+                            options: availableDivisions,
                             selection: $viewModel.division
                         )
+                        .disabled(availableDivisions.isEmpty)
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
@@ -44,9 +48,16 @@ struct SheetDivision: View {
 
                         CustomPicker(
                             title: "Selecione uma categoria",
-                            options: CategoryName.allCases,
+                            options: availableCategories,
                             selection: $viewModel.category
                         )
+                        .disabled(availableCategories.isEmpty)
+                    }
+                    
+                    if availableDivisions.isEmpty && availableCategories.isEmpty {
+                        Text("Todas as divisões e categorias já foram criadas para este time.")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
                     }
                 }
                 .padding(24)
@@ -77,7 +88,7 @@ struct SheetDivision: View {
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.circle)
                     .tint(.action)
-                    .disabled(!viewModel.canSave)
+                    .disabled(!viewModel.canSave(for: team))
                 }
             }
         }

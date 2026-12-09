@@ -120,7 +120,7 @@ struct CriarPartida: View {
                 }
                 .padding(16)
             }
-            .navigationTitle(match == nil ? "Nova Partida" : "Editar Partida")
+            .navigationTitle(match == nil ? "Adicionar Partida" : "Editar Partida")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 if let match {

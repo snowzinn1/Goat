@@ -239,7 +239,7 @@ struct Partida: View {
             .sheet(item: $sheetEdit) { partida in
                 CriarPartida(match: partida)
             }
-            .alert(
+            .appAlert(
                 "Apagar partida?",
                 isPresented: $showAlert,
                 presenting: matchToDelete

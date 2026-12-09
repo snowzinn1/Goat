@@ -169,7 +169,7 @@ struct TeamsScreen: View {
             .sheet(item: $teamToEdit) { team in
                 EditTeamSheet(team: team)
             }
-            .alert(
+            .appAlert(
                 "Excluir time",
                 isPresented: $showDeleteAlert,
                 presenting: teamToDelete

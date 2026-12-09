@@ -123,13 +123,15 @@ struct SheetAddAthlete: View {
                     }
                     
                     field("Categoria") {
+                        let isCategoryLocked = preselectedDivision != nil
+
                         CustomPicker(
                             title: "Selecione uma categoria",
                             options: CategoryName.allCases,
                             selection: $viewModel.athleteCategory
                         )
-                        
-                        
+                        .disabled(isCategoryLocked)
+                        .opacity(isCategoryLocked ? 0.6 : 1.0)
                     }
                     
                     field("Divisão") {

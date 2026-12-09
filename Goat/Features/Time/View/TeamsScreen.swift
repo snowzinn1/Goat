@@ -86,17 +86,14 @@ struct TeamsScreen: View {
                         }
                         .accessibilityLabel("Ordenar times")
                         
-                        ComponentButton(textButton: "Adicionar time") {
-                            mostrarAddTeamSheet = true
-                        }
-                        .frame(
-                            width: isIPadLayout ? 200 : 150,
-                            height: isIPadLayout ? 42 : 36
-                        )
+                        ComponentButton(textButton: "Adicionar time", action: { mostrarAddTeamSheet = true }, iconeButton: "plus")
+                            .frame(
+                                                        width: isIPadLayout ? 200 : 150,
+                                                        height: isIPadLayout ? 42 : 36
+                                                    )
                     }
                     .padding(isIPadLayout ? 32 : 16)
-                    
-                    
+
                     
                     if teams.isEmpty {
                         ContentUnavailableView(

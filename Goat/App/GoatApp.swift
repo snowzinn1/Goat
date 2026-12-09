@@ -25,8 +25,6 @@ struct MyApp: App {
     var body: some Scene {
         WindowGroup {
             ZStack {
-                ContentView()
-
                 if showSplash {
                     SplashView {
                         withAnimation(.easeOut(duration: 0.4)) {
@@ -34,7 +32,9 @@ struct MyApp: App {
                         }
                     }
                     .transition(.opacity)
-                    .zIndex(1)
+                } else {
+                    ContentView()
+                        .transition(.opacity)
                 }
             }
         }

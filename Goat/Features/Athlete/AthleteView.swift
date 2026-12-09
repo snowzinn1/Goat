@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import TipKit
 
 /// Tela principal de gerenciamento e análise estatística de atletas de um time.
 ///
@@ -19,6 +20,14 @@ struct AthleteView: View {
 
     /// ViewModel responsável pelos filtros e critérios de ordenação ativos na tela.
     @State private var viewModel: AthleteViewModel
+    
+    /// Tips da tela: aparecem uma de cada vez, na ordem
+    @State private var tips = TipGroup(.ordered) {
+        AtletasOrderFilterTip()
+        AtletasButtonTip()
+    }
+    
+  
 
     /// Controla a exibição do modal de adição de atleta.
     @State private var isShowingAddSheet = false
@@ -132,30 +141,35 @@ struct AthleteView: View {
 
     /// Organiza os controles verticalmente para dispositivos compactos.
     private func compactControls(selectedTeam: Team) -> some View {
-
+        
         VStack(spacing: 12) {
-
+            
             SelectTeamButton(
                 teams: teams,
                 selectedTeam: selectedTeamBinding
             )
             .frame(maxWidth: .infinity)
-
+            
             HStack(spacing: 12) {
-
+                
                 filterSection(selectedTeam: selectedTeam)
-
+                
                 ComponentButton(
                     textButton: "Adicionar atleta",
                     action: {
+                        //marca a tip como cumprida ao tocar no botão
+                        (tips.currentTip as? AtletasButtonTip)?.invalidate(reason: .actionPerformed)
                         isShowingAddSheet = true
                     },
                     iconeButton: "plus"
                 )
                 .frame(maxWidth: .infinity)
+                // balão da tip abaixo do botão (depois do .frame)
+                .popoverTip(tips.currentTip as? AtletasButtonTip, arrowEdge: .bottom)
             }
         }
         .padding(.horizontal, 16)
+        
     }
 
     // MARK: - Filters
@@ -211,9 +225,25 @@ struct AthleteView: View {
             FilterButtonLabel(systemImage: "line.3.horizontal.decrease")
         }
         .accessibilityLabel("Ordenar e filtrar atletas")
-    }
+        // balão da tip abaixo do botão de filtro
+        .popoverTip(tips.currentTip as? AtletasOrderFilterTip, arrowEdge: .bottom)
+        // qualquer mudança de ordenação ou filtro marca a tip como cumprida
+        .onChange(of: viewModel.sortMetrics) {
+            (tips.currentTip as? AtletasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+        }
+        .onChange(of: viewModel.sortNameAthlete) {
+            (tips.currentTip as? AtletasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+        }
+        .onChange(of: viewModel.sortOrder) {
+            (tips.currentTip as? AtletasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+        }
+        .onChange(of: viewModel.selectedDivision) {
+            (tips.currentTip as? AtletasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+            }
+        }
+    
 
-    // MARK: - Empty State
+    //  Empty State
 
     /// Apresenta uma mensagem quando nenhum time está selecionado.
     private var emptyCard: some View {

@@ -52,42 +52,14 @@ struct DivisionView : View {
                 BannerTeam(team: team)
                     .frame(maxWidth: .infinity)
                     .padding(.top, isIpadLayout ? 32 : 20)
-                
-//                HStack {
-//                    Spacer()
-//                    ComponentButton(
-//                        textButton: "Adicionar divisão",
-//                        action: {
-//                            sheetOpen = true
-//                        },
-//                        iconeButton: "plus",
-//                        buttonColor: .action
-//                    )
-//                    .frame(
-//                        width: isIpadLayout ? 240 : 170,
-//                        height: isIpadLayout ? 42 : 36
-//                    )
-//                }
-//                .padding(.horizontal, isIpadLayout ? 32 : 16)
-//                .padding(.top, 20)
-//                .padding(.bottom, 16)
-//                
-//                if filteredDivisions.isEmpty {
-//                    Spacer()
-//                    
-//                    CardMatchNotExist(
-//                        cardTitle: "Nenhuma divisão criada nessa categoria",
-//                        cardDescription: "As divisões criadas aparecerão aqui. Crie sua divisão.",
-//                        cardButtonName: "Adicionar divisão",
-//                        action: {
-//                            sheetOpen = true
-//                        }
-//                    )
-//                    
-//                    Spacer()
-                
+
                 if !filteredDivisions.isEmpty {
                         HStack {
+                            
+                            Text("Divisões")
+                                        .font(isIpadLayout ? FontesApp.title2 : FontesApp.title3)
+                                        .foregroundStyle(.textPrimary)
+                            
                             Spacer()
                             ComponentButton(
                                 textButton: "Adicionar divisão",

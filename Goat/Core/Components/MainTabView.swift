@@ -57,6 +57,7 @@ struct MainTabView: View {
                 Text("Quadro")
             }
         }
+        .tint(Color(.action))
     }
 }
 

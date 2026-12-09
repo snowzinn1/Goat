@@ -100,7 +100,7 @@ struct AddTeamSheet: View {
                 .frame(maxWidth: 850, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
             }
-            .navigationTitle("Novo time")
+            .navigationTitle("Adicionar time")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
 
@@ -130,6 +130,7 @@ struct AddTeamSheet: View {
                 }
             }
         }
+        .presentationBackground(Color.background)
         .task(id: selectedPhoto) {
             guard let selectedPhoto else { return }
             await viewModel.loadPhoto(from: selectedPhoto)

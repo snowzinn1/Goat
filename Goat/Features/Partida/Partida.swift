@@ -12,6 +12,12 @@ struct Partida: View {
     @State private var selection: Status = .future
 
     private var matchesService = MatchesService()
+    
+    /// Verdadeiro quando alguma sheet ou alerta está na tela
+    private var isPresentingOverlay: Bool {
+        sheetOpen || sheetEdit != nil || showAlert
+    }
+    
     /// Lista de partidas carregadas do SwiftData ordenadas por data.
     @Query(sort: \Matches.date) var matches: [Matches]
 
@@ -116,9 +122,12 @@ struct Partida: View {
                             FilterButtonLabel(systemImage: "line.3.horizontal.decrease")
                         }
                         .accessibilityLabel("Ordenar e filtrar partidas")
-                        .popoverTip(tips.currentTip as? PartidasOrderFilterTip, arrowEdge: .trailing)
-                        .onChange(of: sortOrder) {
-                            (tips.currentTip as? PartidasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+                        .popoverTip(
+                            isPresentingOverlay ? nil : tips.currentTip as? PartidasOrderFilterTip,
+                            arrowEdge: .trailing
+                        )
+                        .onChange(of: selection) {
+                            (tips.currentTip as? PartidasPickerStatusTip)?.invalidate(reason: .actionPerformed)
                         }
                         .onChange(of: selectedTeamFilter) {
                             (tips.currentTip as? PartidasOrderFilterTip)?.invalidate(reason: .actionPerformed)
@@ -128,7 +137,10 @@ struct Partida: View {
                             sheetOpen.toggle()
                         }, iconeButton: "plus")
                         .frame(width: isIpadLayout ? 200 : 165)
-                        .popoverTip(tips.currentTip as? PartidasButtonTip, arrowEdge: .top)
+                        .popoverTip(
+                            isPresentingOverlay ? nil : tips.currentTip as? PartidasButtonTip,
+                            arrowEdge: .top
+                        )
                     }
                     .padding(.top, isIpadLayout ? 16 : 8)
                     SearchBarView(text: $searchText, prompt: "Buscar Partidas")
@@ -201,7 +213,10 @@ struct Partida: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(maxWidth: 370)
-                    .popoverTip(tips.currentTip as? PartidasPickerStatusTip, arrowEdge: .bottom)
+                    .popoverTip(
+                        isPresentingOverlay ? nil : tips.currentTip as? PartidasPickerStatusTip,
+                        arrowEdge: .bottom
+                    )
                     .onChange(of: selection) {
                         (tips.currentTip as? PartidasPickerStatusTip)?.invalidate(reason: .actionPerformed)
                     }

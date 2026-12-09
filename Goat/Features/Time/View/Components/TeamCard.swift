@@ -39,7 +39,7 @@ struct TeamCard: View {
                             Color.surfaceSecondary
                             Image(systemName: "shield.fill")
                                 .font(isIPadLayout ? .title2 : .body)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.textSecondary)
                         }
                     }
                 }

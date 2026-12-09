@@ -197,8 +197,15 @@ struct Partida: View {
                                                     matchToDelete = partida
                                                     showAlert.toggle()
                                                 } label: {
-                                                    Label("Deletar", systemImage: "trash.fill")
+                                                    Label {
+                                                        Text("Deletar")
+                                                    } icon: {
+                                                        Image(systemName: "trash.fill")
+                                                            .symbolRenderingMode(.palette)
+                                                            .foregroundStyle(.red)
+                                                    }
                                                 }
+                                                .tint(.red)
                                             }
                                     }
                                 }

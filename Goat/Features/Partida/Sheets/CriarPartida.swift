@@ -51,7 +51,8 @@ struct CriarPartida: View {
                             title: "Selecione o time",
                             options: teams,
                             selection: $selectedTeam,
-                            label: { $0.teamName }
+                            label: { $0.teamName },
+                            checkmarkColor: .action
                         )
                     }
                     VStack(alignment: .leading, spacing: 8) {
@@ -78,7 +79,8 @@ struct CriarPartida: View {
                                 : "Selecione uma divisão",
                             options: filteredDivisions,
                             selection: $selectedDivision,
-                            label: { $0.name.rawValue }
+                            label: { $0.name.rawValue },
+                            checkmarkColor: .action
                         )
                         .disabled(selectedCategory == nil || filteredDivisions.isEmpty)
                         .opacity(selectedCategory == nil || filteredDivisions.isEmpty ? 0.6 : 1.0)
@@ -175,9 +177,13 @@ struct CriarPartida: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("", systemImage: "xmark") {
+                    Button {
                         dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .foregroundStyle(.primary)
                     }
+                    .tint(.primary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("", systemImage: "checkmark") {
@@ -206,10 +212,14 @@ struct CriarPartida: View {
                         }
                         dismiss()
                     }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.circle)
+                    .tint(.action)
                     .disabled(selectedTeam == nil || selectedCategory == nil || selectedDivision == nil || opponent.isEmpty || championsShip.isEmpty)
                 }
             }
         }
+        .presentationBackground(Color.background)
     }
 }
 

@@ -82,6 +82,12 @@ struct AthleteView: View {
             .padding(.vertical, 20)
         }
         .background(Color.background)
+        .onChange(of: teams) { _, newTeams in
+            if let currentTeam = viewModel.selectedTeam,
+               !newTeams.contains(where: { $0.id == currentTeam.id }) {
+                viewModel.selectTeam(nil)
+            }
+        }
         .sheet(isPresented: $isShowingAddSheet) {
             if let team = viewModel.selectedTeam {
                 SheetAddAthlete(team: team)
@@ -100,7 +106,7 @@ struct AthleteView: View {
                 teams: teams,
                 selectedTeam: selectedTeamBinding
             )
-            .frame(width: 357)
+            .frame(maxWidth: 357)
 
             Spacer()
 

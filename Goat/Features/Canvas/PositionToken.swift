@@ -17,7 +17,9 @@ struct PositionToken: View {
     /// Nome textual da posição do atleta (por exemplo, `"Armador"`).
     var position: String
     /// Coordenada atual do centro do token dentro do contêiner da quadra.
-    @State var tokenLocation: CGPoint = CGPoint(x: 150, y: 0)
+    @State var tokenLocation: CGPoint = CGPoint(x: 150, y: 150)
+    /// Dimensões do contêiner da quadra usadas para manter o token dentro dos limites visíveis.
+    var boundsSize: CGSize = .zero
     /// Indica se o token está sendo removido por uma limpeza global do quadro.
     var isDeleting: Bool = false
     /// Coordenada de destino da boca da lixeira para detecção de colisão e animação de descarte.
@@ -27,8 +29,17 @@ struct PositionToken: View {
     /// Callback executado ao concluir a animação de descarte do token na lixeira.
     var onDelete: () -> Void = {}
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var isHoveringTrash = false
     @State private var isDeletingSelf = false
+
+    private var isIpadLayout: Bool {
+        horizontalSizeClass == .regular
+    }
+
+    private var tokenSize: CGFloat {
+        isIpadLayout ? 64 : 46
+    }
 
     private let trashProximityRadius: CGFloat = 80
 
@@ -42,9 +53,9 @@ struct PositionToken: View {
 
     var body: some View {
         Text("\(canvasViewModel.definePositionAbreviation(to: position).uppercased())")
-            .padding()
-            .font(FontesApp.largeTitle)
+            .font(isIpadLayout ? FontesApp.largeTitle : FontesApp.headline)
             .foregroundStyle(Color.white)
+            .frame(width: tokenSize, height: tokenSize)
             .background(Color.black)
             .clipShape(Circle())
             .scaleEffect(isBeingDeleted ? 0.1 : (isHoveringTrash ? 0.8 : 1.0))
@@ -81,11 +92,14 @@ struct PositionToken: View {
                             onHoverTrashChanged(false)
                         }
 
-                        if tokenLocation.y < -600 {
-                            tokenLocation.y += 150
-                        }
-                        if tokenLocation.y > -40 {
-                            tokenLocation.y -= 150
+                        if boundsSize.width > tokenSize, boundsSize.height > tokenSize {
+                            let radius = tokenSize / 2
+                            withAnimation(.spring(response: 0.25, dampingFraction: 0.75)) {
+                                tokenLocation = CGPoint(
+                                    x: min(max(tokenLocation.x, radius), boundsSize.width - radius),
+                                    y: min(max(tokenLocation.y, radius), boundsSize.height - radius)
+                                )
+                            }
                         }
                     }
             )

@@ -33,7 +33,7 @@ struct TeamsScreen: View {
         GridScreen.gridScreen(
             colunasIPad: 4,
             colunasIPhone: 2,
-            espacamento: 24,
+            espacamento: isIPadLayout ? 24 : 12,
             horizontalSizeClass: horizontalSizeClass
         )
     }
@@ -117,7 +117,7 @@ struct TeamsScreen: View {
                         )
                     } else {
                         ScrollView {
-                            LazyVGrid(columns: columns, spacing: 24) {
+                            LazyVGrid(columns: columns, spacing: isIPadLayout ? 24 : 12) {
                                 ForEach(viewModel.ordenar(teams)) { team in
                                     NavigationLink(value: team ){
                                         TeamCard(team: team)

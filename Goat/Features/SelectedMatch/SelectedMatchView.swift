@@ -36,103 +36,117 @@ struct SelectedMatchView: View {
     var body: some View {
         ZStack {
             Color.background.ignoresSafeArea()
-            Spacer()
-            VStack(alignment: .leading) {
-                VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: isIpadLayout ? 16 : 12) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("\(returnDate(in: match))")
                         .foregroundStyle(.action)
-                        .font(FontesApp.title3)
+                        .font(isIpadLayout ? FontesApp.title3 : FontesApp.subheadline)
                     Text("\(match.team.teamName) × \(match.opponentTeam)")
-                        .font(FontesApp.largeTitle)
-                        
+                        .font(isIpadLayout ? FontesApp.largeTitle : FontesApp.title2)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                 }
-                .padding(.leading,32)
+                .padding(.horizontal, isIpadLayout ? 32 : 16)
+
                 Divider()
-                    .padding(.horizontal,32)
-                if isIpadLayout{
-                    HStack {
+                    .padding(.horizontal, isIpadLayout ? 32 : 16)
+
+                if isIpadLayout {
+                    HStack(alignment: .top, spacing: 32) {
                         AthletePicker(match: match, selectedAthlete: $selectedAthlete)
-                            .padding(.trailing,32)
-                        
+
                         if let selectedAthleteMatch {
-                            SkillSelector(skillAthlete: selectedAthleteMatch)
-                        }
-                    }
-                    .padding(.horizontal,32)
-                }else{
-                    VStack{
-                            if let selectedAthleteMatch {
+                            ScrollView(showsIndicators: false) {
                                 SkillSelector(skillAthlete: selectedAthleteMatch)
+                                    .padding(.bottom, 16)
                             }
-                        AthletePicker(match: match, selectedAthlete: $selectedAthlete)
+                        } else {
+                            Spacer()
                         }
-                        .padding(.horizontal,32)
                     }
+                    .padding(.horizontal, 32)
+                } else {
+                    VStack(spacing: 12) {
+                        if let selectedAthleteMatch {
+                            ScrollView(showsIndicators: false) {
+                                SkillSelector(skillAthlete: selectedAthleteMatch)
+                                    .padding(.bottom, 8)
+                            }
+                        } else {
+                            Spacer()
+                        }
+
+                        AthletePicker(match: match, selectedAthlete: $selectedAthlete)
+                            .padding(.bottom, 8)
+                    }
+                    .padding(.horizontal, 16)
                 }
             }
+            .padding(.top, isIpadLayout ? 16 : 8)
+        }
         .toolbar {
-            if selectedAthleteMatch?.matches.status == .future{
+            if match.status == .future {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink(destination: DrawingCanvasView()){
-                            Image(systemName: "sportscourt")
+                    NavigationLink(destination: DrawingCanvasView()) {
+                        Image(systemName: "sportscourt")
                     }
                     .glassEffect()
                     .popoverTip(createCourtTip)
-                        Button {
-                            showAlert = true
-                        } label: {
-                            Text("Encerrar Partida")
-                                .font(.subheadline.bold())
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 12)
-                                .background(Color.action)
-                                .clipShape(RoundedRectangle(cornerRadius: 32))
-                        }
-                        .buttonStyle(.plain)
-                 }
+                    Button {
+                        showAlert = true
+                    } label: {
+                        Text("Encerrar Partida")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, isIpadLayout ? 14 : 10)
+                            .padding(.vertical, isIpadLayout ? 12 : 8)
+                            .background(Color.action)
+                            .clipShape(RoundedRectangle(cornerRadius: 32))
+                    }
+                    .buttonStyle(.plain)
+                }
                 .sharedBackgroundVisibility(.hidden)
-            }else{
+            } else {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink(destination: DrawingCanvasView()){
-                            Image(systemName: "sportscourt")
+                    NavigationLink(destination: DrawingCanvasView()) {
+                        Image(systemName: "sportscourt")
                     }
                     .popoverTip(createCourtTip)
-                        Button {
-                            showAlert = true
-                        } label: {
-                            Text("Voltar Partida")
-                                .font(.subheadline.bold())
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 12)
-                                .background(Color.action)
-                                .clipShape(RoundedRectangle(cornerRadius: 32))
-                        }
-                        .buttonStyle(.plain)
-                 }
+                    Button {
+                        showAlertBack = true
+                    } label: {
+                        Text("Voltar Partida")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, isIpadLayout ? 14 : 10)
+                            .padding(.vertical, isIpadLayout ? 12 : 8)
+                            .background(Color.action)
+                            .clipShape(RoundedRectangle(cornerRadius: 32))
+                    }
+                    .buttonStyle(.plain)
+                }
                 .sharedBackgroundVisibility(.hidden)
             }
         }
         .alert(
             "Encerrar Partida?",
-            isPresented: $showAlert,
+            isPresented: $showAlert
         ) {
             Button("Voltar", role: .cancel) {}
             Button("Encerrar", role: .destructive) {
-                matchService.changeMatchStatus(to: selectedAthleteMatch!.matches, status: .closed)
+                matchService.changeMatchStatus(to: match, status: .closed)
                 dismiss()
             }
         } message: {
-            Text("Tem certeza que deseja apagar a partida?")
+            Text("Tem certeza que deseja encerrar a partida?")
         }
         .alert(
             "Voltar Partida?",
-            isPresented: $showAlertBack,
+            isPresented: $showAlertBack
         ) {
-            Button("Não", role: .close) {}
+            Button("Não", role: .cancel) {}
             Button("Sim", role: .confirm) {
-                matchService.changeMatchStatus(to: selectedAthleteMatch!.matches, status: .future)
+                matchService.changeMatchStatus(to: match, status: .future)
                 dismiss()
             }
         } message: {

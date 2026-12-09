@@ -10,37 +10,45 @@ import SwiftUI
 ///
 /// Apresenta um ícone ilustrativo, título, descrição orientativa e um ``ComponentButton``
 /// para iniciar a criação de uma nova partida.
-struct CardMatchNotExist: View{
+struct CardMatchNotExist: View {
     /// Título principal exibido no estado vazio.
-    @State var cardTitle : String = ""
+    var cardTitle: String = ""
     /// Texto explicativo exibido abaixo do título.
-    @State var cardDescription: String = ""
+    var cardDescription: String = ""
     /// Rótulo do botão de ação primária do cartão.
-    @State var cardButtonName: String = ""
+    var cardButtonName: String = ""
     /// Closure executada ao tocar no botão de criação.
-    @State var action: () -> Void
+    var action: () -> Void
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
-    private var isIpadLayout: Bool{
+
+    private var isIpadLayout: Bool {
         horizontalSizeClass == .regular
     }
-    var body: some View{
-        GeometryReader{ geometry in
-            VStack(spacing: 20){
-                Image(systemName: "basketball.fill")
-                    .font(FontesApp.largeTitle)
-                    .foregroundStyle(Color.primary)
-                Text(cardTitle)
-                    .font(FontesApp.largeTitle)
-                Text(cardDescription)
-                    .font(FontesApp.subheadline)
-                ComponentButton(textButton: cardButtonName,action: action,iconeButton: "plus")
-            }
-            .padding(12)
-            .frame(width: isIpadLayout ? geometry.size.width * 0.8 : geometry.size.width * 0.9, height: isIpadLayout ? geometry.size.height * 0.8 : geometry.size.height * 0.5)
-            .background(Color.cardBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+    var body: some View {
+        VStack(spacing: isIpadLayout ? 20 : 16) {
+            Image(systemName: "basketball.fill")
+                .font(isIpadLayout ? FontesApp.largeTitle : FontesApp.title1)
+                .foregroundStyle(Color.primary)
+
+            Text(cardTitle)
+                .font(isIpadLayout ? FontesApp.title1 : FontesApp.title2)
+                .foregroundStyle(Color.textPrimary)
+                .multilineTextAlignment(.center)
+
+            Text(cardDescription)
+                .font(FontesApp.subheadline)
+                .foregroundStyle(Color.textSecondary)
+                .multilineTextAlignment(.center)
+
+            ComponentButton(textButton: cardButtonName, action: action, iconeButton: "plus")
+                .frame(maxWidth: isIpadLayout ? 280 : .infinity)
         }
+        .padding(isIpadLayout ? 32 : 20)
+        .frame(maxWidth: isIpadLayout ? 560 : .infinity)
+        .background(Color.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.horizontal, isIpadLayout ? 32 : 16)
     }
 }
 

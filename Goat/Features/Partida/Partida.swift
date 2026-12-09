@@ -77,11 +77,12 @@ struct Partida: View {
             ZStack {
                 Color.background
                     .ignoresSafeArea()
-                VStack(alignment: .center) {
-                    HStack {
+                VStack(alignment: .center, spacing: 12) {
+                    HStack(spacing: 12) {
                         Text("Partidas")
-                            .font(FontesApp.largeTitle)
-                            .padding(.leading, 16)
+                            .font(isIpadLayout ? FontesApp.largeTitle : FontesApp.title1)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         Spacer()
                         Menu {
                             Section("Ordenar por") {
@@ -107,12 +108,13 @@ struct Partida: View {
                                 .padding(10)
                                 .glassEffect()
                         }
-                        ComponentButton(textButton:"Adicionar Partida",action: {sheetOpen.toggle()},iconeButton: "plus") 
-                        .frame(width: 200)
+                        ComponentButton(textButton: "Adicionar Partida", action: { sheetOpen.toggle() }, iconeButton: "plus")
+                            .frame(width: isIpadLayout ? 200 : 165)
                     }
+                    .padding(.top, isIpadLayout ? 16 : 8)
                     SearchBarView(text: $searchText, prompt: "Buscar Partidas")
-                    Spacer()
                     if partidasFilter.isEmpty {
+                        Spacer()
                         if selection == .future {
                             CardMatchNotExist(
                                 cardTitle: "Nenhuma partida futura",
@@ -122,7 +124,6 @@ struct Partida: View {
                                     sheetOpen = true
                                 }
                             )
-                            .frame(width: 700,height: 350)
                         } else {
                             CardMatchNotExist(
                                 cardTitle: "Nenhuma partida encerrada",
@@ -132,10 +133,9 @@ struct Partida: View {
                                     sheetOpen = true
                                 }
                             )
-                            .frame(width: 700,height: 350)
                         }
-                    }
-                            else {
+                        Spacer()
+                    } else {
                         ScrollView {
                             LazyVGrid(columns: isIpadLayout ? columns : columnsIphone, spacing: 16) {
                                 ForEach(partidasFilter) { partida in
@@ -172,20 +172,19 @@ struct Partida: View {
                                     }
                                 }
                             }
-                            .padding(16)
+                            .padding(.vertical, 12)
                         }
                     }
-                    Spacer()
                     Picker("Status das Partidas", selection: $selection) {
                         ForEach(Status.allCases, id: \.self) { status in
                             Text(status.rawValue).tag(status)
                         }
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 370)
-                    .padding(.horizontal, 16)
+                    .frame(maxWidth: 370)
+                    .padding(.bottom, isIpadLayout ? 16 : 8)
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, isIpadLayout ? 32 : 16)
             }
             .sheet(isPresented: $sheetOpen) {
                 CriarPartida()

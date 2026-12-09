@@ -151,7 +151,8 @@ struct DivisionView : View {
             }
         }
         .pickerStyle(.segmented)
-        .frame(width: isIpadLayout ? 320 : 280)
+        .frame(maxWidth: isIpadLayout ? 320 : 280)
+        .padding(.horizontal, 16)
     }
 }
 

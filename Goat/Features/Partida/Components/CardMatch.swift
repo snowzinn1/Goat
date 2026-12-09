@@ -12,60 +12,55 @@ import SwiftUI
 ///
 /// Apresenta a data formatada, o confronto entre o time principal e o adversário,
 /// o nome do campeonato e etiquetas de categoria e divisão com efeito translúcido.
-struct CardMatch: View{
+struct CardMatch: View {
     /// Partida cujos dados serão exibidos no cartão.
-    var match : Matches
-    
-    var body: some View{
-        
-        
-        VStack(alignment:.leading){
-            HStack{
-                VStack(alignment: .leading,spacing: 0){
-                    Text("\(returnDate(in: match))")
-                        .foregroundStyle(.action)
-                        .font(FontesApp.title2)
-                    HStack{
-                        Text("\(match.team.teamName)")
-                            .font(FontesApp.largeTitle)
-                            .foregroundStyle(Color.textPrimary)
-                        Text("×")
-                            .font(FontesApp.largeTitle)
-                            .foregroundStyle(Color.textPrimary)
+    var match: Matches
 
-                        Text("\(match.opponentTeam)")
-                            .font(FontesApp.largeTitle)
-                            .foregroundStyle(Color.textPrimary)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-                    }
-                    Text("Campeonato: \(match.championship)")
-                        .font(FontesApp.title2)
-                        .foregroundStyle(Color.textPrimary)
+    private var isIpadLayout: Bool {
+        horizontalSizeClass == .regular
+    }
 
-                    HStack{
-                        Text("\(match.division.category.rawValue)")
-                            .foregroundStyle(Color.textPrimary)
-                            .padding(.vertical,5)
-                            .padding(.horizontal,10)
-                            .glassEffect()
-                        Text("\(match.division.name.rawValue)")
-                            .foregroundStyle(Color.textPrimary)
-                            .padding(.vertical,5)
-                            .padding(.horizontal)
-                            .glassEffect()
-                    }
-                    
-                }
-                .padding()
-                Spacer()
+    var body: some View {
+        VStack(alignment: .leading, spacing: isIpadLayout ? 8 : 6) {
+            Text("\(returnDate(in: match))")
+                .foregroundStyle(.action)
+                .font(isIpadLayout ? FontesApp.title2 : FontesApp.subheadline)
+
+            Text("\(match.team.teamName) × \(match.opponentTeam)")
+                .font(isIpadLayout ? FontesApp.largeTitle : FontesApp.title2)
+                .foregroundStyle(Color.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+
+            Text("Campeonato: \(match.championship)")
+                .font(isIpadLayout ? FontesApp.title2 : FontesApp.subheadline)
+                .foregroundStyle(Color.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+
+            HStack(spacing: 8) {
+                Text("\(match.division.category.rawValue)")
+                    .font(isIpadLayout ? FontesApp.subheadline : FontesApp.caption)
+                    .foregroundStyle(Color.textPrimary)
+                    .padding(.vertical, 5)
+                    .padding(.horizontal, 10)
+                    .glassEffect()
+
+                Text("\(match.division.name.rawValue)")
+                    .font(isIpadLayout ? FontesApp.subheadline : FontesApp.caption)
+                    .foregroundStyle(Color.textPrimary)
+                    .padding(.vertical, 5)
+                    .padding(.horizontal, 12)
+                    .glassEffect()
             }
-            Spacer()
+            .padding(.top, 2)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 185)
+        .padding(isIpadLayout ? 20 : 16)
+        .frame(maxWidth: .infinity, minHeight: isIpadLayout ? 185 : 150, alignment: .topLeading)
         .background(Color.separator)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 

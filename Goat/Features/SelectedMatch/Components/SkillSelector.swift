@@ -15,59 +15,110 @@ struct SkillSelector: View {
     /// Registro vinculável (`@Bindable`) de estatísticas do atleta na partida atual.
     @Bindable var skillAthlete: AthleteMatches
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    private var isIpadLayout: Bool {
+        horizontalSizeClass == .regular
+    }
+
+    private var avatarSize: CGFloat {
+        isIpadLayout ? 64 : 48
+    }
+
+    private var controlSize: CGFloat {
+        isIpadLayout ? 40 : 34
+    }
+
     var body: some View {
-        VStack(alignment:.leading,spacing: 12) {
-            if let photo = skillAthlete.athlete.athletePhoto{
-                if let img = UIImage(data: photo){
-                    HStack{
+        VStack(alignment: .leading, spacing: isIpadLayout ? 12 : 10) {
+            HStack(spacing: 12) {
+                Group {
+                    if let photo = skillAthlete.athlete.athletePhoto,
+                       let img = UIImage(data: photo) {
                         Image(uiImage: img)
                             .resizable()
-                            .frame(width: 70,height: 70)
-                            .clipShape(Circle())
-                        VStack{
-                            Text(skillAthlete.athlete.athleteName)
-                            Text("#\(skillAthlete.athlete.shirtNumber) · \(skillAthlete.athlete.athletePosition.rawValue)")
+                            .scaledToFill()
+                    } else {
+                        ZStack {
+                            Color.surfaceSecondary
+                            Image(systemName: "person.fill")
+                                .font(isIpadLayout ? .title2 : .body)
+                                .foregroundStyle(Color.textSecondary)
                         }
                     }
                 }
+                .frame(width: avatarSize, height: avatarSize)
+                .clipped()
+                .clipShape(Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(skillAthlete.athlete.athleteName)
+                        .font(isIpadLayout ? FontesApp.title2 : FontesApp.headline)
+                        .foregroundStyle(Color.textPrimary)
+                        .lineLimit(1)
+
+                    Text("#\(skillAthlete.athlete.shirtNumber) · \(skillAthlete.athlete.athletePosition.rawValue)")
+                        .font(isIpadLayout ? FontesApp.subheadline : FontesApp.caption)
+                        .foregroundStyle(Color.textSecondary)
+                        .lineLimit(1)
+                }
             }
-            
+
             ForEach(Skills.allCases, id: \.self) { skill in
                 let currentValue = Int(skillAthlete.skills[skill, default: 0])
-                HStack {
+                HStack(spacing: 12) {
                     Text(skill.rawValue)
+                        .font(isIpadLayout ? FontesApp.headline : FontesApp.subheadline)
+                        .foregroundStyle(Color.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+
                     Spacer()
-                    HStack (spacing: 70){
+
+                    HStack(spacing: isIpadLayout ? 36 : 16) {
                         Button {
                             updateSkill(skill, by: -1)
                         } label: {
                             Circle()
-                                .tint(Color.gray)
-                                .overlay(alignment:.center){
+                                .fill(Color.gray)
+                                .frame(width: controlSize, height: controlSize)
+                                .overlay {
                                     Image(systemName: "minus")
+                                        .font(.system(size: isIpadLayout ? 16 : 14, weight: .semibold))
                                         .foregroundStyle(Color.white)
                                 }
-                            
                         }
+                        .buttonStyle(.plain)
                         .disabled(skillAthlete.matches.status == .closed)
+                        .opacity(skillAthlete.matches.status == .closed ? 0.5 : 1)
+
                         Text("\(currentValue)")
-                            .font(FontesApp.metricSmall)
+                            .font(isIpadLayout ? FontesApp.metricSmall : FontesApp.title2)
+                            .monospacedDigit()
+                            .frame(minWidth: 32)
+                            .multilineTextAlignment(.center)
+
                         Button {
                             updateSkill(skill, by: 1)
                         } label: {
                             Circle()
-                                .tint(Color.action)
-                                .overlay(alignment:.center){
+                                .fill(Color.action)
+                                .frame(width: controlSize, height: controlSize)
+                                .overlay {
                                     Image(systemName: "plus")
+                                        .font(.system(size: isIpadLayout ? 16 : 14, weight: .semibold))
                                         .foregroundStyle(Color.white)
                                 }
                         }
+                        .buttonStyle(.plain)
                         .disabled(skillAthlete.matches.status == .closed)
+                        .opacity(skillAthlete.matches.status == .closed ? 0.5 : 1)
                     }
                 }
-                .padding()
+                .padding(.horizontal, isIpadLayout ? 16 : 14)
+                .padding(.vertical, isIpadLayout ? 14 : 12)
                 .background(Color.cardBackground)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }

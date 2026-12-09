@@ -20,52 +20,75 @@ struct DrawingCanvasView: View {
     @State private var canvasView = PKCanvasView()
     /// Controla a visibilidade da paleta de ferramentas do PencilKit.
     @State private var showToolPicker = true
+    /// Dimensão atual da área da quadra para posicionar novos tokens de forma responsiva.
+    @State private var courtSize: CGSize = .zero
     /// Esquema de cores atual do sistema para alternar entre quadra clara e escura.
     @Environment(\.colorScheme) var colorScheme
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    private var isIpadLayout: Bool {
+        horizontalSizeClass == .regular
+    }
 
     var body: some View {
         ZStack {
             Color.background.ignoresSafeArea()
-            VStack(spacing: 12) {
-                Spacer()
-                Image(colorScheme == .light ? .court : .blackCourt)
-                    .resizable()
-                    .scaledToFill()
-                    .overlay {
-                        CanvasView(canvasView: $canvasView, showToolPicker: showToolPicker)
-                    }
-                    .clipped()
+            VStack(spacing: isIpadLayout ? 12 : 8) {
                 ZStack {
-                    ForEach(viewModel.tokens) { token in
-                        PositionToken(
-                            position: token.position.rawValue,
-                            tokenLocation: CGPoint(x: 592, y: -288),
-                            isDeleting: viewModel.isDeleting,
-                            trashLocation: viewModel.trashMouthLocation,
-                            onHoverTrashChanged: viewModel.setTrashOpen,
-                            onDelete: {
-                                viewModel.deleteToken(token)
-                            }
-                        )
+                    Image(colorScheme == .light ? .court : .blackCourt)
+                        .resizable()
+                        .scaledToFit()
+                        .overlay {
+                            CanvasView(canvasView: $canvasView, showToolPicker: showToolPicker)
+                        }
+                        .clipped()
+
+                    ZStack {
+                        ForEach(viewModel.tokens) { token in
+                            PositionToken(
+                                position: token.position.rawValue,
+                                tokenLocation: CGPoint(
+                                    x: max(courtSize.width / 2, 40),
+                                    y: max(courtSize.height / 2, 40)
+                                ),
+                                boundsSize: courtSize,
+                                isDeleting: viewModel.isDeleting,
+                                trashLocation: viewModel.trashMouthLocation,
+                                onHoverTrashChanged: viewModel.setTrashOpen,
+                                onDelete: {
+                                    viewModel.deleteToken(token)
+                                }
+                            )
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .named("canvasSpace"))
+                    } action: { newFrame in
+                        viewModel.tokensContainerOrigin = newFrame.origin
+                        courtSize = newFrame.size
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .onGeometryChange(for: CGPoint.self) { proxy in
-                    proxy.frame(in: .named("canvasSpace")).origin
-                } action: { newOrigin in
-                    viewModel.tokensContainerOrigin = newOrigin
-                }
                 .zIndex(1)
-                HStack {
-                    Spacer()
+
+                HStack(spacing: isIpadLayout ? 16 : 8) {
+                    if isIpadLayout {
+                        Spacer()
+                    }
                     BarAddToken(onAddToken: viewModel.addToken)
-                    Spacer()
+                    if isIpadLayout {
+                        Spacer()
+                    }
                     Button(action: viewModel.clearTokens) {
                         AnimatedTrashIcon(
                             isOpen: viewModel.isTrashOpen,
                             isBouncing: viewModel.isTrashBouncing
                         )
-                        .frame(width: 70, height: 70)
+                        .frame(
+                            width: isIpadLayout ? 68 : 48,
+                            height: isIpadLayout ? 68 : 48
+                        )
                     }
                     .glassEffect()
                     .onGeometryChange(for: CGPoint.self) { proxy in
@@ -75,7 +98,8 @@ struct DrawingCanvasView: View {
                         viewModel.trashButtonCenter = newCenter
                     }
                 }
-                .padding(32)
+                .padding(.horizontal, isIpadLayout ? 32 : 12)
+                .padding(.bottom, isIpadLayout ? 24 : 12)
             }
         }
         .coordinateSpace(.named("canvasSpace"))

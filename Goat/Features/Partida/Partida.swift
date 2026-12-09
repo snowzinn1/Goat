@@ -103,11 +103,9 @@ struct Partida: View {
                                 }
                             }
                         } label: {
-                            Image(systemName: "arrow.up.arrow.down")
-                                .foregroundStyle(Color.textPrimary)
-                                .padding(10)
-                                .glassEffect()
+                            FilterButtonLabel(systemImage: "arrow.up.arrow.down")
                         }
+                        .accessibilityLabel("Ordenar e filtrar partidas")
                         ComponentButton(textButton: "Adicionar Partida", action: { sheetOpen.toggle() }, iconeButton: "plus")
                             .frame(width: isIpadLayout ? 200 : 165)
                     }

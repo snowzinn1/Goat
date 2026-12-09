@@ -102,19 +102,7 @@ struct SelectedDivisionScreen: View {
                                 }
                             }
                         } label: {
-                            Image(systemName: "arrow.up.arrow.down")
-                                .font(isIPadLayout ? .title3 : .body)
-                                .foregroundColor(.primary)
-                                .frame(
-                                    width: isIPadLayout ? 48 : 40,
-                                    height: isIPadLayout ? 48 : 40
-                                )
-                                .background(.ultraThinMaterial)
-                                .clipShape(Circle())
-                                .overlay(
-                                    Circle()
-                                        .stroke(Color.primary.opacity(0.1), lineWidth: 1)
-                                )
+                            FilterButtonLabel(systemImage: "arrow.up.arrow.down")
                         }
                         .accessibilityLabel("Ordenar atletas")
 

@@ -13,7 +13,7 @@ import UIKit
 /// Conjunto estático de entidades fictícias para uso em `#Preview` do SwiftUI e sementes iniciais.
 ///
 /// Disponibiliza instâncias pré-relacionadas de ``Team``, ``Division``, ``Athlete``,
-/// ``Matches``, ``Workouts`` e ``AthleteMatches``, além de um gerador de avatares em PNG.
+/// ``Matches`` e ``AthleteMatches``, além de um gerador de avatares em PNG.
 struct PreviewData {
 
     /// Divisões de exemplo utilizadas nas pré-visualizações.

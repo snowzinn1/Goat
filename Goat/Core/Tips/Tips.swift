@@ -8,7 +8,7 @@ import TipKit
 struct CourtTip: Tip{
     var title: Text = Text("Quadra tática")
     var message: Text? = Text("Toque no botão para ter acesso a quadra")
-    var image: Image? = Image(systemName: "sportscourt.circle")
+    var image: Image? = Image(systemName: "sportscourt.fill")
 }
 
 struct TeamsButtonTip: Tip{
@@ -30,12 +30,12 @@ struct PartidasOrderFilterTip: Tip{
 struct PartidasButtonTip: Tip{
     var title: Text = Text("Adicionar Partida")
     var message: Text? = Text("Toque no botão para adicionar partida")
-    var image: Image? = Image(systemName: "flag.2.crossed.fill")
+    var image: Image? = Image(systemName: "trophy.fill")
 }
 struct PartidasPickerStatusTip:Tip{
     var title: Text = Text("Filtrar Status")
     var message: Text? = Text("Aqui você vê as partidas que irão acontecer e as que ja aconteceram")
-    var image: Image? = Image(systemName: "flag.pattern.checkered")
+    var image: Image? = Image(systemName: "flag.filled.ad.flag.crossed")
 }
 struct AtletasOrderFilterTip: Tip{
     var title: Text = Text("Ordenar e filtras atletas")

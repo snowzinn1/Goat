@@ -18,8 +18,10 @@ struct SheetDivision: View {
     
     /// Time ao qual a nova divisão será adicionada.
     let team: Team
+    /// Callback acionado após salvar a nova divisão com sucesso, recebendo a mensagem de confirmação.
+    var onAdd: ((String) -> Void)? = nil
     
-    @State private var viewModel = SheetDivisionViewModel()
+    @State   var viewModel = SheetDivisionViewModel()
     
     var body: some View {
         NavigationStack {
@@ -68,7 +70,10 @@ struct SheetDivision: View {
 
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
+                        let divisionName = viewModel.division?.rawValue ?? ""
+                        let categoryName = viewModel.category?.rawValue ?? ""
                         if viewModel.save(context: modelContext, team: team) {
+                            onAdd?("A divisão \(divisionName) (\(categoryName)) foi adicionada")
                             dismiss()
                         }
                     } label: {

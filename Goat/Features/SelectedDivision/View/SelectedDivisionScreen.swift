@@ -43,6 +43,7 @@ struct SelectedDivisionScreen: View {
     @Environment(\.modelContext) private var context
     
     @State private var athleteToEdit: Athlete?
+    @State private var toastMessage: String?
     var body: some View {
         ZStack {
             Color(.background)
@@ -173,9 +174,12 @@ struct SelectedDivisionScreen: View {
                 SheetAddAthlete(
                     team: team,
                     preselectedDivision: division
-                )
+                ) { message in
+                    toastMessage = message
+                }
             }
         }
+        .appToast(message: $toastMessage)
     }
 }
 

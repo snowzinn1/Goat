@@ -21,6 +21,8 @@ struct CriarPartida: View {
     
     /// Partida em edição. Quando `nil`, o formulário cria uma nova partida.
     var match: Matches? = nil
+    /// Callback acionado após criar uma nova partida com sucesso, recebendo a mensagem de confirmação.
+    var onAdd: ((String) -> Void)? = nil
     @State private var selectedTeam: Team?
     @State private var selectedCategory: CategoryName?
     @State private var selectedDivision: Division?
@@ -198,6 +200,10 @@ struct CriarPartida: View {
                             )
                         }
                         try? context.save()
+                        if match == nil {
+                            let opponentName = opponent.trimmingCharacters(in: .whitespacesAndNewlines)
+                            onAdd?("A partida contra \(opponentName) foi adicionada")
+                        }
                         dismiss()
                     }
                     .disabled(selectedTeam == nil || selectedCategory == nil || selectedDivision == nil || opponent.isEmpty || championsShip.isEmpty)

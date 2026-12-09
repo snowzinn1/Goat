@@ -26,7 +26,6 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``Athlete``
 - ``Matches``
 - ``AthleteMatches``
-- ``Workouts``
 
 ### Enumerações de Domínio
 - ``Positions``
@@ -40,7 +39,6 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``DivisionServices``
 - ``AthleteServices``
 - ``MatchesService``
-- ``WorkoutsService``
 
 ### Design System e Componentes Base
 - ``FontesApp``
@@ -91,12 +89,6 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``PositionToken``
 - ``BarAddToken``
 - ``AnimatedTrashIcon``
-
-### Treinos
-- ``WorkoutsView``
-- ``WorkoutsViewModel``
-- ``CardWorkout``
-- ``AddWorkoutSheet``
 
 ### Suporte a Previews
 - ``PreviewData``

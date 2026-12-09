@@ -43,18 +43,20 @@ struct CustomPickerOptional<T: Hashable>: View {
                 Text(selection.map { label($0) } ?? title)
                     .font(FontesApp.body)
                     .foregroundStyle(Color.primary)
-
+                
                 Spacer()
-
+                
                 Image(systemName: "chevron.down")
                     .foregroundStyle(Color.textPrimary)
             }
             .padding()
             .frame(maxWidth: .infinity)
             .frame(height: 60)
-            .background(Color.surfaceSecondary)
+            .background(Color.separator)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
     }
 }
+
+

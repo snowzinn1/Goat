@@ -36,6 +36,8 @@ struct CustomPicker<T: Hashable & CaseIterable & RawRepresentable>: View where T
     /// Vínculo reativo com a opção atualmente selecionada (ou `nil`).
     @Binding var selection: T?
     
+    @State private var viewModel = SheetAddAthleteViewModel()
+    
     var body: some View {
         Menu {
             ForEach(Array(options), id: \.self) { option in
@@ -59,11 +61,18 @@ struct CustomPicker<T: Hashable & CaseIterable & RawRepresentable>: View where T
             .padding()
             .frame(maxWidth: .infinity)
             .frame(height: 60)
-            .background(Color.surfaceSecondary)
+            .background(Color.separator)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
     }
 }
 
-
+#Preview {
+    @Previewable @State var viewModel = SheetAddAthleteViewModel()
+    CustomPicker(
+        title: "Selecione uma posição",
+        options: Positions.allCases,
+        selection: $viewModel.athletePosition
+    )
+}

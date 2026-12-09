@@ -77,11 +77,11 @@ struct AddTeamSheet: View {
                                 ? "Selecionar foto do time"
                                 : "Alterar foto do time"
                             )
-                            .font(isIPadLayout ? .title3 : .subheadline)
+                            .font(isIPadLayout ? FontesApp.callout : FontesApp.callout)
                             .fontWeight(.medium)
 
                             Text("Escolha uma imagem para representar o time.")
-                                .font(isIPadLayout ? .subheadline : .caption)
+                                .font(isIPadLayout ? FontesApp.subheadline : FontesApp.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }

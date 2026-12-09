@@ -7,6 +7,9 @@
 
 import SwiftData
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 
 
@@ -30,34 +33,45 @@ import SwiftUI
 /// }
 /// ```
 struct MainTabView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    init() {
+        #if os(iOS)
+        UITabBar.appearance().tintColor = UIColor(.action)
+        #endif
+    }
 
     var body: some View {
         TabView {
             Tab {
                 TeamsScreen()
+                    .tint(.accentColor)
             } label: {
                 Text("Times")
             }
 
             Tab {
                 Partida()
+                    .tint(.accentColor)
             } label: {
                 Text("Partidas")
             }
 
             Tab {
                 AthleteView()
+                    .tint(.accentColor)
             } label: {
                 Text("Atletas")
             }
 
             Tab {
                 DrawingCanvasView()
+                    .tint(.accentColor)
             } label: {
                 Text("Quadro")
             }
         }
-        .tint(Color(.action))
+        .tint(horizontalSizeClass == .regular ? Color(.action) : nil)
     }
 }
 

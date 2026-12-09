@@ -14,6 +14,7 @@ struct CustomPickerOptional<T: Hashable>: View {
     let options: [T]
     @Binding var selection: T?
     let label: (T) -> String
+    var checkmarkColor: Color?
 
     var body: some View {
         Menu {
@@ -29,20 +30,22 @@ struct CustomPickerOptional<T: Hashable>: View {
                 } label: {
                     HStack {
                         Text(label(option))
-
                         if selection == option {
                             Spacer()
                             Image(systemName: "checkmark")
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(checkmarkColor ?? .textPrimary)
                         }
                     }
                 }
+                .tint(selection == option ? checkmarkColor : nil)
             }
 
         } label: {
             HStack {
                 Text(selection.map { label($0) } ?? title)
                     .font(FontesApp.body)
-                    .foregroundStyle(Color.primary)
+                    .foregroundStyle(Color.textPrimary)
                 
                 Spacer()
                 

@@ -44,7 +44,9 @@ struct TeamCard: View {
                     }
                 }
                 .frame(width: isIPadLayout ? 68 : 52, height: isIPadLayout ? 68 : 52)
+                .clipped()
                 .clipShape(Circle())
+                .contentShape(Circle())
                 
                 
                 VStack(alignment: .leading, spacing: 4) {

@@ -155,7 +155,9 @@ struct SelectedDivisionScreen: View {
                             .listRowSeparator(.hidden)
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) {
-                                    athleteServices.deleteAthlete(of: atleta, context: context)
+                                    withAnimation {
+                                        athleteServices.deleteAthlete(of: atleta, context: context)
+                                    }
                                 } label: {
                                     Label("Excluir", systemImage: "trash")
                                 }

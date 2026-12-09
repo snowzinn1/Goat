@@ -23,34 +23,36 @@ struct SheetDivision: View {
     
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 8) {
-                
-                Text("Divisão")
-                    .font(FontesApp.footnote)
-                    .foregroundStyle(Color.textSecondary)
-                
-                CustomPicker(
-                    title: "Selecione uma divisão",
-                    options: DivisionsName.allCases,
-                    selection: $viewModel.division
-                )
-                
-                Text("Categoria")
-                    .font(FontesApp.footnote)
-                    .foregroundStyle(Color.textSecondary)
-                
-                CustomPicker(
-                    title: "Selecione uma categoria",
-                    options: CategoryName.allCases,
-                    selection: $viewModel.category
-                )
-                
-                Spacer()
-                
-                
-                .disabled(!viewModel.canSave)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Divisão")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
+
+                        CustomPicker(
+                            title: "Selecione uma divisão",
+                            options: DivisionsName.allCases,
+                            selection: $viewModel.division
+                        )
+                    }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Categoria")
+                            .font(FontesApp.footnote)
+                            .foregroundStyle(Color.textSecondary)
+
+                        CustomPicker(
+                            title: "Selecione uma categoria",
+                            options: CategoryName.allCases,
+                            selection: $viewModel.category
+                        )
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: 850, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding()
             .navigationTitle("Adicionar divisão")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

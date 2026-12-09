@@ -104,10 +104,14 @@ struct TeamsScreen: View {
                             (tips.currentTip as? TeamsOrderTip)?.invalidate(reason: .actionPerformed)
                         }
                         
-                        ComponentButton(textButton: "Adicionar time") {
-                            (tips.currentTip as? TeamsButtonTip)?.invalidate(reason: .actionPerformed)
-                            mostrarAddTeamSheet = true
-                        }
+                        ComponentButton(
+                            textButton: "Adicionar time",
+                            action: {
+                                (tips.currentTip as? TeamsButtonTip)?.invalidate(reason: .actionPerformed)
+                                mostrarAddTeamSheet = true
+                            },
+                            iconeButton: "plus"
+                        )
                         .frame(
                             width: isIPadLayout ? 200 : 150,
                             height: isIPadLayout ? 42 : 36

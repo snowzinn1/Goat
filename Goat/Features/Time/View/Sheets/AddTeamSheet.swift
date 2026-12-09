@@ -58,8 +58,8 @@ struct AddTeamSheet: View {
                                             .fill(Color.secondary.opacity(0.15))
 
                                         Image(systemName: "camera.fill")
-                                            .font(isIPadLayout ? .title : .title2)
-                                            .foregroundStyle(.secondary)
+                                            .font(isIPadLayout ? FontesApp.title1 : FontesApp.title2)
+                                            .foregroundStyle(.primary)
                                     }
                                 }
                             }
@@ -111,6 +111,7 @@ struct AddTeamSheet: View {
                         Image(systemName: "xmark")
                             .foregroundStyle(.primary)
                     }
+                    .tint(.primary)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
@@ -161,7 +162,7 @@ private extension View {
         self
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemGray6))
+            .background(Color(.separator))
             .clipShape(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
             )

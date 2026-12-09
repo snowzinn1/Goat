@@ -53,39 +53,73 @@ struct DivisionView : View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, isIpadLayout ? 32 : 20)
                 
-                HStack {
-                    Spacer()
-                    ComponentButton(
-                        textButton: "Adicionar divisão",
-                        action: {
-                            sheetOpen = true
-                        },
-                        iconeButton: "plus",
-                        buttonColor: .action
-                    )
-                    .frame(
-                        width: isIpadLayout ? 240 : 170,
-                        height: isIpadLayout ? 42 : 36
-                    )
-                }
-                .padding(.horizontal, isIpadLayout ? 32 : 16)
-                .padding(.top, 20)
-                .padding(.bottom, 16)
+//                HStack {
+//                    Spacer()
+//                    ComponentButton(
+//                        textButton: "Adicionar divisão",
+//                        action: {
+//                            sheetOpen = true
+//                        },
+//                        iconeButton: "plus",
+//                        buttonColor: .action
+//                    )
+//                    .frame(
+//                        width: isIpadLayout ? 240 : 170,
+//                        height: isIpadLayout ? 42 : 36
+//                    )
+//                }
+//                .padding(.horizontal, isIpadLayout ? 32 : 16)
+//                .padding(.top, 20)
+//                .padding(.bottom, 16)
+//                
+//                if filteredDivisions.isEmpty {
+//                    Spacer()
+//                    
+//                    CardMatchNotExist(
+//                        cardTitle: "Nenhuma divisão criada nessa categoria",
+//                        cardDescription: "As divisões criadas aparecerão aqui. Crie sua divisão.",
+//                        cardButtonName: "Adicionar divisão",
+//                        action: {
+//                            sheetOpen = true
+//                        }
+//                    )
+//                    
+//                    Spacer()
                 
-                if filteredDivisions.isEmpty {
-                    Spacer()
-                    
-                    CardMatchNotExist(
-                        cardTitle: "Nenhuma divisão criada nessa categoria",
-                        cardDescription: "As divisões criadas aparecerão aqui. Crie sua divisão.",
-                        cardButtonName: "Adicionar divisão",
-                        action: {
-                            sheetOpen = true
+                if !filteredDivisions.isEmpty {
+                        HStack {
+                            Spacer()
+                            ComponentButton(
+                                textButton: "Adicionar divisão",
+                                action: {
+                                    sheetOpen = true
+                                },
+                                iconeButton: "plus",
+                                buttonColor: .action
+                            )
+                            .frame(
+                                width: isIpadLayout ? 240 : 170,
+                                height: isIpadLayout ? 42 : 36
+                            )
                         }
-                    )
-                    
-                    Spacer()
-                    
+                        .padding(.horizontal, isIpadLayout ? 32 : 16)
+                        .padding(.top, 20)
+                        .padding(.bottom, 16)
+                    }
+
+                    if filteredDivisions.isEmpty {
+                        Spacer()
+
+                        CardMatchNotExist(
+                            cardTitle: "Nenhuma divisão criada nessa categoria",
+                            cardDescription: "Clique no botão abaixo para adicionar uma nova divisão a esse time.",
+                            cardButtonName: "Adicionar divisão",
+                            action: {
+                                sheetOpen = true
+                            }
+                        )
+
+                        Spacer()
                 } else {
                     ScrollView {
                         LazyVGrid(columns: columns, spacing: 16) {

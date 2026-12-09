@@ -34,6 +34,7 @@ struct MyApp: App {
                     .transition(.opacity)
                 } else {
                     ContentView()
+                        .tipImageStyle(.primary)
                         .transition(.opacity)
                 }
             }

@@ -52,7 +52,7 @@ struct AthleteCard: View {
                     .minimumScaleFactor(0.85)
                 
                 HStack{
-                    Text("\(athlete.shirtNumber)")
+                    Text("#\(athlete.shirtNumber)")
                         .font(isIPadLayout ? FontesApp.callout : FontesApp.subheadline)
                         .foregroundStyle(.textSecondary)
                         .lineLimit(1)

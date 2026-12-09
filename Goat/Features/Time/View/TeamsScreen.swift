@@ -118,8 +118,7 @@ struct TeamsScreen: View {
                         )
                     }
                     .padding(isIPadLayout ? 32 : 16)
-                    
-                    
+
                     
                     if teams.isEmpty {
                         ContentUnavailableView(

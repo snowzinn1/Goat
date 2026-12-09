@@ -35,7 +35,7 @@ struct AthleteCard: View {
                     // Fallback se n tiver foto
                     ZStack {
                         Color.surfaceSecondary
-                        Image(systemName: "person")
+                        Image(systemName: "person.fill")
                             .font(isIPadLayout ? .title2 : .body)
                             .foregroundStyle(.secondary)
                     }

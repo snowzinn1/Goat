@@ -7,6 +7,7 @@
 
 import PencilKit
 import SwiftUI
+import TipKit
 
 /// Tela da prancheta tática interativa que combina desenho livre com peças móveis de jogadores.
 ///
@@ -16,6 +17,13 @@ import SwiftUI
 struct DrawingCanvasView: View {
     /// ViewModel responsável pelos tokens posicionados na quadra e estados da lixeira.
     @State private var viewModel = CanvasViewModel()
+    
+    // Tips da tela: aparecem uma de cada vez, na ordem
+    @State private var tips = TipGroup(.ordered) {
+        CanvasQuadraTip()
+        CanvasQuadraRemoverTip()
+    }
+    
     /// Instância subjacente do `PKCanvasView` para captura dos traços.
     @State private var canvasView = PKCanvasView()
     /// Controla a visibilidade da paleta de ferramentas do PencilKit.
@@ -56,8 +64,18 @@ struct DrawingCanvasView: View {
                                 trashLocation: viewModel.trashMouthLocation,
                                 onHoverTrashChanged: viewModel.setTrashOpen,
                                 onDelete: {
+                                    
+                                    (tips.currentTip as? CanvasQuadraRemoverTip)?.invalidate(reason: .actionPerformed)
                                     viewModel.deleteToken(token)
                                 }
+                            )
+                            // balão em cima do token. Só o primeiro token mostra a tip,
+                            // senão apareceria um balão por token.
+                            .popoverTip(
+                                token.id == viewModel.tokens.first?.id
+                                    ? tips.currentTip as? CanvasQuadraTip
+                                    : nil,
+                                arrowEdge: .top
                             )
                         }
                     }
@@ -80,7 +98,11 @@ struct DrawingCanvasView: View {
                     if isIpadLayout {
                         Spacer()
                     }
-                    Button(action: viewModel.clearTokens) {
+                    
+                    Button {
+                        (tips.currentTip as? CanvasQuadraRemoverTip)?.invalidate(reason: .actionPerformed)
+                        viewModel.clearTokens()
+                    } label: {
                         AnimatedTrashIcon(
                             isOpen: viewModel.isTrashOpen,
                             isBouncing: viewModel.isTrashBouncing
@@ -91,6 +113,8 @@ struct DrawingCanvasView: View {
                         )
                     }
                     .glassEffect()
+                    
+                    .popoverTip(tips.currentTip as? CanvasQuadraRemoverTip, arrowEdge: .top)
                     .onGeometryChange(for: CGPoint.self) { proxy in
                         let frame = proxy.frame(in: .named("canvasSpace"))
                         return CGPoint(x: frame.midX, y: frame.midY)

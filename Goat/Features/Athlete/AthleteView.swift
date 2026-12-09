@@ -204,13 +204,9 @@ struct AthleteView: View {
             }
 
         } label: {
-            Image(systemName: "line.3.horizontal.decrease")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.textPrimary)
-                .frame(width: 44, height: 44)
-                .background(.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+            FilterButtonLabel(systemImage: "line.3.horizontal.decrease")
         }
+        .accessibilityLabel("Ordenar e filtrar atletas")
     }
 
     // MARK: - Empty State

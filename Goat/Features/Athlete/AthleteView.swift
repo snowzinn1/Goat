@@ -60,12 +60,12 @@ struct AthleteView: View {
 
                 if let selectedTeam = viewModel.selectedTeam {
 
-                    // MARK: - Banner
+                    // Banner
 
                     BannerTeam(team: selectedTeam)
                         .frame(maxWidth: .infinity)
 
-                    // MARK: - Controles
+                    // Controles
 
                     if isCompact {
                         compactControls(selectedTeam: selectedTeam)
@@ -73,7 +73,7 @@ struct AthleteView: View {
                         regularControls(selectedTeam: selectedTeam)
                     }
 
-                    // MARK: - Tabela
+                    //  Tabela
 
                     TableAthlete(
                         team: selectedTeam,
@@ -87,6 +87,9 @@ struct AthleteView: View {
                 } else {
                     emptyCard
                         .padding(.horizontal, 16)
+                        .containerRelativeFrame(.vertical) { height, _ in
+                            height - 40
+                        }
                 }
             }
             .padding(.vertical, 20)
@@ -247,9 +250,9 @@ struct AthleteView: View {
 
     /// Apresenta uma mensagem quando nenhum time está selecionado.
     private var emptyCard: some View {
-
+      
         VStack(spacing: 12) {
-
+            
             Image(systemName: "basketball.fill")
                 .font(.system(size: 28))
 

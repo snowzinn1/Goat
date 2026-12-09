@@ -5,7 +5,7 @@
 //  Created by Andre on 30/11/26.
 //
 
-/// Estados possíveis do ciclo de vida de partidas (``Matches``) e treinos (``Workouts``).
+/// Estados possíveis do ciclo de vida de partidas (``Matches``).
 enum Status:String,Codable,CaseIterable,Hashable{
     /// Eventos agendados ou ainda em aberto.
     case future = "Futuras"

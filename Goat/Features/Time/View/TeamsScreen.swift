@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import TipKit
 
 /// Tela principal de exibição e gerenciamento dos times cadastrados.
 ///
@@ -22,11 +23,24 @@ struct TeamsScreen: View {
         horizontalSizeClass == .regular
     }
     
+    // Tips da tela: aparecem uma de cada vez, na ordem
+    @State private var tips = TipGroup(.ordered) {
+        TeamsOrderTip()
+        TeamsButtonTip()
+    }
+    
     //puxando o bd
     @Query private var teams: [Team]
     
     //chamando a ViewModeel
     @State private var viewModel = TeamsViewModel()
+    
+    // instância da tip de ordenação
+    private let orderTip = TeamsOrderTip()
+    
+    // instância da tip de button
+    private let buttonTip = TeamsButtonTip()
+        
     
     //grid da tela
     private var columns: [GridItem] {
@@ -85,12 +99,23 @@ struct TeamsScreen: View {
                             FilterButtonLabel(systemImage: "arrow.up.arrow.down")
                         }
                         .accessibilityLabel("Ordenar times")
+                        .popoverTip(tips.currentTip as? TeamsOrderTip)
+                        .onChange(of: viewModel.ordemSelecionada) {
+                            (tips.currentTip as? TeamsOrderTip)?.invalidate(reason: .actionPerformed)
+                        }
                         
-                        ComponentButton(textButton: "Adicionar time", action: { mostrarAddTeamSheet = true }, iconeButton: "plus")
-                            .frame(
-                                                        width: isIPadLayout ? 200 : 150,
-                                                        height: isIPadLayout ? 42 : 36
-                                                    )
+                        ComponentButton(textButton: "Adicionar time") {
+                            (tips.currentTip as? TeamsButtonTip)?.invalidate(reason: .actionPerformed)
+                            mostrarAddTeamSheet = true
+                        }
+                        .frame(
+                            width: isIPadLayout ? 200 : 150,
+                            height: isIPadLayout ? 42 : 36
+                        )
+                        .background(
+                            Color.clear
+                                .popoverTip(tips.currentTip as? TeamsButtonTip, arrowEdge: .top)
+                        )
                     }
                     .padding(isIPadLayout ? 32 : 16)
 

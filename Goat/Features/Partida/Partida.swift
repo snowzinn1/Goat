@@ -1,6 +1,6 @@
 import SwiftData
 import SwiftUI
-
+import TipKit
 /// Tela principal de listagem, busca, filtragem e gerenciamento de partidas (``Matches``).
 ///
 /// Permite alternar entre partidas futuras e encerradas (``Status``), pesquisar por adversário,
@@ -26,6 +26,15 @@ struct Partida: View {
         /// Ordena pelo nome do adversário em ordem alfabética decrescente (`Z–A`).
         case opponentZA = "Adversário (Z–A)"
     }
+    
+    /// Tips da tela: aparecem uma de cada vez, na ordem
+    @State private var tips = TipGroup(.ordered) {
+        PartidasOrderFilterTip()
+        PartidasButtonTip()
+        PartidasPickerStatusTip()
+    }
+    
+    
 
     @State private var searchText = ""
     @Query(sort: \Team.teamName) private var teams: [Team]
@@ -103,12 +112,23 @@ struct Partida: View {
                                     }
                                 }
                             }
-                        } label: {
-                            FilterButtonLabel(systemImage: "arrow.up.arrow.down")
+                        }  label: {
+                            FilterButtonLabel(systemImage: "line.3.horizontal.decrease")
                         }
                         .accessibilityLabel("Ordenar e filtrar partidas")
-                        ComponentButton(textButton: "Adicionar Partida", action: { sheetOpen.toggle() }, iconeButton: "plus")
-                            .frame(width: isIpadLayout ? 200 : 165)
+                        .popoverTip(tips.currentTip as? PartidasOrderFilterTip, arrowEdge: .trailing)
+                        .onChange(of: sortOrder) {
+                            (tips.currentTip as? PartidasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+                        }
+                        .onChange(of: selectedTeamFilter) {
+                            (tips.currentTip as? PartidasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+                        }
+                        ComponentButton(textButton: "Adicionar Partida", action: {
+                            (tips.currentTip as? PartidasButtonTip)?.invalidate(reason: .actionPerformed)
+                            sheetOpen.toggle()
+                        }, iconeButton: "plus")
+                        .frame(width: isIpadLayout ? 200 : 165)
+                        .popoverTip(tips.currentTip as? PartidasButtonTip, arrowEdge: .top)
                     }
                     .padding(.top, isIpadLayout ? 16 : 8)
                     SearchBarView(text: $searchText, prompt: "Buscar Partidas")
@@ -181,6 +201,10 @@ struct Partida: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(maxWidth: 370)
+                    .popoverTip(tips.currentTip as? PartidasPickerStatusTip, arrowEdge: .bottom)
+                    .onChange(of: selection) {
+                        (tips.currentTip as? PartidasPickerStatusTip)?.invalidate(reason: .actionPerformed)
+                    }
                     .padding(.bottom, isIpadLayout ? 16 : 8)
                 }
                 .padding(.horizontal, isIpadLayout ? 32 : 16)

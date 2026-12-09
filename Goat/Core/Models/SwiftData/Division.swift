@@ -10,7 +10,7 @@ import Foundation
 
 /// Modelo persistente do SwiftData que representa uma divisão (faixa etária e categoria) de um time.
 ///
-/// Gerencia relacionamentos em cascata (`.cascade`) com os atletas (``Athlete``), treinos (``Workouts``)
+/// Gerencia relacionamentos em cascata (`.cascade`) com os atletas (``Athlete``)
 /// e partidas (``Matches``) vinculados à divisão.
 @Model
 class Division{

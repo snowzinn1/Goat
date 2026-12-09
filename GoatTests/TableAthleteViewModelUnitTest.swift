@@ -19,7 +19,7 @@ struct TableAthleteViewModelUnitTest {
     private func makeContainer() throws -> ModelContainer {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         return try ModelContainer(
-            for: Athlete.self, Division.self, Team.self, Matches.self, Workouts.self, AthleteMatches.self,
+            for: Athlete.self, Division.self, Team.self, Matches.self, AthleteMatches.self,
             configurations: config
         )
     }

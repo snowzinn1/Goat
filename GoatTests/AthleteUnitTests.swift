@@ -17,7 +17,7 @@ struct AthleteUnitTests {
     @Test func insertAthlete() throws {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(
-            for: Athlete.self, Division.self, Team.self, Matches.self, Workouts.self, AthleteMatches.self,
+            for: Athlete.self, Division.self, Team.self, Matches.self, AthleteMatches.self,
             configurations: config
         )
         let context = container.mainContext
@@ -43,7 +43,7 @@ struct AthleteUnitTests {
     @Test func deleteAthlete() throws {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(
-            for: Athlete.self, Division.self, Team.self, Matches.self, Workouts.self, AthleteMatches.self,
+            for: Athlete.self, Division.self, Team.self, Matches.self, AthleteMatches.self,
             configurations: config
         )
         let context = container.mainContext

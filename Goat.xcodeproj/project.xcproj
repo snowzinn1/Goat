@@ -10,6 +10,15 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/sanzaru/SimpleToast",
+      "version": {
+        "up-to-next-major-version": "0.12.0",
+      },
+    },
+  ],
   "files": [
     {
       "kind": "folder",
@@ -47,12 +56,19 @@
         "frameworks",
         "resources",
       ],
+      "package-product-members": [
+        {
+          "package": "SimpleToast",
+          "product-name": "SimpleToast",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "Goat",
         "ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS": "YES",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
-        "DEVELOPMENT_TEAM": "4WGP579GLY",
+        "DEVELOPMENT_TEAM": "K8MBL4UC88",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",

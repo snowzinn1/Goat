@@ -24,6 +24,9 @@ struct AddTeamSheet: View {
     @State private var viewModel = AddTeamViewModel()
     @State private var selectedPhoto: PhotosPickerItem?
 
+    /// Callback acionado após salvar o novo time com sucesso, recebendo a mensagem de confirmação.
+    var onAdd: ((String) -> Void)? = nil
+
     // Identifica o layout do iPad
     private var isIPadLayout: Bool {
         horizontalSizeClass == .regular
@@ -112,7 +115,9 @@ struct AddTeamSheet: View {
 
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
+                        let teamName = viewModel.teamName.trimmingCharacters(in: .whitespacesAndNewlines)
                         if viewModel.save(context: modelContext) {
+                            onAdd?("O time \(teamName) foi adicionado")
                             dismiss()
                         }
                     } label: {

@@ -35,6 +35,7 @@ struct Partida: View {
     @State private var matchToDelete: Matches? = nil
     @State private var sheetEdit: Matches? = nil
     @State private var showAlert = false
+    @State private var toastMessage: String?
 
     private var partidasFilter: [Matches] {
         let filtradas = matches.filter { partida in
@@ -185,7 +186,9 @@ struct Partida: View {
                 .padding(.horizontal, isIpadLayout ? 32 : 16)
             }
             .sheet(isPresented: $sheetOpen) {
-                CriarPartida()
+                CriarPartida { message in
+                    toastMessage = message
+                }
             }
             .sheet(item: $sheetEdit) { partida in
                 CriarPartida(match: partida)
@@ -202,6 +205,7 @@ struct Partida: View {
             } message: { partida in
                 Text("Tem certeza que deseja apagar a partida contra \(partida.opponentTeam)?")
             }
+            .appToast(message: $toastMessage)
         }
     }
 }

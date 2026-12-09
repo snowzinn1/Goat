@@ -22,6 +22,7 @@ struct AthleteView: View {
 
     /// Controla a exibição do modal de adição de atleta.
     @State private var isShowingAddSheet = false
+    @State private var toastMessage: String?
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -90,9 +91,12 @@ struct AthleteView: View {
         }
         .sheet(isPresented: $isShowingAddSheet) {
             if let team = viewModel.selectedTeam {
-                SheetAddAthlete(team: team)
+                SheetAddAthlete(team: team) { message in
+                    toastMessage = message
+                }
             }
         }
+        .appToast(message: $toastMessage)
     }
 
     // MARK: - iPad Controls

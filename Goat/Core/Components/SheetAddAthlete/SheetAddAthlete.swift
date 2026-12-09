@@ -39,6 +39,8 @@ struct SheetAddAthlete: View {
     var preselectedDivision: Division? = nil
     /// Atleta existente em edição. Quando `nil`, o formulário opera em modo de criação.
     var athleteEditing: Athlete? = nil
+    /// Callback acionado após adicionar um novo atleta com sucesso, recebendo a mensagem de confirmação.
+    var onAdd: ((String) -> Void)? = nil
     
     /// ViewModel responsável pelo estado, validação e salvamento do formulário.
     @State private var viewModel = SheetAddAthleteViewModel()
@@ -173,7 +175,11 @@ struct SheetAddAthlete: View {
 
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
+                        let athleteName = viewModel.athleteName.trimmingCharacters(in: .whitespacesAndNewlines)
                         if viewModel.save(context: modelContext, team: team, editing: athleteEditing) {
+                            if athleteEditing == nil {
+                                onAdd?("O atleta \(athleteName) foi adicionado")
+                            }
                             dismiss()
                         }
                     } label: {

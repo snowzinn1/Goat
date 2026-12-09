@@ -44,6 +44,7 @@ struct TeamsScreen: View {
     @State private var teamToDelete: Team?
     @State private var showDeleteAlert = false
     @State private var teamToEdit: Team?
+    @State private var toastMessage: String?
     
     var body: some View {
         NavigationStack {
@@ -135,7 +136,9 @@ struct TeamsScreen: View {
                 }
             }
             .sheet(isPresented: $mostrarAddTeamSheet) {
-                AddTeamSheet()
+                AddTeamSheet { message in
+                    toastMessage = message
+                }
             }
             .sheet(item: $teamToEdit) { team in
                 EditTeamSheet(team: team)
@@ -155,6 +158,7 @@ struct TeamsScreen: View {
             } message: { selectedTeam in
                 Text("Tem certeza de que deseja excluir \"\(selectedTeam.teamName)\"? Essa ação não pode ser desfeita.")
             }
+            .appToast(message: $toastMessage)
         }
     }
 }

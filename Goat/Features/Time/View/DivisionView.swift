@@ -22,6 +22,7 @@ struct DivisionView : View {
     @State private var viewModel = DivisionViewModel()
     @State private var divisionToDelete: Division? = nil
     @State private var openAlert = false
+    @State private var toastMessage: String?
     
     private var isIpadLayout: Bool {
         horizontalSizeClass == .regular
@@ -136,8 +137,11 @@ struct DivisionView : View {
             Text("Tem certeza que deseja apagar a divisão?")
         }
         .sheet(isPresented: $sheetOpen) {
-            SheetDivision(team: team)
+            SheetDivision(team: team) { message in
+                toastMessage = message
+            }
         }
+        .appToast(message: $toastMessage)
     }
     
     

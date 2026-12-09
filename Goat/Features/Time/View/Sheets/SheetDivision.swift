@@ -77,6 +77,7 @@ struct SheetDivision: View {
                         Image(systemName: "xmark")
                             .foregroundStyle(.primary)
                     }
+                    .tint(.primary)
                 }
 
                 ToolbarItem(placement: .confirmationAction) {

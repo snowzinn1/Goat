@@ -74,7 +74,7 @@ struct SelectTeamButton : View {
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 59)
-            .background(Color.separator)
+            .background(Color.surface)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }

@@ -36,6 +36,7 @@ struct SheetAddAthleteViewModelUnitTest {
 
         // Preenche posição, divisão, camisa e data válida
         viewModel.athletePosition = .pointGuard
+        viewModel.athleteCategory = division.category
         viewModel.athleteDivision = division
         viewModel.shirtNumber = "10"
         viewModel.birthDate = Date().addingTimeInterval(-60)
@@ -50,6 +51,11 @@ struct SheetAddAthleteViewModelUnitTest {
         // 3. Com nome válido e todos os campos obrigatórios preenchidos
         viewModel.athleteName = "Zeca Brito"
         #expect(viewModel.canSave)
+
+        // Mesmo com a divisão preenchida, a categoria é obrigatória.
+        viewModel.athleteCategory = nil
+        #expect(!viewModel.canSave)
+        viewModel.athleteCategory = division.category
 
         // 4. Sem posição selecionada deve invalidar canSave
         viewModel.athletePosition = nil
@@ -71,6 +77,7 @@ struct SheetAddAthleteViewModelUnitTest {
         let viewModel = SheetAddAthleteViewModel()
         viewModel.athleteName = "Zeca Brito"
         viewModel.athletePosition = .shootingGuard
+        viewModel.athleteCategory = division.category
         viewModel.athleteDivision = division
         viewModel.birthDate = Date().addingTimeInterval(-60)
 
@@ -104,6 +111,7 @@ struct SheetAddAthleteViewModelUnitTest {
         viewModel.athleteName = "Zeca Brito"
         viewModel.shirtNumber = "23"
         viewModel.athletePosition = .shootingGuard
+        viewModel.athleteCategory = division.category
         viewModel.athleteDivision = division
 
         // Data no futuro (+1 dia) não deve permitir salvar
@@ -139,6 +147,7 @@ struct SheetAddAthleteViewModelUnitTest {
         viewModel.birthDate = birthDate
         viewModel.shirtNumber = "23"
         viewModel.athletePosition = .shootingGuard
+        viewModel.athleteCategory = division.category
         viewModel.athleteDivision = division
         viewModel.athletePhoto = photoBytes
 

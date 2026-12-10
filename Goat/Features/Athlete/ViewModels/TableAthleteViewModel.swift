@@ -42,6 +42,9 @@ struct TableAthleteViewModel {
 
     /// Calcula a média por partida de cada habilidade (``Skills``) agrupada pelo identificador único (`UUID`) de cada atleta.
     ///
+    /// Cada registro do atleta entra no divisor, mesmo quando não contém o fundamento.
+    /// Por exemplo, dez pontos em um registro e nenhum no seguinte resultam em média de cinco.
+    ///
     /// - Parameter athleteMatches: Lista de desempenhos individuais por partida (``AthleteMatches``).
     /// - Returns: Um dicionário que mapeia o `athleteid` de cada atleta para suas médias por habilidade.
     func calculateStatistics(
@@ -101,7 +104,7 @@ struct TableAthleteViewModel {
     ///
     /// - Parameters:
     ///   - athletes: Lista de atletas a ser ordenada.
-    ///   - statistics: Dicionário de médias calculado por ``calculateStatistics(athleteMatches:)``.
+    ///   - statistics: Médias de ``calculateStatistics(athleteMatches:)``. Uma métrica ausente vale zero.
     ///   - metric: Fundamento (``Skills``) utilizado como critério primário de ordenação.
     ///   - order: Direção numérica (``AthleteViewModel/SortOrder/ascending`` ou ``AthleteViewModel/SortOrder/descending``).
     ///   - nameOrder: Ordem alfabética aplicada em caso de empate numérico na métrica.

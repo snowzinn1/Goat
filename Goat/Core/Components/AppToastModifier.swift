@@ -10,8 +10,10 @@ import SimpleToast
 
 /// Modificador reutilizável baseado em `SimpleToast` para exibir notificações de confirmação na interface.
 struct AppToastModifier: ViewModifier {
+    /// Texto da confirmação. Quando a notificação desaparece, o valor volta a `nil`.
     @Binding var message: String?
 
+    /// Exibe o aviso no topo por três segundos e permite dispensá-lo com um toque.
     private let toastOptions = SimpleToastOptions(
         alignment: .top,
         hideAfter: 3,
@@ -20,6 +22,7 @@ struct AppToastModifier: ViewModifier {
         dismissOnTap: true
     )
 
+    /// Converte a presença de uma mensagem no vínculo de visibilidade usado pelo `SimpleToast`.
     private var isPresented: Binding<Bool> {
         Binding(
             get: { message != nil },
@@ -31,6 +34,10 @@ struct AppToastModifier: ViewModifier {
         )
     }
 
+    /// Sobrepõe a confirmação ao conteúdo enquanto ``message`` tem valor.
+    ///
+    /// - Parameter content: Tela que recebe a notificação.
+    /// - Returns: A tela com o aviso no topo, limitado a duas linhas de texto.
     func body(content: Content) -> some View {
         content
             .simpleToast(isPresented: isPresented, options: toastOptions) {
@@ -60,6 +67,9 @@ struct AppToastModifier: ViewModifier {
 
 extension View {
     /// Exibe um toast estilizado com `SimpleToast` sempre que `message` for diferente de `nil`.
+    ///
+    /// - Parameter message: Texto da confirmação, redefinido para `nil` após três segundos ou ao tocar no aviso.
+    /// - Returns: A visualização com a confirmação sobreposta no topo.
     func appToast(message: Binding<String?>) -> some View {
         modifier(AppToastModifier(message: message))
     }

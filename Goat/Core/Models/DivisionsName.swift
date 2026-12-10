@@ -5,7 +5,7 @@
 //  Created by Andre on 30/11/26.
 //
 
-/// Faixas etárias padronizadas disponíveis para classificação de uma ``Division``.
+/// Classificações de uma ``Division`` por faixa etária ou vínculo universitário.
 enum DivisionsName: String,Codable,Hashable,CaseIterable{
     /// Categoria para atletas com até 12 anos.
     case sub12 = "Sub-12"
@@ -19,6 +19,6 @@ enum DivisionsName: String,Codable,Hashable,CaseIterable{
     case sub20 = "Sub-20"
     /// Categoria para atletas com até 21 anos.
     case sub21 = "Sub-21"
-    /// Categoria para atletas com até 21 anos.
+    /// Categoria para equipes universitárias.
     case universitario = "Universitário"
 }

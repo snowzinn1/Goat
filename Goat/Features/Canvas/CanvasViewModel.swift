@@ -11,9 +11,9 @@ import SwiftUI
 
 /// Representa uma peça tática individual posicionada sobre o quadro da quadra.
 struct CourtToken: Identifiable {
-    /// Identificador único da peça no quadro.
+    /// Identifica a peça durante o arraste, mesmo quando várias representam a mesma posição.
     let id = UUID()
-    /// Posição em quadra (``Positions``) representada pela peça.
+    /// Posição de ``Positions`` usada para gerar a sigla exibida na peça.
     let position: Positions
 }
 
@@ -57,9 +57,9 @@ final class CanvasViewModel {
     var isTrashOpen = false
     /// Indica se o ícone de lixeira está executando a animação de impacto (*bounce*) após descartar itens.
     var isTrashBouncing = false
-    /// Origem global (`CGPoint`) do contêiner onde os tokens são renderizados.
+    /// Origem do contêiner de peças no espaço de coordenadas `canvasSpace`.
     var tokensContainerOrigin: CGPoint = .zero
-    /// Centro global (`CGPoint`) do botão da lixeira para cálculo de colisão e animação de descarte.
+    /// Centro da lixeira em `canvasSpace`, antes da conversão para as coordenadas das peças.
     var trashButtonCenter: CGPoint = .zero
 
     /// Coordenada relativa da abertura da lixeira dentro do espaço de coordenadas do contêiner de tokens.
@@ -73,11 +73,11 @@ final class CanvasViewModel {
     /// Gera uma abreviação de duas letras a partir do nome da posição do atleta.
     ///
     /// Para nomes compostos separados por hífen (como `"Ala-armador"` ou `"Ala-Pivô"`), utiliza a
-    /// primeira letra antes do hífen e a primeira letra imediatamente após o hífen; caso contrário,
+    /// inicial de cada palavra. Para posições de uma só palavra,
     /// retorna os dois primeiros caracteres do texto.
     ///
-    /// - Parameter position: Nome textual da posição (por exemplo, `position.rawValue`).
-    /// - Returns: Sigla de dois caracteres correspondente à posição.
+    /// - Parameter position: Nome de uma posição de ``Positions``, como `Armador` ou `Ala-Pivô`.
+    /// - Returns: Sigla com a capitalização original, como `Aa` para Ala-armador ou `Pi` para Pivô.
     func definePositionAbreviation(to position: String) -> String {
         var indexTraco = 0
         for i in position.enumerated() {
@@ -128,7 +128,10 @@ final class CanvasViewModel {
         }
     }
 
-    /// Remove todos os tokens posicionados na quadra executando a sequência animada de descarte na lixeira.
+    /// Remove as peças ao fim da animação de descarte coletivo.
+    ///
+    /// Com a quadra vazia, apenas movimenta a tampa. Durante uma remoção em lote
+    /// ou enquanto a tampa está aberta, ignora novos pedidos de limpeza.
     func clearTokens() {
         guard !isDeleting, !isTrashOpen else { return }
 

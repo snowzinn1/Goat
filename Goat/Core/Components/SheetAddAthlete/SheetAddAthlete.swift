@@ -10,7 +10,7 @@ import SwiftData
 import PhotosUI
 
 
-/// Formulário apresentado em modal (`sheet`) para cadastro de um novo atleta em um time.
+/// Formulário para cadastrar ou editar um atleta do time em uma apresentação modal.
 ///
 /// `SheetAddAthlete` permite selecionar uma foto da galeria (`PhotosPicker`), preencher nome,
 /// data de nascimento, número da camisa, posição (``Positions``) e divisão (``Division``) vinculada
@@ -28,6 +28,9 @@ import PhotosUI
 ///
 /// ### Configuração
 /// - ``team``
+/// - ``preselectedDivision``
+/// - ``athleteEditing``
+/// - ``onAdd``
 struct SheetAddAthlete: View {
 
     @Environment(\.dismiss) private var dismiss
@@ -35,7 +38,7 @@ struct SheetAddAthlete: View {
 
     /// Time ao qual o novo atleta será vinculado e de onde as divisões disponíveis são listadas.
     let team: Team
-    /// Divisão pré-selecionada quando o formulário é aberto a partir de uma divisão específica.
+    /// Divisão que fixa os seletores de categoria e divisão quando o formulário é aberto pelo elenco.
     var preselectedDivision: Division? = nil
     /// Atleta existente em edição. Quando `nil`, o formulário opera em modo de criação.
     var athleteEditing: Athlete? = nil
@@ -241,6 +244,9 @@ struct SheetAddAthlete: View {
 
 private extension View {
     /// Aplica o estilo visual padrão de caixa de entrada do formulário.
+    ///
+    /// - Parameter isInvalid: Exibe uma borda vermelha quando o campo contém um valor inválido.
+    /// - Returns: O campo com fundo arredondado e indicação visual de erro.
     func inputBox(isInvalid: Bool = false) -> some View {
         self
             .padding(16)

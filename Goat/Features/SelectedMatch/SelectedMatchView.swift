@@ -20,18 +20,27 @@ struct SelectedMatchView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    /// Serviço que encerra ou reabre a partida após a confirmação.
     var matchService = MatchesService()
+    /// Registros consultados pelo par de identificadores do atleta e da partida.
     @Query private var athleteMatches: [AthleteMatches]
+    /// Controla a confirmação de encerramento da partida.
     @State private var showAlert = false
+    /// Controla a confirmação de retorno da partida à lista de futuras.
     @State private var showAlertBack = false
 
+    /// Atleta em foco. Ao abrir a tela sem seleção, assume o primeiro da divisão, se houver.
     @State private var selectedAthlete: Athlete?
+    /// Estatísticas que alimentam o painel de fundamentos do atleta em foco.
     @State private var selectedAthleteMatch: AthleteMatches?
+    /// Classe de largura que determina a disposição do seletor de atletas e do painel de fundamentos.
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    /// Indica se o seletor e o painel podem aparecer lado a lado.
     private var isIpadLayout: Bool{
         horizontalSizeClass == .regular
     }
     
+    /// Dica associada ao acesso à prancheta tática na barra superior.
     private var createCourtTip: CourtTip = .init()
 
     var body: some View {
@@ -204,6 +213,12 @@ struct SelectedMatchView: View {
         }
     }
     
+    /// Seleciona as estatísticas do atleta na partida atual.
+    ///
+    /// Se ainda não houver registro para o par, insere um ``AthleteMatches`` com os
+    /// fundamentos vazios no contexto do SwiftData.
+    ///
+    /// - Parameter athlete: Atleta escolhido ou `nil` para ocultar o painel de fundamentos.
     private func syncAthleteMatch(for athlete: Athlete?) {
         guard let athlete else {
             selectedAthleteMatch = nil

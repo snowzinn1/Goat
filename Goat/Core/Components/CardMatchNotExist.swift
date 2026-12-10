@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-/// Cartão de estado vazio exibido quando ainda não existem partidas cadastradas.
+/// Cartão exibido quando nenhuma partida corresponde aos filtros atuais.
 ///
 /// Apresenta um ícone ilustrativo, título, descrição orientativa e um ``ComponentButton``
 /// para iniciar a criação de uma nova partida.
@@ -19,6 +19,7 @@ struct CardMatchNotExist: View {
     var cardButtonName: String = ""
     /// Closure executada ao tocar no botão de criação.
     var action: () -> Void
+    /// Classe de tamanho usada para ajustar a largura do cartão e do botão.
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
 
     private var isIpadLayout: Bool {

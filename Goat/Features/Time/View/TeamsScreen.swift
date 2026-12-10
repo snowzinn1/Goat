@@ -14,6 +14,7 @@ import TipKit
 /// Apresenta uma grade responsiva configurada por ``GridScreen`` com cartões ``TeamCard``,
 /// menu de ordenação gerenciado por ``TeamsViewModel``, estado vazio informativo quando não há
 /// equipes, navegação para ``DivisionView`` e abertura do modal ``AddTeamSheet``.
+/// O menu de cada cartão permite abrir ``EditTeamSheet`` ou solicitar a exclusão do time.
 struct TeamsScreen: View {
     
     //responsividade
@@ -23,16 +24,16 @@ struct TeamsScreen: View {
         horizontalSizeClass == .regular
     }
     
-    // Tips da tela: aparecem uma de cada vez, na ordem
+    /// Apresenta a dica de ordenação antes da dica de cadastro de times.
     @State private var tips = TipGroup(.ordered) {
         TeamsOrderTip()
         TeamsButtonTip()
     }
     
-    //puxando o bd
+    /// Times do SwiftData que alimentam a grade e o estado vazio.
     @Query private var teams: [Team]
     
-    //chamando a ViewModeel
+    /// Critério de ordenação aplicado à consulta de times.
     @State private var viewModel = TeamsViewModel()
     
     // instância da tip de ordenação
@@ -42,7 +43,7 @@ struct TeamsScreen: View {
     private let buttonTip = TeamsButtonTip()
         
     
-    //grid da tela
+    /// Grade de quatro colunas na largura regular e duas na compacta.
     private var columns: [GridItem] {
         GridScreen.gridScreen(
             colunasIPad: 4,

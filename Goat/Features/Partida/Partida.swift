@@ -4,16 +4,18 @@ import TipKit
 /// Tela principal de listagem, busca, filtragem e gerenciamento de partidas (``Matches``).
 ///
 /// Permite alternar entre partidas futuras e encerradas (``Status``), pesquisar por adversário,
-/// campeonato ou time via ``SearchBarView``, ordenar resultados por ``MatchSortOrder``, criar ou editar
+/// campeonato ou time via ``SearchBarView``, ordenar resultados por ``Partida/MatchSortOrder``, criar ou editar
 /// jogos em ``CriarPartida`` e navegar para os detalhes estatísticos em ``SelectedMatchView``.
 struct Partida: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    /// Estado das partidas que o seletor segmentado mantém visíveis.
     @State private var selection: Status = .future
 
+    /// Aplica mudanças de status e remove a partida confirmada no alerta.
     private var matchesService = MatchesService()
     
-    /// Verdadeiro quando alguma sheet ou alerta está na tela
+    /// Suspende as dicas enquanto um formulário ou alerta ocupa a tela.
     private var isPresentingOverlay: Bool {
         sheetOpen || sheetEdit != nil || showAlert
     }
@@ -33,7 +35,7 @@ struct Partida: View {
         case opponentZA = "Adversário (Z–A)"
     }
     
-    /// Tips da tela: aparecem uma de cada vez, na ordem
+    /// Ordem das dicas de filtros, criação e seleção de status.
     @State private var tips = TipGroup(.ordered) {
         PartidasOrderFilterTip()
         PartidasButtonTip()
@@ -42,16 +44,28 @@ struct Partida: View {
     
     
 
+    /// Trecho procurado no nome do time, no adversário ou no campeonato.
     @State private var searchText = ""
+    /// Times disponíveis no filtro, em ordem alfabética.
     @Query(sort: \Team.teamName) private var teams: [Team]
+    /// Critério aplicado após a busca e os filtros.
     @State private var sortOrder: MatchSortOrder = .newest
+    /// Restringe a lista a um time. O valor `nil` inclui todos os times.
     @State private var selectedTeamFilter: Team? = nil
+    /// Controla a apresentação do formulário de criação.
     @State private var sheetOpen = false
+    /// Partida que o alerta identifica pelo adversário antes da exclusão.
     @State private var matchToDelete: Matches? = nil
+    /// Apresenta o formulário de edição com os dados da partida selecionada.
     @State private var sheetEdit: Matches? = nil
+    /// Indica se a confirmação de exclusão está aberta.
     @State private var showAlert = false
+    /// Confirmação recebida do formulário ao adicionar uma partida.
     @State private var toastMessage: String?
 
+    /// Partidas que atendem simultaneamente ao status, ao time e à busca, na ordem escolhida.
+    ///
+    /// A busca ignora maiúsculas e minúsculas. A ordenação por adversário usa a comparação local de nomes.
     private var partidasFilter: [Matches] {
         let filtradas = matches.filter { partida in
             let matchesStatus = partida.status == selection
@@ -75,11 +89,14 @@ struct Partida: View {
         }
     }
 
+    /// Classe de largura que define a quantidade de colunas na grade.
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    /// Grade de duas colunas para a largura regular.
     private let columns = [
         GridItem(.flexible(), spacing: 24),
         GridItem(.flexible(), spacing: 24)
     ]
+    /// Grade de uma coluna para a largura compacta.
     private let columnsIphone = [
         GridItem(.flexible(), spacing: 16)
     ]

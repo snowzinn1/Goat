@@ -12,7 +12,8 @@ import SwiftData
 ///
 /// Exibe o cabeçalho ``BannerTeam`` com nome e categoria da ``Division``, menu de ordenação
 /// por número de camisa ou ordem alfabética (gerenciado por ``SelectedDivisionViewModel``)
-/// e a lista de cartões ``AthleteCard``.
+/// e a lista de cartões ``AthleteCard``. O cadastro abre ``SheetAddAthlete`` com a divisão
+/// já selecionada. Deslizar um cartão revela as ações de edição e exclusão.
 struct SelectedDivisionScreen: View {
     
     /// Time ao qual a divisão selecionada pertence.
@@ -20,10 +21,10 @@ struct SelectedDivisionScreen: View {
     /// Divisão cujos atletas serão filtrados e exibidos na tela.
     let division: Division
     
-    //puxando o bd
+    /// Atletas consultados no SwiftData antes de restringir a lista à divisão.
     @Query private var athletes: [Athlete]
     
-    //chamando a ViewModel
+    /// Aplica o filtro de divisão e a ordenação escolhida no menu.
     @State private var viewModel = SelectedDivisionViewModel()
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -32,6 +33,7 @@ struct SelectedDivisionScreen: View {
         horizontalSizeClass == .regular
     }
     
+    /// Elenco da divisão, ordenado por nome ou número de camisa.
     private var atletasExibidos: [Athlete] {
         viewModel.atletasFiltradosEOrdenados(de: athletes, para: division)
     }

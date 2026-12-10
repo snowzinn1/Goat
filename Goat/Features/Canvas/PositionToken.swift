@@ -30,23 +30,31 @@ struct PositionToken: View {
     var onDelete: () -> Void = {}
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// Registra a entrada na área de descarte para avisar a lixeira apenas nas mudanças de estado.
     @State private var isHoveringTrash = false
+    /// Mantém a peça em animação até a conclusão do descarte individual.
     @State private var isDeletingSelf = false
 
     private var isIpadLayout: Bool {
         horizontalSizeClass == .regular
     }
 
+    /// Diâmetro da peça usado para manter a circunferência dentro da quadra após o arraste.
     private var tokenSize: CGFloat {
         isIpadLayout ? 64 : 46
     }
 
+    /// Distância máxima, em pontos, entre o local do gesto e a abertura da lixeira para aceitar o descarte.
     private let trashProximityRadius: CGFloat = 80
 
+    /// Bloqueia novos gestos durante o descarte individual ou a limpeza coletiva.
     private var isBeingDeleted: Bool {
         isDeleting || isDeletingSelf
     }
 
+    /// Verifica se o gesto está na área de descarte da peça.
+    ///
+    /// - Parameter point: Posição do gesto no mesmo espaço de coordenadas de ``trashLocation``.
     private func isNearTrash(_ point: CGPoint) -> Bool {
         hypot(point.x - trashLocation.x, point.y - trashLocation.y) <= trashProximityRadius
     }

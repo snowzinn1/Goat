@@ -21,10 +21,12 @@ struct SkillSelector: View {
         horizontalSizeClass == .regular
     }
 
+    /// Diâmetro da foto no cabeçalho do painel.
     private var avatarSize: CGFloat {
         isIpadLayout ? 64 : 48
     }
 
+    /// Diâmetro dos botões de ajuste de cada fundamento.
     private var controlSize: CGFloat {
         isIpadLayout ? 40 : 34
     }
@@ -123,6 +125,11 @@ struct SkillSelector: View {
         }
     }
 
+    /// Aplica uma variação ao fundamento do atleta, mantendo a contagem em zero ou acima.
+    ///
+    /// - Parameters:
+    ///   - skill: Fundamento a ajustar. Se ainda não foi registrado, a contagem começa em zero.
+    ///   - delta: Valor a somar à contagem. Valores negativos reduzem o total.
     private func updateSkill(_ skill: Skills, by delta: Double) {
         var updatedSkills = skillAthlete.skills
         let newValue = max(0, (updatedSkills[skill] ?? 0) + delta)

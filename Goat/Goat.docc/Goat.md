@@ -4,23 +4,27 @@ Aplicativo de gestão esportiva para equipes de basquete, acompanhamento estatí
 
 ## Overview
 
-O **Goat** centraliza a rotina técnica de comissões e treinadores de basquete em dispositivos iPhone e iPad, combinando persistência local em **SwiftData**, interface responsiva em **SwiftUI** e desenho tático sobre a quadra com **PencilKit**.
+Na abertura, ``MyApp`` configura o TipKit, cria o contêiner do SwiftData e exibe ``SplashView``. Quando a apresentação termina, ``ContentView`` abre as quatro abas de ``MainTabView``.
 
-A arquitetura do projeto está organizada em três blocos principais:
+Em **Times**, cada ``Team`` reúne divisões e atletas. Em **Partidas**, ``CriarPartida`` usa o time e a categoria escolhidos para limitar as opções de divisão. Durante o jogo, ``SelectedMatchView`` procura um registro de ``AthleteMatches`` para o atleta e a partida selecionados. Se o registro ainda não existe, a tela cria um com as estatísticas vazias.
 
-- **App**: inicialização do `ModelContainer`, recuperação resiliente de armazenamento e navegação raiz por abas (``MainTabView``).
-- **Core**: modelos persistentes (`@Model`), enumerações de domínio, camada de serviços de dados, sistema tipográfico (``FontesApp``) e componentes visuais reutilizáveis.
-- **Features**: módulos funcionais independentes organizados em *Views*, *Components*, *Sheets* e *ViewModels* observáveis (`@Observable`).
+Em **Atletas**, ``TableAthleteViewModel/calculateStatistics(athleteMatches:)`` calcula a média de cada fundamento por atleta. O divisor inclui todos os registros recebidos para aquele atleta, mesmo quando um fundamento está ausente em algum deles.
+
+A aba **Quadro** e o atalho na tela da partida abrem ``DrawingCanvasView``. Os traços ficam no PencilKit e as peças de posição ficam em ``CanvasViewModel``. Remover uma peça da quadra não exclui o cadastro do atleta.
 
 ## Topics
 
-### App e Navegação Principal
+### Inicialização e navegação
+
 - ``MyApp``
 - ``ContentView``
 - ``MainTabView``
-- ``AppTab``
+- ``SplashView``
+- ``SplashVideoPlayer``
+- ``PlayerUIView``
 
 ### Modelos de Dados (SwiftData)
+
 - ``Team``
 - ``Division``
 - ``Athlete``
@@ -28,6 +32,7 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``AthleteMatches``
 
 ### Enumerações de Domínio
+
 - ``Positions``
 - ``Skills``
 - ``DivisionsName``
@@ -35,27 +40,38 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``Status``
 
 ### Serviços de Persistência
+
 - ``TeamService``
 - ``DivisionServices``
 - ``AthleteServices``
 - ``MatchesService``
 
-### Design System e Componentes Base
+### Tipografia e componentes reutilizáveis
+
 - ``FontesApp``
 - ``ComponentButton``
 - ``CustomPicker``
+- ``CustomPickerOptional``
+- ``FilterButtonLabel``
+- ``AppToastModifier``
+- ``SwiftUICore/View/appToast(message:)``
+- ``SwiftUICore/View/appAlert(_:isPresented:presenting:actions:message:)``
 - ``BannerTeam``
 - ``GridScreen``
 - ``SheetAddAthlete``
 - ``SheetAddAthleteViewModel``
 
 ### Times e Divisões
+
 - ``TeamsScreen``
 - ``TeamsViewModel``
 - ``TeamCard``
 - ``AddTeamSheet``
 - ``AddTeamViewModel``
+- ``EditTeamSheet``
+- ``EditTeamViewModel``
 - ``DivisionView``
+- ``DivisionViewModel``
 - ``SubCard``
 - ``SheetDivision``
 - ``SheetDivisionViewModel``
@@ -64,6 +80,7 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``AthleteCard``
 
 ### Partidas e Coleta de Estatísticas
+
 - ``Partida``
 - ``SearchBarView``
 - ``CardMatch``
@@ -75,6 +92,7 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``SkillSelector``
 
 ### Atletas e Desempenho
+
 - ``AthleteView``
 - ``AthleteViewModel``
 - ``SelectTeamButton``
@@ -82,6 +100,7 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``TableAthleteViewModel``
 
 ### Quadro Tático (Canvas)
+
 - ``DrawingCanvasView``
 - ``CanvasView``
 - ``CanvasViewModel``
@@ -90,6 +109,21 @@ A arquitetura do projeto está organizada em três blocos principais:
 - ``BarAddToken``
 - ``AnimatedTrashIcon``
 
-### Suporte a Previews
+### Dicas do TipKit
+
+- ``TeamsOrderTip``
+- ``TeamsButtonTip``
+- ``PartidasOrderFilterTip``
+- ``PartidasButtonTip``
+- ``PartidasPickerStatusTip``
+- ``CourtTip``
+- ``AtletasOrderFilterTip``
+- ``AtletasButtonTip``
+- ``CanvasQuadraTip``
+- ``CanvasQuadraRemoverTip``
+
+### Pré-visualizações e testes
+
+- <doc:PreviewsETestes>
 - ``PreviewData``
 - ``previewContainer``

@@ -11,7 +11,9 @@ import SwiftData
 
 /// Tela de visualização das divisões vinculadas a um ``Team`` selecionado.
 ///
-/// Exibe o cabeçalho ``BannerTeam`` com a identificação visual da equipe no topo da tela.
+/// A grade mostra apenas as divisões da categoria selecionada em ``DivisionViewModel``.
+/// Cada cartão abre o elenco em ``SelectedDivisionScreen`` e oferece a opção de exclusão
+/// no menu de contexto. O cadastro em ``SheetDivision`` também está disponível com a grade vazia.
 struct DivisionView : View {
     /// Time cujas divisões estão sendo visualizadas.
     let team: Team
@@ -35,6 +37,7 @@ struct DivisionView : View {
         )
     }
     
+    /// Divisões do time que correspondem à categoria ativa no seletor.
     private var filteredDivisions: [Division] {
         team.teamDivision.filter {
             $0.category.rawValue == viewModel.selectedStatus.rawValue
@@ -151,6 +154,7 @@ struct DivisionView : View {
     }
     
     
+    /// Alterna a categoria exibida sem modificar as divisões cadastradas.
     private var statusPicker: some View {
         Picker("Categoria", selection: $viewModel.selectedStatus) {
             ForEach(CategoryName.allCases, id: \.self) { category in

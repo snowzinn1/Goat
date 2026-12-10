@@ -21,7 +21,7 @@ struct AthleteView: View {
     /// ViewModel responsável pelos filtros e critérios de ordenação ativos na tela.
     @State private var viewModel: AthleteViewModel
     
-    /// Tips da tela: aparecem uma de cada vez, na ordem
+    /// Apresenta a dica de filtros antes da dica de cadastro de atletas.
     @State private var tips = TipGroup(.ordered) {
         AtletasOrderFilterTip()
         AtletasButtonTip()
@@ -47,6 +47,7 @@ struct AthleteView: View {
         _viewModel = State(initialValue: AthleteViewModel(selectedTeam: initialTeam))
     }
 
+    /// Vincula o seletor ao time ativo e limpa o filtro de divisão a cada troca de equipe.
     private var selectedTeamBinding: Binding<Team?> {
         Binding(
             get: { viewModel.selectedTeam },

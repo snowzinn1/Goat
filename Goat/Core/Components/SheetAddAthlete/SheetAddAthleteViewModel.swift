@@ -9,11 +9,11 @@ import SwiftData
 import PhotosUI
 import Observation
 
-/// ViewModel observável responsável pelo estado, validação e persistência do cadastro de atletas em ``SheetAddAthlete``.
+/// ViewModel observável responsável pelo estado, validação e persistência da criação e edição de atletas em ``SheetAddAthlete``.
 ///
 /// Gerencia os campos de entrada do formulário, valida regras de negócio (como nome não vazio,
-/// número de camisa entre `0` e `99`, data de nascimento não futura, posição e divisão selecionadas),
-/// carrega a foto selecionada no `PhotosPicker` e insere a entidade ``Athlete`` no `ModelContext`.
+/// número de camisa entre `0` e `99`, data de nascimento não futura, posição, categoria e divisão selecionadas),
+/// carrega a foto selecionada no `PhotosPicker` e insere ou atualiza o ``Athlete`` no `ModelContext`.
 ///
 /// ### Exemplo de uso
 /// ```swift
@@ -37,11 +37,13 @@ import Observation
 /// - ``athleteDivision``
 /// - ``athletePhoto``
 /// - ``athleteCategory``
+///
 /// ### Validação e Persistência
 /// - ``canSave``
 /// - ``shirtNumberError``
 /// - ``sanitizeShirtNumber(_:)``
 /// - ``loadPhoto(from:)``
+/// - ``configure(with:in:)``
 /// - ``save(context:team:editing:)``
 @Observable
 final class SheetAddAthleteViewModel {
@@ -58,7 +60,7 @@ final class SheetAddAthleteViewModel {
     var shirtNumber = "0"
     /// Posição em quadra selecionada para o atleta.
     var athletePosition: Positions?
-    /// Categoria do divisão que o atleta pertence (feminino ou masculino)
+    /// Categoria usada para filtrar as divisões disponíveis no formulário.
     var athleteCategory: CategoryName?
 
     /// Indica se o usuário tentou inserir mais de 2 dígitos ou caracteres inválidos no número da camisa.
@@ -71,7 +73,7 @@ final class SheetAddAthleteViewModel {
     /// Indica se todos os campos obrigatórios do formulário possuem valores válidos para salvamento.
     ///
     /// Retorna `true` somente quando há nome preenchido (desconsiderando espaços em branco),
-    /// posição e divisão selecionadas, número de camisa inteiro entre `0` e `99` e data de
+    /// posição, categoria e divisão selecionadas, número de camisa inteiro entre `0` e `99` e data de
     /// nascimento anterior ou igual ao instante atual.
     var canSave: Bool {
         let hasValidName = !athleteName.trimmingCharacters(in: .whitespaces).isEmpty
@@ -102,6 +104,8 @@ final class SheetAddAthleteViewModel {
     ///
     /// Quando caracteres inválidos ou mais de 2 dígitos são informados, o valor é limitado a
     /// no máximo 2 dígitos e o aviso ``shirtNumberError`` é exibido até a próxima edição válida.
+    ///
+    /// - Parameter newValue: Texto recebido após a edição do campo de número da camisa.
     func sanitizeShirtNumber(_ newValue: String) {
         let digitsOnly = newValue.filter { $0.isASCII && $0.isNumber }
         let limited = String(digitsOnly.prefix(2))
@@ -168,8 +172,9 @@ final class SheetAddAthleteViewModel {
     /// - Parameters:
     ///   - context: Contexto do SwiftData onde o atleta será inserido ou salvo.
     ///   - team: Time ao qual o atleta pertencerá.
-    ///   - athleteEditing: Atleta existente a ser atualizado; quando `nil`, cria um novo registro.
-    /// - Returns: `true` se os dados forem válidos e salvos com sucesso; caso contrário, `false`.
+    ///   - athleteEditing: Atleta a atualizar. O valor `nil` indica um novo cadastro.
+    /// - Returns: `false` se a validação falhar ou `true` após aplicar os dados ao contexto.
+    ///   O método ignora erros de `context.save()`, portanto o resultado não confirma a gravação em disco.
     func save(context: ModelContext, team: Team, editing athleteEditing: Athlete? = nil) -> Bool {
         guard canSave,
               let division = athleteDivision,

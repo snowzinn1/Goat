@@ -21,6 +21,7 @@ struct SheetDivision: View {
     /// Callback acionado após salvar a nova divisão com sucesso, recebendo a mensagem de confirmação.
     var onAdd: ((String) -> Void)? = nil
     
+    /// Seleções que determinam quais combinações de faixa etária e categoria ainda estão disponíveis.
     @State   var viewModel = SheetDivisionViewModel()
     
     var body: some View {

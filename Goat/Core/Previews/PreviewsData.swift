@@ -10,7 +10,7 @@ import SwiftData
 import UIKit
 
 
-/// Conjunto estático de entidades fictícias para uso em `#Preview` do SwiftUI e sementes iniciais.
+/// Dados fictícios usados por ``previewContainer`` nas pré-visualizações do SwiftUI.
 ///
 /// Disponibiliza instâncias pré-relacionadas de ``Team``, ``Division``, ``Athlete``,
 /// ``Matches`` e ``AthleteMatches``, além de um gerador de avatares em PNG.

@@ -18,11 +18,15 @@ struct EditTeamSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
+    /// Time cujos dados o formulário permite editar.
     let team: Team
 
     @State private var viewModel: EditTeamViewModel
     @State private var selectedPhoto: PhotosPickerItem?
 
+    /// Abre o formulário com os dados atuais do time.
+    ///
+    /// - Parameter team: Equipe que será atualizada ao confirmar a edição.
     init(team: Team) {
         self.team = team
         _viewModel = State(initialValue: EditTeamViewModel(team: team))
@@ -137,7 +141,11 @@ struct EditTeamSheet: View {
         }
     }
 
-    // Componente reutilizável para organizar os campos
+    /// Organiza o título acima do controle de entrada, alinhado à esquerda.
+    ///
+    /// - Parameters:
+    ///   - title: Rótulo do campo.
+    ///   - content: Controle que recebe o valor informado.
     private func field<Content: View>(
         _ title: String,
         @ViewBuilder content: () -> Content
@@ -157,6 +165,7 @@ struct EditTeamSheet: View {
 
 private extension View {
 
+    /// Aplica ao campo de nome o fundo arredondado e as margens internas do formulário.
     func inputBox() -> some View {
         self
             .padding(16)

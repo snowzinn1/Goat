@@ -87,7 +87,6 @@ struct AthleteView: View {
 
                 } else {
                     emptyCard
-                        .padding(.horizontal, 16)
                         .containerRelativeFrame(.vertical) { height, _ in
                             height - 40
                         }
@@ -271,13 +270,14 @@ struct AthleteView: View {
             )
             .frame(maxWidth: .infinity)
         }
-        .padding(24)
-        .frame(maxWidth: 560)
-        .frame(maxWidth: .infinity)
+        .padding(horizontalSizeClass == .regular ? 32 : 20)
+        .frame(maxWidth: horizontalSizeClass == .regular ? 560 : .infinity)
         .background(.surface)
         .clipShape(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
         )
+        .padding(.horizontal, horizontalSizeClass == .regular ? 32 : 16)
+        .frame(maxWidth: .infinity)
     }
 }
 

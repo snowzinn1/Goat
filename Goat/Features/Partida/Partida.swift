@@ -167,6 +167,23 @@ struct Partida: View {
                     }
                     .padding(.top, isIpadLayout ? 16 : 8)
                     SearchBarView(text: $searchText, prompt: "Buscar Partidas")
+                    if !isIpadLayout{
+                        Picker("Status das Partidas", selection: $selection) {
+                            ForEach(Status.allCases, id: \.self) { status in
+                                Text(status.rawValue).tag(status)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(maxWidth: 370)
+                        .popoverTip(
+                            isPresentingOverlay ? nil : tips.currentTip as? PartidasPickerStatusTip,
+                            arrowEdge: .bottom
+                        )
+                        .onChange(of: selection) {
+                            (tips.currentTip as? PartidasPickerStatusTip)?.invalidate(reason: .actionPerformed)
+                        }
+                        .padding(.bottom, isIpadLayout ? 16 : 8)
+                    }
                     let results = partidasFilter
                     if results.isEmpty {
                         Spacer()
@@ -246,21 +263,23 @@ struct Partida: View {
                             .padding(.vertical, 12)
                         }
                     }
-                    Picker("Status das Partidas", selection: $selection) {
-                        ForEach(Status.allCases, id: \.self) { status in
-                            Text(status.rawValue).tag(status)
+                    if isIpadLayout{
+                        Picker("Status das Partidas", selection: $selection) {
+                            ForEach(Status.allCases, id: \.self) { status in
+                                Text(status.rawValue).tag(status)
+                            }
                         }
+                        .pickerStyle(.segmented)
+                        .frame(maxWidth: 370)
+                        .popoverTip(
+                            isPresentingOverlay ? nil : tips.currentTip as? PartidasPickerStatusTip,
+                            arrowEdge: .bottom
+                        )
+                        .onChange(of: selection) {
+                            (tips.currentTip as? PartidasPickerStatusTip)?.invalidate(reason: .actionPerformed)
+                        }
+                        .padding(.bottom, isIpadLayout ? 16 : 8)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 370)
-                    .popoverTip(
-                        isPresentingOverlay ? nil : tips.currentTip as? PartidasPickerStatusTip,
-                        arrowEdge: .bottom
-                    )
-                    .onChange(of: selection) {
-                        (tips.currentTip as? PartidasPickerStatusTip)?.invalidate(reason: .actionPerformed)
-                    }
-                    .padding(.bottom, isIpadLayout ? 16 : 8)
                 }
                 .padding(.horizontal, isIpadLayout ? 32 : 16)
             }

@@ -50,7 +50,7 @@ struct CardMatchNotExist: View {
         }
         .padding(isIpadLayout ? 32 : 20)
         .frame(maxWidth: isIpadLayout ? 560 : .infinity)
-        .background(Color.cardBackground)
+        .background(Color.surface)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .padding(.horizontal, isIpadLayout ? 32 : 16)
     }

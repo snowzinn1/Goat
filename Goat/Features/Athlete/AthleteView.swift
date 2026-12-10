@@ -296,6 +296,7 @@ struct AthleteView: View {
                 selectedTeam: selectedTeamBinding
             )
             .frame(maxWidth: .infinity)
+           
         }
         .padding(horizontalSizeClass == .regular ? 32 : 20)
         .frame(maxWidth: horizontalSizeClass == .regular ? 560 : .infinity)

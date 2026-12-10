@@ -41,7 +41,11 @@ import SwiftData
 /// - ``SortOrder``
 @Observable
 final class AthleteViewModel {
-
+    
+    
+    /// Categoria usada para filtrar os atletas (nil = todas)
+    var selectedCategory: CategoryName? = nil
+    
     /// Métricas estatísticas disponíveis para ordenação da tabela de atletas.
     enum SortMetrics: String, CaseIterable, Identifiable {
         /// Pontos marcados por partida.

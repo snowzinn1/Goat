@@ -54,7 +54,9 @@ struct AnimatedTrashIcon: View {
     }
 }
 
+/// Contorno da lixeira, desenhado separadamente para permitir a rotação da tampa.
 private struct TrashCanBodyShape: Shape {
+    /// Traça as laterais inclinadas e arredonda os cantos da base dentro do retângulo fornecido.
     func path(in rect: CGRect) -> Path {
         let inset: CGFloat = 2.5
         let radius: CGFloat = 4.5

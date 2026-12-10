@@ -18,7 +18,7 @@ struct DrawingCanvasView: View {
     /// ViewModel responsável pelos tokens posicionados na quadra e estados da lixeira.
     @State private var viewModel = CanvasViewModel()
     
-    // Tips da tela: aparecem uma de cada vez, na ordem
+    /// Apresenta a dica de adição antes da dica de remoção, que exige uma peça em quadra.
     @State private var tips = TipGroup(.ordered) {
         CanvasQuadraTip()
         CanvasQuadraRemoverTip()
@@ -34,6 +34,7 @@ struct DrawingCanvasView: View {
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
+    /// Indica se a largura disponível permite ampliar os controles e espaçamentos da prancheta.
     private var isIpadLayout: Bool {
         horizontalSizeClass == .regular
     }

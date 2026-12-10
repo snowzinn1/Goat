@@ -148,7 +148,7 @@ struct TeamsScreen: View {
                                                     teamToDelete = team
                                                     showDeleteAlert = true
                                                 } label: {
-                                                    Label("Deletar", systemImage: "trash.fill")
+                                                    Label("Excluir", systemImage: "trash.fill")
                                                 }
                                             }
                                     }
@@ -183,7 +183,7 @@ struct TeamsScreen: View {
                     teamToDelete = nil
                 }
             } message: { selectedTeam in
-                Text("Tem certeza de que deseja excluir \"\(selectedTeam.teamName)\"? Essa ação não pode ser desfeita.")
+                Text("Tem certeza de que deseja excluir \"\(selectedTeam.teamName)\"? \nEssa ação não poderá ser desfeita.")
             }
             .appToast(message: $toastMessage)
         }

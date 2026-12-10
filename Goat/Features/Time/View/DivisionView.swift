@@ -110,7 +110,7 @@ struct DivisionView : View {
                                                 openAlert.toggle()
                                                
                                             } label: {
-                                                Label("Deletar", systemImage: "trash.fill")
+                                                Label("Excluir", systemImage: "trash.fill")
                                             }
                                         }
                                 }
@@ -135,19 +135,19 @@ struct DivisionView : View {
             }
         }
         .appAlert(
-            "Apagar Divisão?",
+            "Excluir Divisão?",
             isPresented: $openAlert,
             presenting: divisionToDelete
         ) { division in
             Button("Voltar", role: .cancel) {}
-            Button("Apagar", role: .destructive) {
+            Button("Excluir", role: .destructive) {
                 withAnimation {
                     divisionServices.deleteDivision(division, from: team, in: context)
                 }
                 divisionToDelete = nil
             }
         } message: { partida in
-            Text("Tem certeza que deseja apagar a divisão?")
+            Text("Tem certeza que deseja excluir a divisão \(divisionToDelete?.name.rawValue)? Essa ação não poderá ser desfeita")
         }
         .sheet(isPresented: $sheetOpen) {
             SheetDivision(team: team) { message in

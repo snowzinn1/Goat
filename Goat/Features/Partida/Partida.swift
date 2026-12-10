@@ -297,16 +297,16 @@ struct Partida: View {
                 CriarPartida(match: partida)
             }
             .appAlert(
-                "Apagar partida?",
+                "Excluir partida?",
                 isPresented: $showAlert,
                 presenting: matchToDelete
             ) { partida in
                 Button("Voltar", role: .cancel) {}
-                Button("Apagar", role: .destructive) {
+                Button("Excluir", role: .destructive) {
                     matchesService.deleteMatch(partida, in: context)
                 }
             } message: { partida in
-                Text("Tem certeza que deseja apagar a partida contra \(partida.opponentTeam)?")
+                Text("Tem certeza que deseja excluir a partida contra \(partida.opponentTeam)? Essa ação não poderá ser desfeita")
             }
             .appToast(message: $toastMessage)
         }

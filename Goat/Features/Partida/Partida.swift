@@ -147,7 +147,7 @@ struct Partida: View {
                         .accessibilityLabel("Ordenar e filtrar partidas")
                         .popoverTip(
                             isPresentingOverlay ? nil : tips.currentTip as? PartidasOrderFilterTip,
-                            arrowEdge: .trailing
+                            arrowEdge: .top
                         )
                         .onChange(of: selection) {
                             (tips.currentTip as? PartidasPickerStatusTip)?.invalidate(reason: .actionPerformed)

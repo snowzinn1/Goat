@@ -51,11 +51,14 @@ struct DivisionView : View {
             Color(.background)
                 .ignoresSafeArea()
             
-            VStack(spacing: 0) {
+            VStack(spacing: 10) {
                 BannerTeam(team: team)
                     .frame(maxWidth: .infinity)
                     .padding(.top, isIpadLayout ? 32 : 20)
-
+                if !isIpadLayout{
+                    statusPicker
+                        .padding(.bottom, isIpadLayout ? 16 : 12)
+                }
                 if !filteredDivisions.isEmpty {
                         HStack {
                             
@@ -126,8 +129,10 @@ struct DivisionView : View {
                 
                 Spacer(minLength: 16)
                 
-                statusPicker
-                    .padding(.bottom, isIpadLayout ? 16 : 12)
+                if isIpadLayout{
+                    statusPicker
+                        .padding(.bottom, isIpadLayout ? 16 : 12)
+                }
             }
         }
         .appAlert(

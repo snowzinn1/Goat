@@ -111,8 +111,7 @@ struct DivisionView : View {
                                             }
                                         }
                                 }
-                                
-                                .frame(maxWidth: .infinity)
+                                .buttonStyle(.plain)
                                 .frame(height: isIpadLayout ? 152 : 125)
                             }
                         }

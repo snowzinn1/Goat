@@ -73,7 +73,8 @@ struct CanvasView: UIViewRepresentable {
         return canvasView
     }
 
-    /// Sincroniza a visibilidade do `PKToolPicker` e o estado de *first responder* quando ``showToolPicker`` muda.
+    /// A cada atualização, mostra a paleta e dá foco à área de desenho se ``showToolPicker`` estiver ativo.
+    /// Caso contrário, oculta a paleta e libera o foco.
     ///
     /// - Parameters:
     ///   - uiView: Instância atual do `PKCanvasView` gerenciada pela representação.

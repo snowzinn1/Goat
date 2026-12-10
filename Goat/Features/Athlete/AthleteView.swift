@@ -79,6 +79,7 @@ struct AthleteView: View {
                     TableAthlete(
                         team: selectedTeam,
                         selectedDivision: viewModel.selectedDivision,
+                        selectedCategory: viewModel.selectedCategory,
                         sortMetrics: viewModel.sortMetrics,
                         sortOrder: viewModel.sortOrder,
                         sortNameAthlete: viewModel.sortNameAthlete

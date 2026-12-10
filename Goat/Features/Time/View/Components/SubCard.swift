@@ -40,7 +40,6 @@ struct SubCard: View {
         }
         .padding(isIPadLayout ? 24 : 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .aspectRatio(1.55, contentMode: .fit)
         .background(Color("surface"))
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }

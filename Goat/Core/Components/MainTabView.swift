@@ -35,6 +35,7 @@ import UIKit
 struct MainTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
+    /// Configura a cor de destaque das barras de abas do UIKit no iOS.
     init() {
         #if os(iOS)
         UITabBar.appearance().tintColor = UIColor(.action)

@@ -212,12 +212,28 @@ struct AthleteView: View {
 
             Section("Filtrar por") {
 
+                // Filtro por categoria (masculino/feminino)
+                Menu(viewModel.selectedCategory?.rawValue ?? "Categoria") {
+                    Picker("Categoria", selection: $viewModel.selectedCategory) {
+                        Text("Todas as categorias")
+                            .tag(CategoryName?.none)
+
+                        ForEach(CategoryName.allCases, id: \.self) { category in
+                            Text(category.rawValue)
+                                .tag(CategoryName?.some(category))
+                        }
+                    }
+                }
+
+                // Filtro por divisão (só mostra as da categoria escolhida)
                 Menu(viewModel.selectedDivision?.name.rawValue ?? "Divisão") {
                     Picker("Divisão", selection: $viewModel.selectedDivision) {
                         Text("Todas as divisões")
                             .tag(Division?.none)
 
-                        ForEach(selectedTeam.teamDivision) { division in
+                        ForEach(selectedTeam.teamDivision.filter {
+                            viewModel.selectedCategory == nil || $0.category == viewModel.selectedCategory
+                        }) { division in
                             Text(division.name.rawValue)
                                 .tag(Division?.some(division))
                         }
@@ -243,8 +259,18 @@ struct AthleteView: View {
         }
         .onChange(of: viewModel.selectedDivision) {
             (tips.currentTip as? AtletasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+        }
+        .onChange(of: viewModel.selectedCategory) {
+            (tips.currentTip as? AtletasOrderFilterTip)?.invalidate(reason: .actionPerformed)
+
+            // Se a divisão escolhida não pertence à nova categoria, volta para "Todas"
+            if let division = viewModel.selectedDivision,
+               let category = viewModel.selectedCategory,
+               division.category != category {
+                viewModel.selectedDivision = nil
             }
         }
+    }
     
 
     //  Empty State

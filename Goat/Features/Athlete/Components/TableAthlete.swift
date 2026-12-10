@@ -144,7 +144,7 @@ struct TableAthlete: View {
     private var emptyState: some View {
         ContentUnavailableView(
             "Nenhum atleta encontrado",
-            systemImage: "person.3",
+            systemImage: "person.3.fill",
             description: Text(
                 "Este time ainda não possui atletas nesta divisão."
             )

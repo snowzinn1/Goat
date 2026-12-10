@@ -62,7 +62,7 @@ struct CardMatch: View {
         }
         .padding(isIpadLayout ? 20 : 16)
         .frame(maxWidth: .infinity, minHeight: isIpadLayout ? 185 : 150, alignment: .topLeading)
-        .background(Color.separator)
+        .background(Color.surface)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }

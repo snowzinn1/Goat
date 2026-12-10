@@ -248,7 +248,7 @@ struct Partida: View {
                                                     showAlert.toggle()
                                                 } label: {
                                                     Label {
-                                                        Text("Deletar")
+                                                        Text("Excluir")
                                                     } icon: {
                                                         Image(systemName: "trash.fill")
                                                             .symbolRenderingMode(.palette)

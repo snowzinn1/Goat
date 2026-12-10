@@ -7,108 +7,58 @@
 
 import SwiftData
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
-
-
-/// Estrutura raiz de navegação por abas (`TabView`) do aplicativo.
+/// Navegação principal de Times, Partidas, Atletas e Quadro.
 ///
-/// `MainTabView` organiza o acesso às quatro áreas centrais do sistema:
-/// - **Times** (`TeamsScreen`): gerenciamento de equipes e divisões.
-/// - **Partidas** (`Partida`): acompanhamento de jogos futuros e encerrados.
-/// - **Atletas** (`AthleteView`): visualização de elenco e métricas individuais.
-/// - **Quadro** (`DrawingCanvasView`): prancheta tática interativa.
-///
-/// ### Exemplo de uso
-/// ```swift
-/// @main
-/// struct GoatApp: App {
-///     var body: some Scene {
-///         WindowGroup {
-///             MainTabView()
-///         }
-///     }
-/// }
-/// ```
+/// No iPhone e em janelas compactas do iPad, cada aba exibe ícone e título.
+/// No iPad com largura regular, a barra superior exibe apenas os títulos.
+/// A mesma hierarquia de abas mantém a seleção ao redimensionar a janela.
 struct MainTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    
-    /// Configura a cor de destaque das barras de abas do UIKit no iOS.
-    init() {
-#if os(iOS)
-        UITabBar.appearance().tintColor = UIColor(.action)
-#endif
-    }
-    
-    var body: some View {
-        if UIDevice.current.userInterfaceIdiom == .pad {
-                   IPadTabView()
-               } else {
-                   IphoneTabView()
-               }
-    }
-    
-    
-    struct IphoneTabView:View {
-        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-        var body: some View {
-            TabView {
-                Tab("Times",systemImage: "basketball.fill"){
-                    TeamsScreen()
-                }
-                Tab("Partidas",systemImage: "trophy.fill"){
-                    Partida()
-                }
-                Tab("Atletas",systemImage: "person.2.fill"){
-                    AthleteView()
-                }
-                Tab("Quadro",systemImage: "sportscourt.fill"){
-                    DrawingCanvasView()
-                }
+    var body: some View {
+        TabView {
+            Tab {
+                TeamsScreen()
+                    .tint(.accentColor)
+            } label: {
+                tabLabel("Times", systemImage: "basketball.fill")
             }
-            .tint(horizontalSizeClass == .regular ? Color(.action) : nil)
+
+            Tab {
+                Partida()
+                    .tint(.accentColor)
+            } label: {
+                tabLabel("Partidas", systemImage: "trophy.fill")
+            }
+
+            Tab {
+                AthleteView()
+                    .tint(.accentColor)
+            } label: {
+                tabLabel("Atletas", systemImage: "person.2.fill")
+            }
+
+            Tab {
+                DrawingCanvasView()
+                    .tint(.accentColor)
+            } label: {
+                tabLabel("Quadro", systemImage: "sportscourt.fill")
+            }
         }
+        .tint(.action)
     }
-    
-    struct IPadTabView:View{
-        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-        var body: some View{
-            TabView {
-                Tab {
-                    TeamsScreen()
-                        .tint(.accentColor)
-                } label: {
-                    Text("Times")
-                }
-                
-                Tab {
-                    Partida()
-                        .tint(.accentColor)
-                } label: {
-                    Text("Partidas")
-                }
-                
-                Tab {
-                    AthleteView()
-                        .tint(.accentColor)
-                } label: {
-                    Text("Atletas")
-                }
-                
-                Tab {
-                    DrawingCanvasView()
-                        .tint(.accentColor)
-                } label: {
-                    Text("Quadro")
-                }
-            }
-            .tint(horizontalSizeClass == .regular ? Color(.action) : nil)
+
+    @ViewBuilder
+    private func tabLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad && horizontalSizeClass == .regular {
+            Text(title)
+        } else {
+            Label(title, systemImage: systemImage)
         }
     }
 }
+
 #Preview {
     MainTabView()
         .modelContainer(previewContainer)

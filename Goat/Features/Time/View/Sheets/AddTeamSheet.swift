@@ -138,7 +138,11 @@ struct AddTeamSheet: View {
         }
     }
 
-    // Componente reutilizável para organizar os campos
+    /// Organiza o título acima do controle de entrada, alinhado à esquerda.
+    ///
+    /// - Parameters:
+    ///   - title: Rótulo do campo.
+    ///   - content: Controle que recebe o valor informado.
     private func field<Content: View>(
         _ title: String,
         @ViewBuilder content: () -> Content
@@ -158,6 +162,7 @@ struct AddTeamSheet: View {
 // Estilo dos campos
 private extension View {
 
+    /// Aplica ao campo de nome o fundo arredondado e as margens internas do formulário.
     func inputBox() -> some View {
         self
             .padding(16)

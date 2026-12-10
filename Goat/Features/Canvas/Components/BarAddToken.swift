@@ -24,6 +24,7 @@ struct BarAddToken: View {
         horizontalSizeClass == .regular
     }
 
+    /// Diâmetro dos botões de posição, em pontos, conforme a largura disponível.
     private var circleSize: CGFloat {
         isIpadLayout ? 68 : 44
     }

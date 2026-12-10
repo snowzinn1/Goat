@@ -18,6 +18,7 @@ struct CardMatch: View {
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
+    /// Usa as fontes e margens da grade de duas colunas quando a largura é regular.
     private var isIpadLayout: Bool {
         horizontalSizeClass == .regular
     }

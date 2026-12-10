@@ -8,12 +8,13 @@
 import SwiftUI
 import AVFoundation
 
-// Tela de splash: toca o vídeo do logo uma vez e avisa quando termina
+/// Exibe a animação de abertura do Goat de acordo com a aparência do sistema.
 struct SplashView: View {
     @Environment(\.colorScheme) private var colorScheme
+    /// Ação que libera a tela principal quando a animação termina ou o vídeo está ausente.
     var onFinish: () -> Void
 
-    // Escolhe o vídeo de acordo com o modo claro/escuro
+    /// Nome do vídeo para a aparência atual. A troca de aparência reinicia a reprodução.
     private var videoName: String {
         colorScheme == .dark ? "goat_modo_escuro" : "goat_modo_claro"
     }
@@ -31,17 +32,25 @@ struct SplashView: View {
     }
 }
 
-/// Ponte entre UIKit (AVPlayerLayer) e SwiftUI
+/// Integra o reprodutor de vídeo da abertura ao SwiftUI por meio de uma ``PlayerUIView``.
 struct SplashVideoPlayer: UIViewRepresentable {
+    /// Nome do recurso MP4 no pacote principal, sem a extensão.
     let videoName: String
+    /// Ação executada ao fim da reprodução ou quando o recurso está ausente.
     let onFinish: () -> Void
 
+    /// Cria o observador que encaminha o fim da reprodução ao aplicativo.
     func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
 
+    /// Inicia a reprodução sem áudio e ajusta o vídeo à área disponível, preservando a proporção.
+    ///
+    /// Se o pacote não contiver o arquivo, agenda ``onFinish`` na fila principal para prosseguir para a tela principal.
+    ///
+    /// - Parameter context: Contexto do SwiftUI que fornece o coordenador da reprodução.
+    /// - Returns: Superfície que exibe o vídeo sem controles de reprodução.
     func makeUIView(context: Context) -> PlayerUIView {
         let view = PlayerUIView()
 
-        /// Se o vídeo não for encontrado, pula a splash para o app não travar
         guard let url = Bundle.main.url(forResource: videoName, withExtension: "mp4") else {
             DispatchQueue.main.async { onFinish() }
             return view
@@ -58,15 +67,24 @@ struct SplashVideoPlayer: UIViewRepresentable {
         return view
     }
 
+    /// Mantém a reprodução atual. Quando o nome do vídeo muda, ``SplashView`` recria o reprodutor.
     func updateUIView(_ uiView: PlayerUIView, context: Context) {}
 
-    // Escuta o fim do vídeo e chama onFinish
+    /// Acompanha o item em reprodução e remove a observação ao ser liberado.
     final class Coordinator {
+        /// Ação que encerra a abertura ao receber a notificação do item observado.
         let onFinish: () -> Void
+        /// Identificador usado para remover a observação ao liberar o coordenador.
         private var observer: NSObjectProtocol?
 
+        /// Associa ao coordenador a ação de saída da abertura.
+        ///
+        /// - Parameter onFinish: Ação executada na fila principal ao fim do vídeo.
         init(onFinish: @escaping () -> Void) { self.onFinish = onFinish }
 
+        /// Observa o fim da reprodução apenas do item associado a esta abertura.
+        ///
+        /// - Parameter item: Item que o reprodutor está exibindo.
         func observe(_ item: AVPlayerItem) {
             observer = NotificationCenter.default.addObserver(
                 forName: .AVPlayerItemDidPlayToEndTime,
@@ -81,8 +99,10 @@ struct SplashVideoPlayer: UIViewRepresentable {
     }
 }
 
-// UIView cuja camada é um AVPlayerLayer (mostra o vídeo sem controles)
+/// Superfície de vídeo que usa `AVPlayerLayer` para exibir a abertura sem controles.
 final class PlayerUIView: UIView {
+    /// Define uma camada de vídeo como camada principal da visualização.
     override class var layerClass: AnyClass { AVPlayerLayer.self }
+    /// Acesso à camada que recebe o reprodutor e o modo de ajuste da imagem.
     var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
 }

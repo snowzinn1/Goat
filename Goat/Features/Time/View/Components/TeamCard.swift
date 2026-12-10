@@ -56,7 +56,7 @@ struct TeamCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                     
-                    Text("Ver as divisões.")
+                    Text("Ver   divisões.")
                         .font(FontesApp.subheadline)
                         .foregroundStyle(.textSecondary)
                         .lineLimit(1)

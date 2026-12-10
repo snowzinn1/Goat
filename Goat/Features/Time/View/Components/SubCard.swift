@@ -13,8 +13,9 @@ import SwiftData
 /// Exibe o nome da divisão com chamada `"Ver atletas"`, ajustando tipografia e espaçamentos
 /// automaticamente entre layouts `.regular` (iPad) e `.compact` (iPhone).
 struct SubCard: View {
+    /// Divisão cujo nome identifica o elenco acessível pelo cartão.
     let division: Division
-    /// Nome textual da divisão exibido em destaque no cartão.
+    /// Nome fornecido na criação do cartão. O título exibido vem de ``division``.
     let nameDivision: String
     
     //p responsividade - regular é ipad e compact é iphone

@@ -24,6 +24,9 @@ final class EditTeamViewModel {
     /// Referência ao time original que está sendo editado.
     private let team: Team
 
+    /// Copia o nome e a foto para o formulário. As edições só chegam ao time ao chamar ``save()``.
+    ///
+    /// - Parameter team: Time que receberá as alterações confirmadas.
     init(team: Team) {
         self.team = team
         self.teamName = team.teamName
@@ -39,14 +42,18 @@ final class EditTeamViewModel {
 
     // MARK: - Photo
 
-    /// Carrega de forma assíncrona os bytes de imagem a partir do `PhotosPickerItem` selecionado.
+    /// Substitui ``teamPhoto`` pelos dados da imagem ou por `nil` se a leitura falhar.
+    ///
+    /// - Parameter item: Imagem selecionada na fototeca.
     func loadPhoto(from item: PhotosPickerItem) async {
         teamPhoto = try? await item.loadTransferable(type: Data.self)
     }
 
     // MARK: - Save
 
-    /// Atualiza os dados do ``Team`` existente no SwiftData.
+    /// Aplica a foto e o nome sem espaços nas extremidades ao time original.
+    ///
+    /// A gravação em disco fica a cargo do contexto do SwiftData.
     ///
     /// - Returns: `true` se os dados forem válidos e aplicados com sucesso; caso contrário, `false`.
     func save() -> Bool {

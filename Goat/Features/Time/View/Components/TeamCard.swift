@@ -57,7 +57,7 @@ struct TeamCard: View {
                         .minimumScaleFactor(0.85)
                     
                     Text("Ver as divisões.")
-                        .font(isIPadLayout ? FontesApp.subheadline)
+                        .font(FontesApp.subheadline)
                         .foregroundStyle(.textSecondary)
                         .lineLimit(1)
                 }

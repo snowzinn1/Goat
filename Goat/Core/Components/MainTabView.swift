@@ -34,48 +34,81 @@ import UIKit
 /// ```
 struct MainTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
+    
     /// Configura a cor de destaque das barras de abas do UIKit no iOS.
     init() {
-        #if os(iOS)
+#if os(iOS)
         UITabBar.appearance().tintColor = UIColor(.action)
-        #endif
+#endif
     }
-
+    
     var body: some View {
-        TabView {
-            Tab {
-                TeamsScreen()
-                    .tint(.accentColor)
-            } label: {
-                Text("Times")
-            }
+        if UIDevice.current.userInterfaceIdiom == .pad {
+                   IPadTabView()
+               } else {
+                   IphoneTabView()
+               }
+    }
+    
+    
+    struct IphoneTabView:View {
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-            Tab {
-                Partida()
-                    .tint(.accentColor)
-            } label: {
-                Text("Partidas")
+        var body: some View {
+            TabView {
+                Tab("Times",systemImage: "basketball.fill"){
+                    TeamsScreen()
+                }
+                Tab("Partidas",systemImage: "trophy.fill"){
+                    Partida()
+                }
+                Tab("Atletas",systemImage: "person.2.fill"){
+                    AthleteView()
+                }
+                Tab("Quadro",systemImage: "sportscourt.fill"){
+                    DrawingCanvasView()
+                }
             }
-
-            Tab {
-                AthleteView()
-                    .tint(.accentColor)
-            } label: {
-                Text("Atletas")
-            }
-
-            Tab {
-                DrawingCanvasView()
-                    .tint(.accentColor)
-            } label: {
-                Text("Quadro")
-            }
+            .tint(horizontalSizeClass == .regular ? Color(.action) : nil)
         }
-        .tint(horizontalSizeClass == .regular ? Color(.action) : nil)
+    }
+    
+    struct IPadTabView:View{
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+        var body: some View{
+            TabView {
+                Tab {
+                    TeamsScreen()
+                        .tint(.accentColor)
+                } label: {
+                    Text("Times")
+                }
+                
+                Tab {
+                    Partida()
+                        .tint(.accentColor)
+                } label: {
+                    Text("Partidas")
+                }
+                
+                Tab {
+                    AthleteView()
+                        .tint(.accentColor)
+                } label: {
+                    Text("Atletas")
+                }
+                
+                Tab {
+                    DrawingCanvasView()
+                        .tint(.accentColor)
+                } label: {
+                    Text("Quadro")
+                }
+            }
+            .tint(horizontalSizeClass == .regular ? Color(.action) : nil)
+        }
     }
 }
-
 #Preview {
     MainTabView()
         .modelContainer(previewContainer)

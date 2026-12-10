@@ -8,12 +8,21 @@
 
 import SwiftUI
 
+/// Menu para escolher uma opção ou limpar a seleção atual.
+///
+/// A opção “Nenhuma seleção” atribui `nil` a ``selection`` e volta a exibir ``title``.
+/// Use ``label`` para apresentar valores que não têm uma representação textual própria.
 struct CustomPickerOptional<T: Hashable>: View {
 
+    /// Texto exibido quando nenhuma opção está selecionada.
     let title: String
+    /// Valores na ordem de apresentação. Cada valor também identifica sua opção no menu.
     let options: [T]
+    /// Vínculo com a escolha atual do formulário.
     @Binding var selection: T?
+    /// Converte uma opção no texto exibido no menu e no campo após a escolha.
     let label: (T) -> String
+    /// Cor do símbolo de seleção. Quando omitida, o símbolo usa `Color.textPrimary`.
     var checkmarkColor: Color?
 
     var body: some View {

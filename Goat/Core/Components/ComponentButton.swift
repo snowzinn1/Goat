@@ -89,7 +89,7 @@ struct ComponentButton: View {
                 }
                 Text(LocalizedStringKey(textButton))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.5)
             }
             .font(FontesApp.headline)
             .fontWeight(.medium)

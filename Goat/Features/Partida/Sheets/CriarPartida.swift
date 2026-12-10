@@ -90,7 +90,7 @@ struct CriarPartida: View {
                             .font(FontesApp.footnote)
                             .foregroundStyle(Color.textSecondary)
 
-                        TextField("Digite aqui o adversário", text: $opponent)
+                        TextField("Digite aqui o nome adversário", text: $opponent)
                             .padding()
                             .frame(maxWidth: .infinity)
                             .frame(height: 60)
@@ -102,7 +102,7 @@ struct CriarPartida: View {
                             .font(FontesApp.footnote)
                             .foregroundStyle(Color.textSecondary)
 
-                        TextField("Digite aqui o campeonato", text: $championsShip)
+                        TextField("Digite aqui o nome campeonato", text: $championsShip)
                             .padding()
                             .frame(maxWidth: .infinity)
                             .frame(height: 60)
@@ -110,7 +110,7 @@ struct CriarPartida: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Data")
+                        Text("Data da partida")
                             .font(FontesApp.footnote)
                             .foregroundStyle(Color.textSecondary)
                         HStack {

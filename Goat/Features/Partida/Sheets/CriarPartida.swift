@@ -134,14 +134,14 @@ struct CriarPartida: View {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 if let match {
-                    selectedTeam = match.team
+                    selectedTeam = match.existingTeam(in: teams)
                     selectedCategory = match.division.category
                     selectedDivision = match.division
                     opponent = match.opponentTeam
                     championsShip = match.championship
                     selectedDate = match.date
                 }
-                if selectedTeam == nil {
+                if match == nil && selectedTeam == nil {
                     selectedTeam = teams.first
                 }
                 if selectedCategory == nil {

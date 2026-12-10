@@ -22,6 +22,7 @@ struct SelectedMatchView: View {
     @Environment(\.colorScheme) private var colorScheme
     /// Serviço que encerra ou reabre a partida após a confirmação.
     var matchService = MatchesService()
+    @Query private var teams: [Team]
     /// Registros consultados pelo par de identificadores do atleta e da partida.
     @Query private var athleteMatches: [AthleteMatches]
     /// Controla a confirmação de encerramento da partida.
@@ -52,7 +53,7 @@ struct SelectedMatchView: View {
                         .foregroundStyle(.action)
                         .font(isIpadLayout ? FontesApp.title3 : FontesApp.subheadline)
                     
-                    Text("\(match.team.teamName) × \(match.opponentTeam)")
+                    Text("\(match.teamDisplayName(in: teams)) × \(match.opponentTeam)")
                         .font(isIpadLayout ? FontesApp.largeTitle : FontesApp.title2)
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)

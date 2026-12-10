@@ -51,7 +51,7 @@ struct Partida: View {
     /// Critério aplicado após a busca e os filtros.
     @State private var sortOrder: MatchSortOrder = .newest
     /// Restringe a lista a um time. O valor `nil` inclui todos os times.
-    @State private var selectedTeamFilter: Team? = nil
+    @State private var selectedTeamFilter: PersistentIdentifier? = nil
     /// Controla a apresentação do formulário de criação.
     @State private var sheetOpen = false
     /// Partida que o alerta identifica pelo adversário antes da exclusão.
@@ -75,11 +75,11 @@ struct Partida: View {
         let query = searchQuery
         let filtradas = matches.filter { partida in
             let matchesStatus = partida.status == selection
-            let matchesTeam = selectedTeamFilter == nil || partida.team == selectedTeamFilter
+            let matchesTeam = selectedTeamFilter == nil || partida.team?.persistentModelID == selectedTeamFilter
             let matchesSearch = query.isEmpty
                 || partida.opponentTeam.localizedCaseInsensitiveContains(query)
                 || partida.championship.localizedCaseInsensitiveContains(query)
-                || partida.team.teamName.localizedCaseInsensitiveContains(query)
+                || partida.teamDisplayName(in: teams).localizedCaseInsensitiveContains(query)
             return matchesStatus && matchesTeam && matchesSearch
         }
 
@@ -134,9 +134,9 @@ struct Partida: View {
                             Section("Filtrar") {
                                 Menu("Time") {
                                     Picker("Time", selection: $selectedTeamFilter) {
-                                        Text("Todos os times").tag(Team?.none)
+                                        Text("Todos os times").tag(PersistentIdentifier?.none)
                                         ForEach(teams) { team in
-                                            Text(team.teamName).tag(Team?.some(team))
+                                            Text(team.teamName).tag(PersistentIdentifier?.some(team.persistentModelID))
                                         }
                                     }
                                 }
@@ -204,7 +204,7 @@ struct Partida: View {
                             LazyVGrid(columns: isIpadLayout ? columns : columnsIphone, spacing: 16) {
                                 ForEach(results) { partida in
                                     NavigationLink(destination: SelectedMatchView(match: partida)) {
-                                        CardMatch(match: partida)
+                                        CardMatch(match: partida, teamName: partida.teamDisplayName(in: teams))
                                             .contextMenu {
                                                 Button(role: .confirm) {
                                                     if partida.status == .future {
@@ -263,6 +263,11 @@ struct Partida: View {
                     .padding(.bottom, isIpadLayout ? 16 : 8)
                 }
                 .padding(.horizontal, isIpadLayout ? 32 : 16)
+            }
+            .onChange(of: teams.map(\.persistentModelID), initial: true) { _, ids in
+                if let selectedTeamFilter, !ids.contains(selectedTeamFilter) {
+                    self.selectedTeamFilter = nil
+                }
             }
             .sheet(isPresented: $sheetOpen) {
                 CriarPartida { message in

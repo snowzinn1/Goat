@@ -23,6 +23,34 @@ struct MatchesServiceUnitTest {
         )
     }
 
+    @Test func testDeletingTeamPreservesMatchAndStatistics() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let division = Division(name: .sub15, category: .male)
+        let team = Team(teamName: "A", teamDivision: [division])
+        let match = Matches(team: team, opponentTeam: "B", championship: "Copa",
+                            date: .now, division: division, status: .closed)
+        let athlete = Athlete(athleteName: "Ana", birthDate: .now, shirtNumber: 7,
+                              athletePosition: .pointGuard, division: division, team: team)
+        let record = AthleteMatches(athlete: athlete, matches: match, skills: [.points: 12])
+        context.insert(record)
+        try context.save()
+        #expect(match.teamDisplayName(in: [team]) == "A")
+        #expect(match.teamDisplayName(in: []) == "Time excluído")
+        context.delete(team)
+        try context.save()
+
+        let fresh = ModelContext(container)
+        let saved = try #require(fresh.fetch(FetchDescriptor<Matches>()).first)
+        #expect(saved.team == nil)
+        #expect(saved.teamDisplayName(in: []) == "Time excluído")
+        #expect(saved.opponentTeam == "B")
+        let stats = try #require(fresh.fetch(FetchDescriptor<AthleteMatches>()).first)
+        #expect(stats.matches.id == saved.id)
+        #expect(stats.skills[.points] == 12)
+        #expect(stats.athlete.team == nil)
+    }
+
     @Test func testCreateMatch() throws {
         // 1. Arrange
         let container = try makeContainer()
@@ -50,7 +78,7 @@ struct MatchesServiceUnitTest {
         // 3. Assert
         let matches = try context.fetch(FetchDescriptor<Matches>())
         let matchCriada = matches.contains {
-            $0.team.id == team.id &&
+            $0.team?.id == team.id &&
             $0.opponentTeam == "Raptors" &&
             $0.championship == "Copa Estadual" &&
             $0.date == matchDate &&
@@ -182,8 +210,8 @@ struct MatchesServiceUnitTest {
         matchesService.updateTeam(in: match, to: novoTeam)
 
         // 3. Assert
-        #expect(match.team.id == novoTeam.id)
-        #expect(match.team.teamName == "USPA Basquete")
+        #expect(match.team?.id == novoTeam.id)
+        #expect(match.team?.teamName == "USPA Basquete")
     }
 
     @Test func testUpdateDate() throws {

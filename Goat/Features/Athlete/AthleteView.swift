@@ -50,7 +50,7 @@ struct AthleteView: View {
     /// Vincula o seletor ao time ativo e limpa o filtro de divisão a cada troca de equipe.
     private var selectedTeamBinding: Binding<Team?> {
         Binding(
-            get: { viewModel.selectedTeam },
+            get: { viewModel.selectedTeam(in: teams) },
             set: { viewModel.selectTeam($0) }
         )
     }
@@ -59,7 +59,7 @@ struct AthleteView: View {
         ScrollView {
             VStack(spacing: isCompact ? 20 : 24) {
 
-                if let selectedTeam = viewModel.selectedTeam {
+                if let selectedTeam = viewModel.selectedTeam(in: teams) {
 
                     // Banner
 
@@ -96,14 +96,14 @@ struct AthleteView: View {
             .padding(.vertical, 20)
         }
         .background(Color.background)
-        .onChange(of: teams) { _, newTeams in
-            if let currentTeam = viewModel.selectedTeam,
-               !newTeams.contains(where: { $0.id == currentTeam.id }) {
+        .onChange(of: teams.map(\.persistentModelID), initial: true) { _, ids in
+            if let id = viewModel.selectedTeamID, !ids.contains(id) {
+                isShowingAddSheet = false
                 viewModel.selectTeam(nil)
             }
         }
         .sheet(isPresented: $isShowingAddSheet) {
-            if let team = viewModel.selectedTeam {
+            if let team = viewModel.selectedTeam(in: teams) {
                 SheetAddAthlete(team: team) { message in
                     toastMessage = message
                 }

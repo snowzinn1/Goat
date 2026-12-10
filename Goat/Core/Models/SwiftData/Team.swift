@@ -25,6 +25,10 @@ class Team {
     /// Data e hora em que o time foi criado no sistema.
     var dataCriacao: Date
 
+    /// A exclusão do time preserva as partidas e suas estatísticas.
+    @Relationship(deleteRule: .nullify, inverse: \Matches.team)
+    var matches: [Matches] = []
+
     /// Lista de atletas diretamente vinculados ao time (com regra de exclusão `.nullify`).
     @Relationship(deleteRule: .nullify, inverse: \Athlete.team)
     var athletes: [Athlete] = []

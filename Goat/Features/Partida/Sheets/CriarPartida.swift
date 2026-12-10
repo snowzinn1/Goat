@@ -10,24 +10,32 @@ import SwiftData
 
 /// Formulário modal (`sheet`) utilizado tanto para criar uma nova partida quanto para editar uma existente.
 ///
-/// Quando ``match`` é `nil`, opera em modo de criação (`"Nova Partida"`) inserindo um novo registro
+/// Quando ``match`` é `nil`, o formulário Adicionar Partida insere um registro
 /// com status ``Status/future`` via ``MatchesService``. Quando ``match`` recebe uma instância existente,
 /// preenche os campos atuais e atualiza o confronto correspondente.
 struct CriarPartida: View {
+    /// Cria a partida ou aplica as alterações aos dados do confronto atual.
     private var matchService = MatchesService()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    /// Times em ordem alfabética. O primeiro é a opção inicial na criação.
     @Query(sort: \Team.teamName) private var teams: [Team]
     
     /// Partida em edição. Quando `nil`, o formulário cria uma nova partida.
     var match: Matches? = nil
-    /// Callback acionado após criar uma nova partida com sucesso, recebendo a mensagem de confirmação.
+    /// Recebe a mensagem de confirmação ao adicionar uma partida, antes de fechar o formulário.
     var onAdd: ((String) -> Void)? = nil
+    /// Time cujas divisões ficam disponíveis para o confronto.
     @State private var selectedTeam: Team?
+    /// Categoria que restringe as divisões disponíveis para o time.
     @State private var selectedCategory: CategoryName?
+    /// Divisão que determina o elenco da partida. Mudar o time ou a categoria pode substituir a seleção.
     @State private var selectedDivision: Division?
+    /// Nome do adversário usado no confronto e na confirmação de criação.
     @State private var opponent = ""
+    /// Nome obrigatório do campeonato ao qual a partida pertence.
     @State private var championsShip = ""
+    /// Data do confronto, inicialmente a data atual para novas partidas.
     @State private var selectedDate = Date.now
 
     /// Divisões do time selecionado filtradas pela categoria escolhida.

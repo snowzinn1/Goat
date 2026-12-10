@@ -11,40 +11,48 @@ import UIKit
 
 /// Seletor rolável de avatares dos atletas participantes da divisão de uma partida (``Matches``).
 ///
-/// Adapta sua orientação automaticamente entre lista vertical em layouts `.regular` (iPad)
-/// e carrossel horizontal em layouts `.compact` (iPhone), destacando o ``selectedAthlete`` ativo
-/// com borda na cor de ação e selo com o número da camisa.
+/// Em largura regular, exibe uma lista vertical. Em largura compacta, usa rolagem horizontal.
+/// A borda e o selo da camisa destacam o atleta indicado por ``selectedAthlete``.
 struct AthletePicker: View{
     /// Partida de cuja divisão os atletas serão listados.
     var match: Matches
     /// Vínculo reativo com o atleta atualmente selecionado para edição/consulta de estatísticas.
     @Binding var selectedAthlete: Athlete?
+    /// Classe de largura usada para escolher o eixo de rolagem dos avatares.
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
 
     private var isIpadLayout: Bool {
         horizontalSizeClass == .regular
     }
 
+    /// Diâmetro do avatar usado para dimensionar os itens e a cápsula.
     private var avatarSize: CGFloat {
         isIpadLayout ? 84 : 64
     }
 
+    /// Diâmetro do selo com o número da camisa.
     private var badgeSize: CGFloat {
         isIpadLayout ? 34 : 26
     }
 
+    /// Espaço entre avatares consecutivos no eixo de rolagem.
     private var itemSpacing: CGFloat {
         isIpadLayout ? 20 : 16
     }
 
+    /// Margem interna entre a lista de avatares e o contorno da cápsula.
     private var capsulePadding: CGFloat {
         isIpadLayout ? 12 : 10
     }
 
+    /// Dimensão transversal da cápsula, incluindo as margens dos dois lados do avatar.
     private var capsuleBreadth: CGFloat {
         avatarSize + capsulePadding * 2
     }
 
+    /// Comprimento necessário para acomodar os avatares, intervalos e margens.
+    ///
+    /// Limita o tamanho da cápsula no eixo de rolagem. Sem atletas, usa a dimensão transversal.
     private var contentExtent: CGFloat {
         let count = athletes.count
         guard count > 0 else { return capsuleBreadth }
@@ -53,6 +61,7 @@ struct AthletePicker: View{
             + capsulePadding * 2
     }
 
+    /// Elenco da divisão da partida, vazio quando a divisão ainda não tem atletas.
     private var athletes: [Athlete] {
         match.division.athlete ?? []
     }
@@ -89,6 +98,9 @@ struct AthletePicker: View{
         .shadow(color: .black.opacity(0.06), radius: 16, x: 0, y: 4)
     }
 
+    /// Cria o botão que seleciona o atleta e destaca sua foto e o número da camisa.
+    ///
+    /// - Parameter athlete: Integrante do elenco representado pelo botão.
     private func athleteButton(for athlete: Athlete) -> some View {
         let isSelected = selectedAthlete?.athleteid == athlete.athleteid
 
@@ -123,6 +135,9 @@ struct AthletePicker: View{
         .buttonStyle(.plain)
     }
 
+    /// Exibe a foto do atleta ou uma silhueta quando a imagem está ausente ou ilegível.
+    ///
+    /// - Parameter athlete: Atleta cuja foto será decodificada.
     @ViewBuilder
     private func avatarImage(for athlete: Athlete) -> some View {
         if let photo = athlete.athletePhoto,

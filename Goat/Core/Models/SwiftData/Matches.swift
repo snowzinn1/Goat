@@ -16,8 +16,21 @@ import Foundation
 class Matches{
     /// Identificador único da partida.
     var id: UUID
-    /// Time principal vinculado à partida.
-    var team: Team
+    /// Time da partida, ou `nil` se a equipe foi excluída.
+    var team: Team?
+
+    /// Bases antigas podem reter uma referência a um time já excluído.
+    /// Consulte apenas a identidade persistente antes de ler os dados da equipe.
+    func existingTeam(in teams: [Team]) -> Team? {
+        guard let id = team?.persistentModelID else { return nil }
+        return teams.first { $0.persistentModelID == id }
+    }
+
+    /// Nome do time atual ou indicação de que a partida perdeu o vínculo.
+    func teamDisplayName(in teams: [Team]) -> String {
+        existingTeam(in: teams)?.teamName ?? "Time excluído"
+    }
+
     /// Nome da equipe adversária.
     var opponentTeam: String
     /// Nome do campeonato ou torneio em disputa.

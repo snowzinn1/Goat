@@ -28,7 +28,7 @@ struct AthleteViewModelUnitTest {
 
         // 1. Inicialização padrão sem argumentos
         let defaultVM = AthleteViewModel()
-        #expect(defaultVM.selectedTeam == nil)
+        #expect(defaultVM.selectedTeamID == nil)
         #expect(defaultVM.selectedDivision == nil)
         #expect(defaultVM.sortMetrics == .points)
         #expect(defaultVM.sortNameAthlete == .az)
@@ -40,8 +40,29 @@ struct AthleteViewModelUnitTest {
         try context.save()
 
         let preselectedVM = AthleteViewModel(selectedTeam: team)
-        #expect(preselectedVM.selectedTeam?.id == team.id)
+        #expect(preselectedVM.selectedTeamID == team.persistentModelID)
         #expect(preselectedVM.selectedDivision == nil)
+    }
+
+    @Test func testDeletedTeamIsNotResolvedWhenReturningToAthletes() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let team = Team(teamName: "A", teamDivision: [])
+        let other = Team(teamName: "B", teamDivision: [])
+        context.insert(team)
+        context.insert(other)
+        try context.save()
+
+        let viewModel = AthleteViewModel(selectedTeam: team)
+        #expect(viewModel.selectedTeam(in: [other, team]) === team)
+        context.delete(team)
+        try context.save()
+
+        let remaining = try context.fetch(FetchDescriptor<Team>())
+        #expect(remaining.count == 1)
+        #expect(viewModel.selectedTeam(in: remaining) == nil)
+        viewModel.selectTeam(other)
+        #expect(viewModel.selectedTeam(in: remaining) === other)
     }
 
     @Test func testSortMetricsSkillMapping() {
@@ -74,13 +95,13 @@ struct AthleteViewModelUnitTest {
 
         // Trocar de time deve atualizar selectedTeam e redefinir selectedDivision para nil
         viewModel.selectTeam(teamB)
-        #expect(viewModel.selectedTeam?.id == teamB.id)
+        #expect(viewModel.selectedTeamID == teamB.persistentModelID)
         #expect(viewModel.selectedDivision == nil)
 
         // Limpar o time selecionado (nil) também deve resetar selectedDivision
         viewModel.selectedDivision = sub15
         viewModel.selectTeam(nil)
-        #expect(viewModel.selectedTeam == nil)
+        #expect(viewModel.selectedTeamID == nil)
         #expect(viewModel.selectedDivision == nil)
     }
 }

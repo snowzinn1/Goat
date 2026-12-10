@@ -6,10 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 /// ViewModel observável responsável pelos filtros de time e divisão e pelos critérios de ordenação da tela de atletas.
 ///
-/// Controla a equipe selecionada (``selectedTeam``), a divisão ativa (``selectedDivision``) e as opções
+/// Controla a equipe selecionada (``selectedTeamID``), a divisão ativa (``selectedDivision``) e as opções
 /// de classificação estatística e alfabética consumidas por `AthleteView` e ``TableAthleteViewModel``.
 ///
 /// ### Exemplo de uso
@@ -27,7 +28,7 @@ import SwiftUI
 /// - ``init(selectedTeam:)``
 ///
 /// ### Estado de Filtro e Ordenação
-/// - ``selectedTeam``
+/// - ``selectedTeamID``
 /// - ``selectedDivision``
 /// - ``sortMetrics``
 /// - ``sortNameAthlete``
@@ -94,8 +95,15 @@ final class AthleteViewModel {
         var id: Self { self }
     }
 
-    /// Time atualmente selecionado para filtragem do elenco.
-    var selectedTeam: Team?
+    /// Guarda apenas o identificador para não reter um time excluído em outra aba.
+    private(set) var selectedTeamID: PersistentIdentifier?
+
+    /// Resolve a seleção usando a consulta atual, sem acessar a instância anterior.
+    func selectedTeam(in teams: [Team]) -> Team? {
+        guard let selectedTeamID else { return nil }
+        return teams.first { $0.persistentModelID == selectedTeamID }
+    }
+
     /// Divisão selecionada dentro do time atual. Quando `nil`, exibe todas as divisões do time.
     var selectedDivision: Division?
     /// Métrica estatística ativa para ordenação. O padrão é ``SortMetrics/points``.
@@ -109,7 +117,7 @@ final class AthleteViewModel {
     ///
     /// - Parameter team: Novo ``Team`` selecionado ou `nil` para limpar a seleção.
     func selectTeam(_ team: Team?) {
-        selectedTeam = team
+        selectedTeamID = team?.persistentModelID
         selectedDivision = nil
     }
     
@@ -117,6 +125,6 @@ final class AthleteViewModel {
     ///
     /// - Parameter selectedTeam: Time inicial selecionado. O padrão é `nil`.
     init(selectedTeam: Team? = nil) {
-        self.selectedTeam = selectedTeam
+        self.selectedTeamID = selectedTeam?.persistentModelID
     }
 }

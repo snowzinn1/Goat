@@ -15,6 +15,8 @@ import SwiftUI
 struct CardMatch: View {
     /// Partida cujos dados serão exibidos no cartão.
     var match: Matches
+    /// Nome resolvido pela lista atual de equipes da tela de partidas.
+    let teamName: String
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -29,7 +31,7 @@ struct CardMatch: View {
                 .foregroundStyle(.action)
                 .font(isIpadLayout ? FontesApp.caption : FontesApp.subheadline)
 
-            Text("\(match.team.teamName) × \(match.opponentTeam)")
+            Text("\(teamName) × \(match.opponentTeam)")
                 .font(isIpadLayout ? FontesApp.title1 : FontesApp.title2)
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(1)
@@ -78,7 +80,7 @@ func returnDate(in match: Matches) -> String{
 
 
 #Preview {
-    CardMatch(match: PreviewData.matches[0])
+    CardMatch(match: PreviewData.matches[0], teamName: PreviewData.team.teamName)
         .padding()
         .modelContainer(previewContainer)
 }

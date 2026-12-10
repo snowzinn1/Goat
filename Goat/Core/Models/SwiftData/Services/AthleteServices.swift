@@ -47,6 +47,9 @@ struct AthleteServices {
 
     /// Cria uma nova instância de ``Athlete`` e a insere no contexto do SwiftData.
     ///
+    /// A criação usa o número de camisa recebido sem verificar se já está em uso.
+    /// A validação de intervalo e disponibilidade ocorre em ``updateAthleteShirtNumber(of:newNumber:)``.
+    ///
     /// - Parameters:
     ///   - athletePhoto: Dados binários opcionais da foto do atleta. O padrão é `nil`.
     ///   - athleteName: Nome completo do atleta.

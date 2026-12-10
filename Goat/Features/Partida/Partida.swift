@@ -63,17 +63,23 @@ struct Partida: View {
     /// Confirmação recebida do formulário ao adicionar uma partida.
     @State private var toastMessage: String?
 
+    /// Texto usado na busca e no cartão de resultados, sem espaços nas extremidades.
+    private var searchQuery: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// Partidas que atendem simultaneamente ao status, ao time e à busca, na ordem escolhida.
     ///
     /// A busca ignora maiúsculas e minúsculas. A ordenação por adversário usa a comparação local de nomes.
     private var partidasFilter: [Matches] {
+        let query = searchQuery
         let filtradas = matches.filter { partida in
             let matchesStatus = partida.status == selection
             let matchesTeam = selectedTeamFilter == nil || partida.team == selectedTeamFilter
-            let matchesSearch = searchText.isEmpty
-                || partida.opponentTeam.localizedCaseInsensitiveContains(searchText)
-                || partida.championship.localizedCaseInsensitiveContains(searchText)
-                || partida.team.teamName.localizedCaseInsensitiveContains(searchText)
+            let matchesSearch = query.isEmpty
+                || partida.opponentTeam.localizedCaseInsensitiveContains(query)
+                || partida.championship.localizedCaseInsensitiveContains(query)
+                || partida.team.teamName.localizedCaseInsensitiveContains(query)
             return matchesStatus && matchesTeam && matchesSearch
         }
 
@@ -149,7 +155,7 @@ struct Partida: View {
                         .onChange(of: selectedTeamFilter) {
                             (tips.currentTip as? PartidasOrderFilterTip)?.invalidate(reason: .actionPerformed)
                         }
-                        ComponentButton(textButton: "Adicionar Partida", action: {
+                        ComponentButton(textButton: "Adicionar partida", action: {
                             (tips.currentTip as? PartidasButtonTip)?.invalidate(reason: .actionPerformed)
                             sheetOpen.toggle()
                         }, iconeButton: "plus")
@@ -161,9 +167,19 @@ struct Partida: View {
                     }
                     .padding(.top, isIpadLayout ? 16 : 8)
                     SearchBarView(text: $searchText, prompt: "Buscar Partidas")
-                    if partidasFilter.isEmpty {
+                    let results = partidasFilter
+                    if results.isEmpty {
                         Spacer()
-                        if selection == .future {
+                        if !searchQuery.isEmpty {
+                            CardMatchNotExist(
+                                cardTitle: "Nenhuma partida encontrada",
+                                cardDescription: "Não encontramos partidas para “\(searchQuery)” com os filtros atuais. Tente outro nome de time, adversário ou campeonato.",
+                                cardButtonName: "Limpar busca",
+                                cardIcon: "magnifyingglass",
+                                buttonIcon: "xmark",
+                                action: { searchText = "" }
+                            )
+                        } else if selection == .future {
                             CardMatchNotExist(
                                 cardTitle: "Nenhuma partida futura",
                                 cardDescription: "As partidas agendadas aparecerão aqui. Crie uma partida para começar.",
@@ -186,7 +202,7 @@ struct Partida: View {
                     } else {
                         ScrollView {
                             LazyVGrid(columns: isIpadLayout ? columns : columnsIphone, spacing: 16) {
-                                ForEach(partidasFilter) { partida in
+                                ForEach(results) { partida in
                                     NavigationLink(destination: SelectedMatchView(match: partida)) {
                                         CardMatch(match: partida)
                                             .contextMenu {

@@ -21,6 +21,10 @@ struct TableAthlete: View {
     /// Divisão opcional usada para restringir os atletas exibidos.
     /// Quando `nil`, lista todas as divisões do time.
     let selectedDivision: Division?
+    
+    /// Categoria opcional usada para restringir os atletas exibidos.
+    /// Quando `nil`, lista todas as categorias.
+    let selectedCategory: CategoryName?
 
     /// Métrica estatística principal utilizada na ordenação das linhas.
     let sortMetrics: AthleteViewModel.SortMetrics
@@ -67,12 +71,13 @@ struct TableAthlete: View {
     /// Constantes utilizadas no dimensionamento da tabela.
     private enum Layout {
         static let divisionWidth: CGFloat = 120
+        static let categoryWidth: CGFloat = 110
         static let statWidth: CGFloat = 65
         static let horizontalPadding: CGFloat = 16
         static let maximumHeight: CGFloat = 500
     }
-
     
+    // Dados
 
     /// Calcula as médias estatísticas dos atletas pertencentes ao time selecionado.
     private var statistics: [UUID: [Skills: Double]] {
@@ -85,12 +90,15 @@ struct TableAthlete: View {
         return viewModel.calculateStatistics(athleteMatches: matches)
     }
 
-    /// Atletas filtrados de acordo com a divisão selecionada.
+    /// Atletas filtrados pela divisão e, em seguida, pela categoria selecionadas.
     private var filteredAthletes: [Athlete] {
-        viewModel.filteredAthletes(
+        let byDivision = viewModel.filteredAthletes(
             athletes: team.athletes,
             division: selectedDivision
         )
+
+        guard let selectedCategory else { return byDivision }
+        return byDivision.filter { $0.division.category == selectedCategory }
     }
 
     /// Atletas organizados conforme os critérios de ordenação selecionados.
@@ -119,7 +127,7 @@ struct TableAthlete: View {
         return min(CGFloat(sortedAthletes.count) * compactRowHeight, Layout.maximumHeight)
     }
 
-    
+    // Body
 
     var body: some View {
         Group {
@@ -139,14 +147,15 @@ struct TableAthlete: View {
         }
     }
 
-    
+    // Estado vazio
+
     /// Apresenta uma mensagem quando não existem atletas para exibir.
     private var emptyState: some View {
         ContentUnavailableView(
             "Nenhum atleta encontrado",
             systemImage: "person.3.fill",
             description: Text(
-                "Este time ainda não possui atletas nesta divisão."
+                "Nenhum atleta encontrado com os filtros selecionados."
             )
         )
         .frame(maxWidth: .infinity)
@@ -157,11 +166,11 @@ struct TableAthlete: View {
         )
     }
 
-    
+    // Layout iPad
 
     /// Layout tradicional da tabela para dispositivos com espaço horizontal regular.
     ///
-    /// Apresenta o nome, a divisão e todas as estatísticas em colunas independentes.
+    /// Apresenta o nome, a divisão, a categoria e todas as estatísticas em colunas independentes.
     private var regularLayout: some View {
         VStack(spacing: 0) {
 
@@ -188,12 +197,12 @@ struct TableAthlete: View {
         )
     }
 
-  
+    // Layout iPhone
 
     /// Layout compacto para iPhone.
     ///
     /// Organiza cada atleta dentro de um cartão único arredondado com cabeçalho destacado
-    /// (nome, camisa, posição e divisão) e faixa inferior com as seis métricas estatísticas.
+    /// (nome, camisa, posição, divisão e categoria) e faixa inferior com as seis métricas estatísticas.
     private var compactLayout: some View {
         List {
             ForEach(sortedAthletes) { athlete in
@@ -218,7 +227,7 @@ struct TableAthlete: View {
         )
     }
 
-    
+    // Cabeçalho
 
     /// Cabeçalho da tabela tradicional.
     private var headerRow: some View {
@@ -229,6 +238,9 @@ struct TableAthlete: View {
 
             Text("DIVISÃO")
                 .frame(width: Layout.divisionWidth, alignment: .leading)
+            
+            Text("CATEGORIA")
+                .frame(width: Layout.categoryWidth, alignment: .leading)
 
             ForEach(statColumns, id: \.title) { column in
                 Text(column.title)
@@ -242,7 +254,7 @@ struct TableAthlete: View {
         .background(Color.separator)
     }
 
-   
+    // Linha iPad
 
     /// Constrói uma linha da tabela tradicional com os dados de um atleta.
     ///
@@ -266,6 +278,13 @@ struct TableAthlete: View {
                 .foregroundStyle(.textTertiary)
                 .frame(width: Layout.divisionWidth, alignment: .leading)
 
+            // célula da categoria (faltava; sem ela as colunas desalinhavam)
+            Text(athlete.division.category.rawValue)
+                .font(FontesApp.subheadline)
+                .fontWeight(.semibold)
+                .foregroundStyle(.textTertiary)
+                .frame(width: Layout.categoryWidth, alignment: .leading)
+
             ForEach(statColumns, id: \.title) { column in
                 Text(
                     viewModel.formattedValue(
@@ -284,7 +303,7 @@ struct TableAthlete: View {
         .padding(.vertical, 20)
     }
 
-    
+    // Linha iPhone
 
     /// Constrói uma linha compacta para apresentação no iPhone.
     ///
@@ -299,7 +318,7 @@ struct TableAthlete: View {
 
         VStack(spacing: 0) {
 
-            // MARK: Informações do atleta
+            // Informações do atleta
 
             VStack(alignment: .leading, spacing: 6) {
 
@@ -309,18 +328,19 @@ struct TableAthlete: View {
                     .fontWeight(.bold)
                     .lineLimit(1)
 
-                Text("#\(athlete.shirtNumber) - \(athlete.athletePosition.rawValue)  ·  \(athlete.division.name.rawValue)")
+                // categoria adicionada ao final do subtítulo
+                Text("#\(athlete.shirtNumber) - \(athlete.athletePosition.rawValue)  ·  \(athlete.division.name.rawValue)  ·  \(athlete.division.category.rawValue)")
                     .font(FontesApp.subheadline)
                     .foregroundStyle(.textSecondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .background(Color.separator)
 
-            // MARK: Estatísticas
+            // Estatísticas
 
             HStack(spacing: 4) {
 
@@ -363,7 +383,7 @@ struct TableAthlete: View {
         }
     }
 
-
+    // Informações do atleta
 
     /// Apresenta as informações básicas de identificação do atleta.
     ///
@@ -385,7 +405,7 @@ struct TableAthlete: View {
         }
     }
 
-    
+    // Ações
 
     /// Disponibiliza as ações de edição e exclusão do atleta.
     ///
@@ -413,12 +433,13 @@ struct TableAthlete: View {
     }
 }
 
-// MARK: - Preview
+
 
 #Preview {
     TableAthlete(
         team: PreviewData.team,
         selectedDivision: nil,
+        selectedCategory: nil,
         sortMetrics: .points,
         sortOrder: .descending,
         sortNameAthlete: .az

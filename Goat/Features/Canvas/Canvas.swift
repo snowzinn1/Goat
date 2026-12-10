@@ -59,12 +59,10 @@ struct CanvasView: UIViewRepresentable {
         canvasView.drawingPolicy = .anyInput
         canvasView.tool = PKInkingTool(.pen, color: .yellow, width: 6)
 
-        let toolPicker = context.coordinator.toolPicker
-        toolPicker.setVisible(showToolPicker, forFirstResponder: canvasView)
-        toolPicker.addObserver(canvasView)
-        
-
         if showToolPicker {
+            let toolPicker = context.coordinator.toolPicker
+            toolPicker.addObserver(canvasView)
+            toolPicker.setVisible(true, forFirstResponder: canvasView)
             DispatchQueue.main.async {
                 canvasView.becomeFirstResponder()
             }
@@ -73,26 +71,20 @@ struct CanvasView: UIViewRepresentable {
         return canvasView
     }
 
-    /// A cada atualização, mostra a paleta e dá foco à área de desenho se ``showToolPicker`` estiver ativo.
-    /// Caso contrário, oculta a paleta e libera o foco.
+    /// Mantém o foco da paleta nativa sem interferir nas escolhas de ``CanvasToolbar``.
     ///
     /// - Parameters:
     ///   - uiView: Instância atual do `PKCanvasView` gerenciada pela representação.
     ///   - context: Contexto do SwiftUI contendo o ``Coordinator``.
     func updateUIView(_ uiView: PKCanvasView, context: Context) {
-        let toolPicker = context.coordinator.toolPicker
-        toolPicker.setVisible(showToolPicker, forFirstResponder: uiView)
-
-        if showToolPicker {
-            uiView.becomeFirstResponder()
-        } else {
-            uiView.resignFirstResponder()
-        }
+        guard showToolPicker else { return }
+        context.coordinator.toolPicker.setVisible(true, forFirstResponder: uiView)
+        uiView.becomeFirstResponder()
     }
 
     /// Coordenador auxiliar que retém o `PKToolPicker` vinculado ao ``CanvasView``.
     final class Coordinator {
         /// Seletor nativo de ferramentas de desenho do PencilKit.
-        let toolPicker = PKToolPicker() 
+        lazy var toolPicker = PKToolPicker()
     }
 }

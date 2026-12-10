@@ -103,6 +103,7 @@ A aba **Quadro** e o atalho na tela da partida abrem ``DrawingCanvasView``. Os t
 
 - ``DrawingCanvasView``
 - ``CanvasView``
+- ``CanvasToolbar``
 - ``CanvasViewModel``
 - ``CourtToken``
 - ``PositionToken``

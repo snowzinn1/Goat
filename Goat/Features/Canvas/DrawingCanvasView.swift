@@ -26,8 +26,8 @@ struct DrawingCanvasView: View {
     
     /// Instância subjacente do `PKCanvasView` para captura dos traços.
     @State private var canvasView = PKCanvasView()
-    /// Controla a visibilidade da paleta de ferramentas do PencilKit.
-    @State private var showToolPicker = true
+    /// No iPhone, a barra superior mantém as abas livres mesmo em paisagem.
+    private var usesTopToolbar: Bool { UIDevice.current.userInterfaceIdiom == .phone }
     /// Dimensão atual da área da quadra para posicionar novos tokens de forma responsiva.
     @State private var courtSize: CGSize = .zero
     /// Esquema de cores atual do sistema para alternar entre quadra clara e escura.
@@ -43,12 +43,16 @@ struct DrawingCanvasView: View {
         ZStack {
             Color.background.ignoresSafeArea()
             VStack(spacing: isIpadLayout ? 12 : 8) {
+                if usesTopToolbar {
+                    CanvasToolbar(canvas: canvasView)
+                }
+
                 ZStack {
                     Image(colorScheme == .light ? .court : .blackCourt)
                         .resizable()
                         .scaledToFit()
                         .overlay {
-                            CanvasView(canvasView: $canvasView, showToolPicker: showToolPicker)
+                            CanvasView(canvasView: $canvasView, showToolPicker: !usesTopToolbar)
                         }
                         .clipped()
 

@@ -8,8 +8,7 @@
 import SwiftUI
 /// Cartão exibido quando nenhuma partida corresponde aos filtros atuais.
 ///
-/// Apresenta um ícone ilustrativo, título, descrição orientativa e um ``ComponentButton``
-/// para iniciar a criação de uma nova partida.
+/// Permite adicionar uma partida ou limpar uma busca sem resultados.
 struct CardMatchNotExist: View {
     /// Título principal exibido no estado vazio.
     var cardTitle: String = ""
@@ -17,7 +16,11 @@ struct CardMatchNotExist: View {
     var cardDescription: String = ""
     /// Rótulo do botão de ação primária do cartão.
     var cardButtonName: String = ""
-    /// Closure executada ao tocar no botão de criação.
+    /// Símbolo que identifica o motivo da lista vazia.
+    var cardIcon: String = "basketball.fill"
+    /// Símbolo da ação oferecida pelo cartão.
+    var buttonIcon: String = "plus"
+    /// Ação executada ao tocar no botão do cartão.
     var action: () -> Void
     /// Classe de tamanho usada para ajustar a largura do cartão e do botão.
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
@@ -28,7 +31,7 @@ struct CardMatchNotExist: View {
 
     var body: some View {
         VStack(spacing: isIpadLayout ? 20 : 16) {
-            Image(systemName: "basketball.fill")
+            Image(systemName: cardIcon)
                 .font(isIpadLayout ? FontesApp.largeTitle : FontesApp.title1)
                 .foregroundStyle(Color.primary)
 
@@ -42,7 +45,7 @@ struct CardMatchNotExist: View {
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
 
-            ComponentButton(textButton: cardButtonName, action: action, iconeButton: "plus")
+            ComponentButton(textButton: cardButtonName, action: action, iconeButton: buttonIcon)
                 .frame(maxWidth: isIpadLayout ? 280 : .infinity)
         }
         .padding(isIpadLayout ? 32 : 20)
